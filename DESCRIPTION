@@ -1,0 +1,30 @@
+Package: haddquantify
+Title: Quantify Harmful Alteration, Disruption, or Destruction of Fish Habitat
+Version: 0.0.0.9000
+Authors@R:
+    person("Travis", "Shepherd", email = "shepherd70@gmail.com", role = c("aut", "cre"))
+Description: A standardized, cross-project tool for quantifying HADD impact and
+    offset uplift to freshwater lotic fish habitat. Combines area, habitat
+    quality, and species/habitat productivity coefficients into a comparable
+    metric (productivity-years), suitable for DFO submissions at the
+    prediction, offset-calculation, and post-construction verification stages.
+License: file LICENSE
+Encoding: UTF-8
+LazyData: true
+Roxygen: list(markdown = TRUE)
+RoxygenNote: 7.3.1
+Depends:
+    R (>= 4.1.0)
+Imports:
+    dplyr,
+    tidyr,
+    readr,
+    sf,
+    openxlsx,
+    rlang,
+    tibble
+Suggests:
+    testthat (>= 3.0.0),
+    knitr,
+    rmarkdown
+Config/testthat/edition: 3

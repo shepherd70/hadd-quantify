@@ -1,0 +1,52 @@
+# R
+.Rproj.user
+.Rhistory
+.RData
+.Ruserdata
+*.Rproj
+.Rapp.history
+
+# R package build artifacts
+*.tar.gz
+*.Rcheck/
+inst/doc/
+docs/_book/
+docs/_site/
+
+# renv
+renv/library/
+renv/local/
+renv/cellar/
+renv/lock/
+renv/python/
+renv/staging/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.vscode/
+.idea/
+
+# Sensitive / project-specific
+*.env
+*.key
+secrets/
+
+# GIS scratch
+*.shp.xml
+*.qgz~
+*.qgs~
+*.gpkg-journal
+*.gpkg-wal
+*.gpkg-shm
+
+# Large or transient data outputs (keep /data, ignore /data-raw outputs)
+data-raw/build/
+data-raw/scratch/
+
+# Excel temp / lockfiles
+~$*.xlsx
+~$*.xls
+*.xlk
