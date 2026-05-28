@@ -156,22 +156,21 @@ largely because of inadequate monitoring and qualitative (non-quantitative) asse
 comparability failures this paper documents. Useful framing for the Methods Document's
 problem statement and the sensitivity/defensibility report (M5).
 
-### B5. CSAS framework for assessing fisheries productivity (2014) — [confirm-authors]
+### B5. Tupper de Kerckhove (2015) — promising indicators of fisheries productivity — [verified]
 
-> Fisheries and Oceans Canada. 2014. *A framework for assessing fisheries productivity
-> for the Fisheries Protection Program.* DFO Canadian Science Advisory Secretariat (CSAS)
-> Research Document 2014/108.
+> Tupper de Kerckhove, D. 2015. Promising Indicators of Fisheries Productivity for the
+> Fisheries Protection Program Assessment Framework. DFO Canadian Science Advisory
+> Secretariat (CSAS) Research Document 2014/108. vi + 69 p.
 > https://www.dfo-mpo.gc.ca/csas-sccs/publications/resdocs-docrech/2014/2014_108-eng.html
 
-CSAS research document developing the framework and candidate indicator metrics that link
-changes in habitat/population components to changes in commercial, recreational, or
-Aboriginal (CRA) fisheries productivity under the (then) Fisheries Protection Program.
-Companion documents in the same series (2014/109 on offsetting serious harm; a
-productivity-indicators review) are part of this cluster.
+CSAS research document (published January 2015) evaluating candidate indicator metrics
+that link changes in habitat and population components to commercial, recreational, or
+Aboriginal (CRA) fisheries productivity, in support of the Fisheries Protection Program
+assessment framework.
 
-**Relevance to metric.** DFO's own articulation of how to assess fisheries productivity —
-the most direct regulator-side support for a productivity-based metric. Author list to be
-confirmed against the primary document.
+**Relevance to metric.** DFO's own evaluation of which indicators credibly track fisheries
+productivity — direct regulator-side support for a productivity-based metric and a guide to
+which `Productivity`/`Quality` proxies are defensible.
 
 ### B6. Bradford et al. — characterizing productivity / serious harm (2014, CSAS) — [confirm-authors]
 
