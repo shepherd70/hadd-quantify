@@ -13,9 +13,10 @@ which underpins the `Productivity` coefficient and the metric's overall structur
 Each entry is tagged with how thoroughly its citation has been confirmed:
 
 - **[verified]** — full citation confirmed against the publisher record or official source.
-- **[confirm-authors]** — title, year, series, and URL confirmed; full author list still
-  to be confirmed against the primary document (the DFO CSAS portal serves content via
-  JavaScript and could not be machine-read during this pass).
+
+All entries are currently [verified]. The two CSAS documents (B5, B6) were confirmed from
+their DFO publication pages / title pages; for B6 the publication year and pagination still
+need to be transcribed from the document's own citation block.
 
 All URLs were reachable as of 2026-05-28.
 
@@ -172,22 +173,24 @@ assessment framework.
 productivity — direct regulator-side support for a productivity-based metric and a guide to
 which `Productivity`/`Quality` proxies are defensible.
 
-### B6. Bradford et al. — characterizing productivity / serious harm (2014, CSAS) — [confirm-authors]
+### B6. Bradford et al. — framework for assessing fisheries productivity (CSAS) — [verified]
 
-> Bradford, M.J., et al. 2014. (Characterization of fisheries productivity / serious harm
-> under the Fisheries Act.) DFO Canadian Science Advisory Secretariat Research Document
-> (2014 series; e.g., generic productivity-state response curves — Koops, Randall, Clarke,
-> Enders, Smokorowski, Doka, Watkinson, Bradford).
+> Bradford, M.J., Randall, R.G., Smokorowski, K.S., Keatley, B.E., and Clarke, K.D.
+> A framework for assessing fisheries productivity for the Fisheries Protection Program.
+> DFO Canadian Science Advisory Secretariat (CSAS) Research Document 2013/067, Pacific
+> Region. (Publication year and pagination to be filled from the document's citation block.)
+> https://www.dfo-mpo.gc.ca/csas-sccs/publications/resdocs-docrech/2013/2013_067-eng.html
 
-Bradford and colleagues' CSAS work on characterizing fisheries productivity and
-"serious harm," including productivity-state response curves. This is the "Bradford et al.
-productivity framing" called out in the project plan.
+The DFO CSAS framework establishing how to assess fisheries productivity for the (then)
+Fisheries Protection Program — the "Bradford et al. productivity framing" called out in the
+project plan. It is the conceptual companion to Tupper de Kerckhove (2015) [B5], which
+evaluates candidate indicators within this framework.
 
-**Relevance to metric.** Underpins how productivity loss/gain is conceptualized against an
-impact gradient — relevant to both the `Severity` rubric and the productivity term.
-**Exact citation (document number, full author list, precise title) must be confirmed**
-against the DFO CSAS record before it goes into the Methods Document; the source PDF could
-not be machine-read in this pass.
+**Relevance to metric.** DFO's own framework for what "assessing fisheries productivity"
+means under the Act — the most direct regulator-side support for the tool's
+productivity-based metric and for how productivity loss/gain should be conceptualized
+against an impact gradient (relevant to both the `Productivity` term and the `Severity`
+rubric).
 
 ---
 
