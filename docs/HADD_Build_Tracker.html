@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>HADD Quantification — Build Tracker</title>
+<style>
+  :root {
+    --bg: #f7f6f2;
+    --surface: #ffffff;
+    --surface-2: #fbfaf6;
+    --ink: #1f2024;
+    --ink-soft: #5a5d68;
+    --ink-muted: #8a8d97;
+    --border: #e3e2dc;
+    --border-strong: #c9c7be;
+    --accent: #2b5d4b;
+    --accent-soft: #e2ece8;
+
+    --st-todo-bg: #ecebe5;
+    --st-todo-fg: #6a6b6f;
+    --st-prog-bg: #fcefd1;
+    --st-prog-fg: #7a5b14;
+    --st-done-bg: #d8ebd6;
+    --st-done-fg: #2c5a2a;
+    --st-block-bg: #f6d8d4;
+    --st-block-fg: #8a2c22;
+
+    --shadow-sm: 0 1px 2px rgba(20, 20, 20, 0.04);
+    --shadow-md: 0 2px 8px rgba(20, 20, 20, 0.06);
+
+    --radius: 6px;
+    --radius-lg: 10px;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 14px;
+    line-height: 1.45;
+  }
+
+  .page {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 32px 28px 64px;
+  }
+
+  header.app {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 24px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+  }
+  header.app h1 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  header.app .sub {
+    color: var(--ink-muted);
+    font-size: 13px;
+    margin-top: 4px;
+  }
+
+  .save-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--ink-soft);
+  }
+  .save-bar button {
+    font-size: 12px;
+    padding: 6px 12px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    border-radius: var(--radius);
+    cursor: pointer;
+    color: var(--ink);
+    font-family: inherit;
+  }
+  .save-bar button:hover { background: var(--accent-soft); border-color: var(--accent); }
+  .save-bar .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--ink-muted);
+    display: inline-block;
+  }
+  .save-bar .dot.ok { background: #4a9c4a; }
+  .save-bar .dot.warn { background: #d18b00; }
+  .save-bar .dot.err { background: #c14b3a; }
+
+  .summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .summary .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 14px 16px;
+    box-shadow: var(--shadow-sm);
+  }
+  .summary .card .label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-muted);
+  }
+  .summary .card .value {
+    font-size: 22px;
+    font-weight: 600;
+    margin-top: 4px;
+  }
+  .summary .card .meta {
+    font-size: 12px;
+    color: var(--ink-soft);
+    margin-top: 2px;
+  }
+
+  .filters {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 12px 16px;
+    margin-bottom: 22px;
+    display: flex;
+    gap: 18px;
+    flex-wrap: wrap;
+    align-items: center;
+    box-shadow: var(--shadow-sm);
+  }
+  .filters label {
+    font-size: 12px;
+    color: var(--ink-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-right: 6px;
+  }
+  .filters select {
+    font-size: 13px;
+    padding: 5px 8px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    border-radius: var(--radius);
+    font-family: inherit;
+    color: var(--ink);
+  }
+  .filters .reset {
+    margin-left: auto;
+    background: none;
+    border: 1px dashed var(--border-strong);
+    padding: 5px 12px;
+    border-radius: var(--radius);
+    color: var(--ink-soft);
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 12px;
+  }
+  .filters .reset:hover { color: var(--ink); border-style: solid; }
+
+  .milestone {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    margin-bottom: 18px;
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+  }
+  .milestone-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px;
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border);
+    gap: 18px;
+  }
+  .milestone-head .ms-title {
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .milestone-head .ms-title .code {
+    color: var(--accent);
+    margin-right: 8px;
+    font-weight: 600;
+  }
+  .milestone-head .ms-weeks {
+    color: var(--ink-muted);
+    font-size: 12px;
+    margin-left: 10px;
+  }
+  .milestone-head .progress {
+    flex: 1;
+    max-width: 340px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .progress .bar {
+    flex: 1;
+    height: 8px;
+    background: var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .progress .bar > span {
+    display: block;
+    height: 100%;
+    background: var(--accent);
+    transition: width 250ms ease;
+  }
+  .progress .pct {
+    font-size: 12px;
+    color: var(--ink-soft);
+    font-variant-numeric: tabular-nums;
+    min-width: 64px;
+    text-align: right;
+  }
+
+  .area {
+    border-top: 1px solid var(--border);
+  }
+  .area:first-child { border-top: none; }
+  .area-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 18px;
+    background: var(--surface);
+    cursor: pointer;
+    user-select: none;
+  }
+  .area-head:hover { background: #fafaf4; }
+  .area-head .name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-soft);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .area-head .caret {
+    color: var(--ink-muted);
+    font-size: 11px;
+    transition: transform 150ms ease;
+  }
+  .area.collapsed .caret { transform: rotate(-90deg); }
+  .area.collapsed .area-body { display: none; }
+  .area-head .count {
+    font-size: 11px;
+    color: var(--ink-muted);
+    margin-left: 8px;
+  }
+
+  .area-body {
+    padding: 0 6px 6px;
+  }
+
+  table.tasks {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  table.tasks th {
+    text-align: left;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--ink-muted);
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border);
+    font-weight: 600;
+  }
+  table.tasks td {
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  table.tasks tr:last-child td { border-bottom: none; }
+  table.tasks .col-id {
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-muted);
+    width: 36px;
+  }
+  table.tasks .col-status { width: 130px; }
+  table.tasks .col-title { width: 38%; }
+  table.tasks .col-notes { width: auto; }
+
+  .status-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    user-select: none;
+    border: 1px solid transparent;
+    transition: filter 100ms ease;
+    white-space: nowrap;
+  }
+  .status-badge:hover { filter: brightness(0.97); }
+  .status-badge.not_started { background: var(--st-todo-bg); color: var(--st-todo-fg); }
+  .status-badge.in_progress { background: var(--st-prog-bg); color: var(--st-prog-fg); }
+  .status-badge.complete    { background: var(--st-done-bg); color: var(--st-done-fg); }
+  .status-badge.blocked     { background: var(--st-block-bg); color: var(--st-block-fg); }
+
+  .task-title {
+    color: var(--ink);
+    font-size: 13.5px;
+  }
+
+  .note {
+    display: block;
+    width: 100%;
+    min-height: 22px;
+    padding: 6px 8px;
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+    font-family: inherit;
+    font-size: 13px;
+    color: var(--ink);
+    background: transparent;
+    resize: vertical;
+    line-height: 1.4;
+  }
+  .note:hover { background: var(--surface-2); }
+  .note:focus {
+    outline: none;
+    border-color: var(--accent);
+    background: var(--surface);
+  }
+  .note::placeholder { color: var(--ink-muted); font-style: italic; }
+
+  .empty-state {
+    text-align: center;
+    color: var(--ink-muted);
+    font-size: 13px;
+    padding: 30px;
+  }
+
+  footer.app {
+    margin-top: 32px;
+    color: var(--ink-muted);
+    font-size: 12px;
+    text-align: center;
+    line-height: 1.6;
+  }
+
+  .hidden { display: none !important; }
+
+  @media (max-width: 720px) {
+    .milestone-head { flex-wrap: wrap; }
+    .milestone-head .progress { max-width: none; width: 100%; }
+    table.tasks .col-id { display: none; }
+    table.tasks .col-status { width: auto; }
+    table.tasks .col-title { width: auto; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="app">
+    <div>
+      <h1>HADD Quantification — Build Tracker</h1>
+      <div class="sub">72 tasks across 7 milestones · regulator: DFO · scope: freshwater lotic, v1.0</div>
+    </div>
+    <div class="save-bar">
+      <span class="dot" id="saveDot" title="Save status"></span>
+      <span id="saveLabel">Not connected</span>
+      <button id="connectBtn">Connect save file…</button>
+    </div>
+  </header>
+
+  <section class="summary" id="summary">
+    <!-- summary cards rendered by JS -->
+  </section>
+
+  <section class="filters">
+    <div><label>Milestone</label><select id="filterMs"><option value="">All</option></select></div>
+    <div><label>Area</label><select id="filterArea"><option value="">All</option></select></div>
+    <div><label>Status</label>
+      <select id="filterStatus">
+        <option value="">All</option>
+        <option value="not_started">Not started</option>
+        <option value="in_progress">In progress</option>
+        <option value="complete">Complete</option>
+        <option value="blocked">Blocked</option>
+      </select>
+    </div>
+    <button class="reset" id="resetFilters">Reset filters</button>
+  </section>
+
+  <main id="board"></main>
+
+  <footer class="app">
+    Click a status badge to cycle: Not started → In progress → Complete → Blocked. Notes save on blur.<br/>
+    Persistence uses the File System Access API (Chrome / Edge). Click <em>Connect save file…</em> once to point at a local JSON file; the page re-opens it on reload via a handle stored in IndexedDB.
+  </footer>
+
+</div>
+
+<script>
+//-------------------- DATA --------------------//
+
+const MILESTONES = [
+  { code: "M1", title: "Methods & Scoping",        weeks: "Weeks 1–3"   },
+  { code: "M2", title: "Coefficient Library",      weeks: "Weeks 4–5"   },
+  { code: "M3", title: "R Calculation Engine",     weeks: "Weeks 6–9"   },
+  { code: "M4", title: "Excel Workbook UI",        weeks: "Weeks 10–13" },
+  { code: "M5", title: "Validation & Sensitivity", weeks: "Weeks 14–16" },
+  { code: "M6", title: "Documentation & Pilot",    weeks: "Weeks 17–20" },
+  { code: "M7", title: "Release & Versioning",     weeks: "Weeks 21–22" },
+];
+
+const AREAS = [
+  "Methods & Scoping",
+  "Coefficient Library",
+  "R Calculation Engine",
+  "GIS Preprocessing",
+  "Excel Workbook",
+  "Validation & Sensitivity",
+  "Documentation",
+  "Release & Versioning",
+];
+
+// Stable ids — never change these, they are state keys.
+const TASKS = [
+  // ----- M1 — Methods & Scoping (1–17) -----
+  { id: "t01", ms: "M1", area: "Methods & Scoping",     title: "Literature review — DFO Fish and Fish Habitat Protection Policy (2019)" },
+  { id: "t02", ms: "M1", area: "Methods & Scoping",     title: "Literature review — Authorizations Regulations" },
+  { id: "t03", ms: "M1", area: "Methods & Scoping",     title: "Literature review — Pathways of Effects framework" },
+  { id: "t04", ms: "M1", area: "Methods & Scoping",     title: "Literature review — DFO counterbalance / offset guidance" },
+  { id: "t05", ms: "M1", area: "Methods & Scoping",     title: "Literature review — Bradford et al. productivity framing" },
+  { id: "t06", ms: "M1", area: "Methods & Scoping",     title: "Literature review — Minns productivity / habitat suitability" },
+  { id: "t07", ms: "M1", area: "Methods & Scoping",     title: "Literature review — Randall productivity / HEP-style methods" },
+  { id: "t08", ms: "M1", area: "Methods & Scoping",     title: "Compile candidate productivity coefficient list (species × habitat × life stage)" },
+  { id: "t09", ms: "M1", area: "Methods & Scoping",     title: "Coefficient provenance / citation table draft" },
+  { id: "t10", ms: "M1", area: "Methods & Scoping",     title: "Severity rubric — Destruction = 1.0, defined" },
+  { id: "t11", ms: "M1", area: "Methods & Scoping",     title: "Severity rubric — Alteration tiers (0.25 / 0.50 / 0.75) with criteria" },
+  { id: "t12", ms: "M1", area: "Methods & Scoping",     title: "Severity rubric — Disruption with context-specific rationale" },
+  { id: "t13", ms: "M1", area: "Methods & Scoping",     title: "Duration convention — permanent (project design life)" },
+  { id: "t14", ms: "M1", area: "Methods & Scoping",     title: "Duration convention — temporary, in years" },
+  { id: "t15", ms: "M1", area: "Methods & Scoping",     title: "Duration convention — recovery trajectory treatment" },
+  { id: "t16", ms: "M1", area: "Methods & Scoping",     title: "Draft Methods Document v0.1 — standardization rationale" },
+  { id: "t17", ms: "M1", area: "Methods & Scoping",     title: "Internal review of Methods Document v0.1" },
+
+  // ----- M2 — Coefficient Library (18–19, 21–29) -----
+  { id: "t18", ms: "M2", area: "Coefficient Library",   title: "Build productivity coefficient table (from M1 candidate list)" },
+  { id: "t19", ms: "M2", area: "Coefficient Library",   title: "Add citation / provenance column to coefficient table" },
+  { id: "t21", ms: "M2", area: "Coefficient Library",   title: "BC FHAP scoring grid lookup" },
+  { id: "t22", ms: "M2", area: "Coefficient Library",   title: "Categorical tier multipliers (high / moderate / low / negligible)" },
+  { id: "t23", ms: "M2", area: "Coefficient Library",   title: "Composite HSI suitability curves" },
+  { id: "t24", ms: "M2", area: "Coefficient Library",   title: "Internal sensitivity check on most uncertain coefficients" },
+  { id: "t25", ms: "M2", area: "Coefficient Library",   title: "Flag coefficients that warrant a documented range" },
+  { id: "t26", ms: "M2", area: "Coefficient Library",   title: "Lock v1.0 library; version-stamp data objects" },
+  { id: "t27", ms: "M2", area: "Coefficient Library",   title: "data-raw/ build scripts (reproducible coefficient rebuild)" },
+  { id: "t28", ms: "M2", area: "Coefficient Library",   title: "Save /data/*.rda artifacts" },
+  { id: "t29", ms: "M2", area: "Coefficient Library",   title: "Save /inst/extdata/*.csv artifacts" },
+
+  // ----- M3 — Calculation Engine + GIS (20, 30–44) -----
+  { id: "t20", ms: "M3", area: "R Calculation Engine",  title: "R package skeleton — DESCRIPTION, NAMESPACE, R/, tests/" },
+  { id: "t30", ms: "M3", area: "R Calculation Engine",  title: "Implement calc_hadd() core function" },
+  { id: "t31", ms: "M3", area: "R Calculation Engine",  title: "Implement calc_offset_lift() function" },
+  { id: "t32", ms: "M3", area: "R Calculation Engine",  title: "Implement net_balance() function" },
+  { id: "t33", ms: "M3", area: "GIS Preprocessing",     title: "sf intersection — footprint × habitat-unit polygons" },
+  { id: "t34", ms: "M3", area: "GIS Preprocessing",     title: "Per-reach area attribution" },
+  { id: "t35", ms: "M3", area: "GIS Preprocessing",     title: "Attribute carry-through (quality, habitat type, life stage)" },
+  { id: "t36", ms: "M3", area: "R Calculation Engine",  title: "Uncertainty propagation helpers (range-based)" },
+  { id: "t37", ms: "M3", area: "R Calculation Engine",  title: "Unit test — zero-quality reach" },
+  { id: "t38", ms: "M3", area: "R Calculation Engine",  title: "Unit test — max-quality reach" },
+  { id: "t39", ms: "M3", area: "R Calculation Engine",  title: "Unit test — multi-reach mixed impact" },
+  { id: "t40", ms: "M3", area: "R Calculation Engine",  title: "Unit test — temporary disruption" },
+  { id: "t41", ms: "M3", area: "R Calculation Engine",  title: "Unit test — permanent destruction" },
+  { id: "t42", ms: "M3", area: "R Calculation Engine",  title: "Unit test — offset-only uplift" },
+  { id: "t43", ms: "M3", area: "R Calculation Engine",  title: "Unit test — net-positive balance" },
+  { id: "t44", ms: "M3", area: "R Calculation Engine",  title: "R CMD check / lintr / styler pass" },
+
+  // ----- M4 — Excel Workbook (45–53) -----
+  { id: "t45", ms: "M4", area: "Excel Workbook",        title: "Inputs sheet" },
+  { id: "t46", ms: "M4", area: "Excel Workbook",        title: "Coefficients sheet (read-only, version-stamped)" },
+  { id: "t47", ms: "M4", area: "Excel Workbook",        title: "Quality Scoring sheet (selectable method)" },
+  { id: "t48", ms: "M4", area: "Excel Workbook",        title: "Calculations sheet (formulas mirror R)" },
+  { id: "t49", ms: "M4", area: "Excel Workbook",        title: "Summary / Balance sheet (DFO-ready output)" },
+  { id: "t50", ms: "M4", area: "Excel Workbook",        title: "R-to-Excel handoff — populate workbook from GIS preprocessing" },
+  { id: "t51", ms: "M4", area: "Excel Workbook",        title: "Excel-to-R verification — re-run math from finalized workbook" },
+  { id: "t52", ms: "M4", area: "Excel Workbook",        title: "Ship template inst/extdata/hadd_workbook_v1.xlsx" },
+  { id: "t53", ms: "M4", area: "Excel Workbook",        title: "R/workbook_io.R read/write helpers" },
+
+  // ----- M5 — Validation & Sensitivity (54–64) -----
+  { id: "t54", ms: "M5", area: "Validation & Sensitivity", title: "Synthetic case — small alteration" },
+  { id: "t55", ms: "M5", area: "Validation & Sensitivity", title: "Synthetic case — large destruction" },
+  { id: "t56", ms: "M5", area: "Validation & Sensitivity", title: "Synthetic case — multi-reach mixed impact" },
+  { id: "t57", ms: "M5", area: "Validation & Sensitivity", title: "Synthetic case — temporary disruption with recovery" },
+  { id: "t58", ms: "M5", area: "Validation & Sensitivity", title: "Synthetic case — offset-only uplift" },
+  { id: "t59", ms: "M5", area: "Validation & Sensitivity", title: "Synthetic case — net-positive balance" },
+  { id: "t60", ms: "M5", area: "Validation & Sensitivity", title: "Excel ≡ R parity verification for each case" },
+  { id: "t61", ms: "M5", area: "Validation & Sensitivity", title: "Sensitivity sweep — coefficients ±20 %" },
+  { id: "t62", ms: "M5", area: "Validation & Sensitivity", title: "Sensitivity sweep — swap quality methods on identical inputs" },
+  { id: "t63", ms: "M5", area: "Validation & Sensitivity", title: "Sensitivity sweep — vary severity assumptions" },
+  { id: "t64", ms: "M5", area: "Validation & Sensitivity", title: "Defensibility / Sensitivity Report (Word) with figures" },
+
+  // ----- M6 — Documentation & Pilot (65–69) -----
+  { id: "t65", ms: "M6", area: "Documentation",        title: "User Guide (PDF) — workflow, screenshots, output interpretation" },
+  { id: "t66", ms: "M6", area: "Documentation",        title: "Methods Document v1.0 (PDF) — finalized M1 doc, ships with DFO submissions" },
+  { id: "t67", ms: "M6", area: "Documentation",        title: "Worked example vignette — synthetic project, GIS → workbook" },
+  { id: "t68", ms: "M6", area: "Documentation",        title: "Internal pilot — apply tool to realistic case" },
+  { id: "t69", ms: "M6", area: "Documentation",        title: "Pilot lessons-learned note + blocker fixes" },
+
+  // ----- M7 — Release & Versioning (70–72) -----
+  { id: "t70", ms: "M7", area: "Release & Versioning", title: "Tag v1.0.0 in git (workbook + R + library versioned together)" },
+  { id: "t71", ms: "M7", area: "Release & Versioning", title: "CHANGELOG.md + version-of-record convention documented" },
+  { id: "t72", ms: "M7", area: "Release & Versioning", title: "v1.1 backlog issue list (lentic, regional coeffs, offset refinement, Shiny)" },
+];
+
+const STATUS_ORDER = ["not_started", "in_progress", "complete", "blocked"];
+const STATUS_LABEL = {
+  not_started: "Not started",
+  in_progress: "In progress",
+  complete:    "Complete",
+  blocked:     "Blocked",
+};
+
+// Seeded state — task 20 (R package skeleton) starts as complete.
+const SEED_STATE = {
+  t20: { status: "complete", notes: "Scaffolded with initial commit 933979c." },
+};
+
+//-------------------- STATE --------------------//
+
+const state = (() => {
+  const obj = {};
+  for (const t of TASKS) {
+    obj[t.id] = SEED_STATE[t.id]
+      ? { ...SEED_STATE[t.id] }
+      : { status: "not_started", notes: "" };
+  }
+  return obj;
+})();
+
+//-------------------- PERSISTENCE --------------------//
+
+const SAVE_DEBOUNCE_MS = 600;
+const IDB_NAME = "hadd-tracker-db";
+const IDB_STORE = "handles";
+const IDB_KEY = "saveFile";
+
+let fileHandle = null;
+let saveTimer = null;
+let lastSaveStatus = "idle"; // idle | dirty | saving | saved | error
+
+function openIdb() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(IDB_NAME, 1);
+    req.onupgradeneeded = () => req.result.createObjectStore(IDB_STORE);
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+async function idbGet(key) {
+  const db = await openIdb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(IDB_STORE, "readonly");
+    const r = tx.objectStore(IDB_STORE).get(key);
+    r.onsuccess = () => resolve(r.result);
+    r.onerror = () => reject(r.error);
+  });
+}
+async function idbSet(key, value) {
+  const db = await openIdb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(IDB_STORE, "readwrite");
+    tx.objectStore(IDB_STORE).put(value, key);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+async function verifyPermission(handle, readWrite) {
+  if (!handle || !handle.queryPermission) return false;
+  const opts = { mode: readWrite ? "readwrite" : "read" };
+  if ((await handle.queryPermission(opts)) === "granted") return true;
+  if ((await handle.requestPermission(opts)) === "granted") return true;
+  return false;
+}
+
+async function loadFromFile(handle) {
+  try {
+    const file = await handle.getFile();
+    const text = await file.text();
+    if (!text.trim()) return;
+    const data = JSON.parse(text);
+    if (data && typeof data === "object") {
+      for (const id of Object.keys(state)) {
+        if (data[id]) {
+          if (typeof data[id].status === "string" && STATUS_ORDER.includes(data[id].status)) {
+            state[id].status = data[id].status;
+          }
+          if (typeof data[id].notes === "string") {
+            state[id].notes = data[id].notes;
+          }
+        }
+      }
+    }
+  } catch (e) {
+    console.warn("Could not load state file:", e);
+  }
+}
+
+async function writeToFile() {
+  if (!fileHandle) return;
+  setSaveStatus("saving");
+  try {
+    const writable = await fileHandle.createWritable();
+    await writable.write(JSON.stringify(state, null, 2));
+    await writable.close();
+    setSaveStatus("saved");
+  } catch (e) {
+    console.error("Save failed:", e);
+    setSaveStatus("error");
+  }
+}
+
+function scheduleSave() {
+  if (!fileHandle) {
+    setSaveStatus("dirty");
+    return;
+  }
+  setSaveStatus("dirty");
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(writeToFile, SAVE_DEBOUNCE_MS);
+}
+
+function setSaveStatus(s) {
+  lastSaveStatus = s;
+  const dot = document.getElementById("saveDot");
+  const label = document.getElementById("saveLabel");
+  dot.classList.remove("ok", "warn", "err");
+  if (!fileHandle) {
+    label.textContent = "Not connected";
+    return;
+  }
+  const name = fileHandle.name || "save file";
+  switch (s) {
+    case "saving": label.textContent = `Saving ${name}…`; dot.classList.add("warn"); break;
+    case "saved":  label.textContent = `Saved · ${name}`; dot.classList.add("ok"); break;
+    case "dirty":  label.textContent = `Unsaved changes · ${name}`; dot.classList.add("warn"); break;
+    case "error":  label.textContent = `Save error · ${name}`; dot.classList.add("err"); break;
+    default:       label.textContent = `Connected · ${name}`; dot.classList.add("ok");
+  }
+}
+
+async function connectSaveFile() {
+  if (!window.showSaveFilePicker) {
+    alert("File System Access API not available. Use Chrome or Edge.");
+    return;
+  }
+  try {
+    const handle = await window.showSaveFilePicker({
+      suggestedName: "hadd-tracker-state.json",
+      types: [{ description: "Tracker state (JSON)", accept: { "application/json": [".json"] } }],
+    });
+    fileHandle = handle;
+    await idbSet(IDB_KEY, handle);
+    // If the picked file already had content, load it; otherwise write current state.
+    const file = await handle.getFile();
+    if (file.size > 0) {
+      await loadFromFile(handle);
+      renderAll();
+    } else {
+      await writeToFile();
+    }
+    setSaveStatus("saved");
+  } catch (e) {
+    if (e.name !== "AbortError") console.error(e);
+  }
+}
+
+async function tryRestoreHandle() {
+  try {
+    const handle = await idbGet(IDB_KEY);
+    if (!handle) return;
+    const ok = await verifyPermission(handle, true);
+    if (!ok) {
+      setSaveStatus("idle");
+      const label = document.getElementById("saveLabel");
+      label.textContent = `Click to re-grant access · ${handle.name}`;
+      return;
+    }
+    fileHandle = handle;
+    await loadFromFile(handle);
+    renderAll();
+    setSaveStatus("saved");
+  } catch (e) {
+    console.warn("Restore failed:", e);
+  }
+}
+
+//-------------------- RENDER --------------------//
+
+function renderFilters() {
+  const ms = document.getElementById("filterMs");
+  for (const m of MILESTONES) {
+    const opt = document.createElement("option");
+    opt.value = m.code;
+    opt.textContent = `${m.code} — ${m.title}`;
+    ms.appendChild(opt);
+  }
+  const ar = document.getElementById("filterArea");
+  for (const a of AREAS) {
+    const opt = document.createElement("option");
+    opt.value = a;
+    opt.textContent = a;
+    ar.appendChild(opt);
+  }
+}
+
+function getFilters() {
+  return {
+    ms: document.getElementById("filterMs").value,
+    area: document.getElementById("filterArea").value,
+    status: document.getElementById("filterStatus").value,
+  };
+}
+
+function renderSummary() {
+  const counts = { not_started: 0, in_progress: 0, complete: 0, blocked: 0 };
+  for (const t of TASKS) counts[state[t.id].status]++;
+  const total = TASKS.length;
+  const pct = Math.round((counts.complete / total) * 100);
+  const el = document.getElementById("summary");
+  el.innerHTML = `
+    <div class="card"><div class="label">Overall progress</div><div class="value">${pct}%</div><div class="meta">${counts.complete} / ${total} complete</div></div>
+    <div class="card"><div class="label">In progress</div><div class="value">${counts.in_progress}</div><div class="meta">tasks active</div></div>
+    <div class="card"><div class="label">Not started</div><div class="value">${counts.not_started}</div><div class="meta">tasks queued</div></div>
+    <div class="card"><div class="label">Blocked</div><div class="value">${counts.blocked}</div><div class="meta">tasks blocked</div></div>
+  `;
+}
+
+function renderBoard() {
+  const filters = getFilters();
+  const board = document.getElementById("board");
+  board.innerHTML = "";
+  let visibleAnywhere = false;
+
+  for (const m of MILESTONES) {
+    if (filters.ms && filters.ms !== m.code) continue;
+
+    const msTasks = TASKS.filter(t => t.ms === m.code);
+    const visibleMsTasks = msTasks.filter(t => taskPassesFilters(t, filters));
+    if (visibleMsTasks.length === 0 && filters.ms !== m.code) {
+      // skip milestones with nothing visible (unless explicitly selected)
+      if (filters.ms || filters.area || filters.status) continue;
+    }
+
+    const msComplete = msTasks.filter(t => state[t.id].status === "complete").length;
+    const msPct = msTasks.length ? Math.round((msComplete / msTasks.length) * 100) : 0;
+
+    const msEl = document.createElement("section");
+    msEl.className = "milestone";
+    msEl.innerHTML = `
+      <div class="milestone-head">
+        <div class="ms-title">
+          <span class="code">${m.code}</span>${m.title}
+          <span class="ms-weeks">${m.weeks}</span>
+        </div>
+        <div class="progress">
+          <div class="bar"><span style="width:${msPct}%"></span></div>
+          <div class="pct">${msComplete}/${msTasks.length} · ${msPct}%</div>
+        </div>
+      </div>
+    `;
+
+    // Group by area within this milestone
+    const areasInMs = AREAS.filter(a => msTasks.some(t => t.area === a));
+    for (const a of areasInMs) {
+      const areaTasks = msTasks.filter(t => t.area === a);
+      const visAreaTasks = areaTasks.filter(t => taskPassesFilters(t, filters));
+      if (visAreaTasks.length === 0) continue;
+
+      visibleAnywhere = true;
+
+      const collapseKey = `collapsed:${m.code}:${a}`;
+      const isCollapsed = localStorage.getItem(collapseKey) === "1";
+
+      const areaEl = document.createElement("div");
+      areaEl.className = "area" + (isCollapsed ? " collapsed" : "");
+      areaEl.innerHTML = `
+        <div class="area-head" data-key="${collapseKey}">
+          <div><span class="name">${a}</span><span class="count">${areaTasks.length} task${areaTasks.length===1?"":"s"}</span></div>
+          <div class="caret">▼</div>
+        </div>
+        <div class="area-body">
+          <table class="tasks">
+            <thead>
+              <tr><th class="col-id">#</th><th class="col-status">Status</th><th class="col-title">Task</th><th class="col-notes">Notes</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      `;
+      const tbody = areaEl.querySelector("tbody");
+      for (const t of visAreaTasks) {
+        const tr = document.createElement("tr");
+        tr.dataset.id = t.id;
+        const s = state[t.id].status;
+        const idNum = t.id.replace(/^t/, "");
+        tr.innerHTML = `
+          <td class="col-id">${idNum}</td>
+          <td class="col-status"><span class="status-badge ${s}" data-id="${t.id}">${STATUS_LABEL[s]}</span></td>
+          <td class="col-title"><div class="task-title">${escapeHtml(t.title)}</div></td>
+          <td class="col-notes"><textarea class="note" rows="1" data-id="${t.id}" placeholder="Notes…">${escapeHtml(state[t.id].notes)}</textarea></td>
+        `;
+        tbody.appendChild(tr);
+      }
+
+      msEl.appendChild(areaEl);
+    }
+
+    board.appendChild(msEl);
+  }
+
+  if (!visibleAnywhere) {
+    const e = document.createElement("div");
+    e.className = "empty-state";
+    e.textContent = "No tasks match the current filters.";
+    board.appendChild(e);
+  }
+}
+
+function taskPassesFilters(t, f) {
+  if (f.ms && t.ms !== f.ms) return false;
+  if (f.area && t.area !== f.area) return false;
+  if (f.status && state[t.id].status !== f.status) return false;
+  return true;
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+function renderAll() {
+  renderSummary();
+  renderBoard();
+}
+
+//-------------------- EVENTS --------------------//
+
+function cycleStatus(id) {
+  const cur = state[id].status;
+  const i = STATUS_ORDER.indexOf(cur);
+  state[id].status = STATUS_ORDER[(i + 1) % STATUS_ORDER.length];
+  renderAll();
+  scheduleSave();
+}
+
+document.addEventListener("click", (e) => {
+  const badge = e.target.closest(".status-badge");
+  if (badge) {
+    cycleStatus(badge.dataset.id);
+    return;
+  }
+  const head = e.target.closest(".area-head");
+  if (head) {
+    const area = head.parentElement;
+    area.classList.toggle("collapsed");
+    const key = head.dataset.key;
+    localStorage.setItem(key, area.classList.contains("collapsed") ? "1" : "0");
+  }
+});
+
+document.addEventListener("input", (e) => {
+  if (e.target.matches(".note")) {
+    const id = e.target.dataset.id;
+    state[id].notes = e.target.value;
+    setSaveStatus("dirty");
+  }
+});
+document.addEventListener("blur", (e) => {
+  if (e.target.matches(".note")) {
+    scheduleSave();
+  }
+}, true);
+
+document.getElementById("connectBtn").addEventListener("click", connectSaveFile);
+document.getElementById("filterMs").addEventListener("change", renderBoard);
+document.getElementById("filterArea").addEventListener("change", renderBoard);
+document.getElementById("filterStatus").addEventListener("change", renderBoard);
+document.getElementById("resetFilters").addEventListener("click", () => {
+  document.getElementById("filterMs").value = "";
+  document.getElementById("filterArea").value = "";
+  document.getElementById("filterStatus").value = "";
+  renderBoard();
+});
+
+//-------------------- INIT --------------------//
+
+renderFilters();
+renderAll();
+tryRestoreHandle();
+</script>
+</body>
+</html>
