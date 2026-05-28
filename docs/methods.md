@@ -129,4 +129,4 @@ will be built in M2 from the sources above.
    the Offsetting Policy [A4].
 8. **Versioning** — coefficient library, workbook, and version-of-record convention.
 9. **Limitations** — synthetic-only v1.0 validation; freshwater lotic scope; Pacific-
-   freshwater default coefficients; CSAS citations [B5, B6] pending author confirmation.
+   freshwater default coefficients.
