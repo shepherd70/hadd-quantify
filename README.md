@@ -2,7 +2,7 @@
 
 A tool to quantify the area and ecological value impacted by a **Harmful Alteration, Disruption, or Destruction (HADD) of fish habitat**, in a metric that is comparable across projects.
 
-The metric combines physical area, habitat quality, and species/habitat productivity into a standardized unit of **productivity-years lost or gained**, anchored to a locked library of coefficients drawn from DFO technical reports and peer-reviewed literature. The same coefficient library version is used across projects, so two HADD assessments produced by the tool are directly comparable.
+The metric combines physical area, habitat quality, and species/habitat productivity into a standardized unit of **production-equivalent (grams of fish production lost or gained)**, anchored to a locked library of coefficients drawn from DFO technical reports and peer-reviewed literature. The same coefficient library version is used across projects, so two HADD assessments produced by the tool are directly comparable.
 
 ## Scope
 

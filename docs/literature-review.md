@@ -194,18 +194,21 @@ rubric).
 
 ---
 
-## Open methods question flagged for M1
+## Open methods question flagged for M1 — RESOLVED
 
 The metric `Area × Quality × Productivity × Severity × Duration` uses a `Productivity`
 term in g·m⁻²·yr⁻¹ (a rate, per B1/B2). Multiplying a per-year rate by `Duration` (yr)
-yields cumulative grams of production, not "productivity-years." Either (a) `Productivity`
-should be a dimensionless suitability/index term and the per-year rate lives elsewhere, or
-(b) the metric name should reflect cumulative production. This needs resolving in the
-Methods Document before the M3 engine encodes it. (Carried over from the project audit.)
+cancels the time dimension and yields cumulative grams of production, not "productivity-
+years."
+
+**Resolution (Methods Document §2.1):** `Productivity` stays as the literal P/B production
+rate; `Quality` and `Severity` are dimensionless [0, 1] modifiers; `Duration` carries the
+time dimension. The output unit is therefore **grams of fish production** (cumulative
+production foregone or gained over the impact period), and the metric is named
+**production-equivalent (g)**. The "productivity-years" working label is retired.
 
 ## Next steps
 
-- Resolve the units/metric-name question above (Methods Document §2).
 - Confirm author lists / document numbers for B5 and B6 against the DFO CSAS portal.
 - Begin the candidate productivity-coefficient list (t08) seeded from B1, B2, and the
-  P/B literature, scoped to Pacific freshwater lotic / salmonid defaults.
+  P/B literature, scoped to Pacific freshwater lotic / salmonid defaults (M2).
