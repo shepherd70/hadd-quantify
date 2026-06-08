@@ -1,0 +1,20 @@
+# Normalize line endings: store LF in the repo, check out native on each OS.
+# This stops CRLF-vs-LF churn from masking real diffs.
+* text=auto
+
+# Explicitly treat known text types as text (normalized to LF in repo).
+*.R    text
+*.Rd   text
+*.md   text
+*.html text
+*.json text
+*.txt  text
+*.csv  text
+
+# Binary/blob types git should never touch.
+*.png  binary
+*.jpg  binary
+*.pdf  binary
+*.xlsx binary
+*.rda  binary
+*.rds  binary

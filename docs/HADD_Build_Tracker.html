@@ -306,8 +306,8 @@
     white-space: nowrap;
   }
   .status-badge:hover { filter: brightness(0.97); }
-  .status-badge.not_started { background: var(--st-todo-bg); color: var(--st-todo-fg); }
-  .status-badge.in_progress { background: var(--st-prog-bg); color: var(--st-prog-fg); }
+  .status-badge.not-started { background: var(--st-todo-bg); color: var(--st-todo-fg); }
+  .status-badge.in-progress { background: var(--st-prog-bg); color: var(--st-prog-fg); }
   .status-badge.complete    { background: var(--st-done-bg); color: var(--st-done-fg); }
   .status-badge.blocked     { background: var(--st-block-bg); color: var(--st-block-fg); }
 
@@ -389,8 +389,8 @@
     <div><label>Status</label>
       <select id="filterStatus">
         <option value="">All</option>
-        <option value="not_started">Not started</option>
-        <option value="in_progress">In progress</option>
+        <option value="not-started">Not started</option>
+        <option value="in-progress">In progress</option>
         <option value="complete">Complete</option>
         <option value="blocked">Blocked</option>
       </select>
@@ -520,15 +520,19 @@ const TASKS = [
   { id: "t72", ms: "M7", area: "Release & Versioning", title: "v1.1 backlog issue list (lentic, regional coeffs, offset refinement, Shiny)" },
 ];
 
-const STATUS_ORDER = ["not_started", "in_progress", "complete", "blocked"];
+const STATUS_ORDER = ["not-started", "in-progress", "complete", "blocked"];
 const STATUS_LABEL = {
-  not_started: "Not started",
-  in_progress: "In progress",
-  complete:    "Complete",
-  blocked:     "Blocked",
+  "not-started": "Not started",
+  "in-progress": "In progress",
+  "complete":    "Complete",
+  "blocked":     "Blocked",
 };
 
 // Seeded state — reflects work committed to the repo.
+// Offline fallback baseline. The canonical, editable state lives in the
+// separate file docs/hadd-tracker-state.json (BW-analysis-code format);
+// click "Load" to import it. Status vocabulary: not-started / in-progress
+// / complete / blocked.
 const SEED_STATE = {
   t01: { status: "complete", notes: "Reviewed + cited in docs/literature-review.md (A1). FFHPP Policy Statement, eff. 2019-08-28." },
   t02: { status: "complete", notes: "Reviewed + cited in docs/literature-review.md (A2). SOR/2019-286." },
@@ -537,6 +541,8 @@ const SEED_STATE = {
   t05: { status: "complete", notes: "Reviewed + cited in docs/literature-review.md (B6). Bradford et al., CSAS Res. Doc. 2013/067." },
   t06: { status: "complete", notes: "Reviewed + cited in docs/literature-review.md (B3). Minns et al. 2011, CJFAS 68:2204-2227." },
   t07: { status: "complete", notes: "Reviewed + cited in docs/literature-review.md (B1, B2). Randall & Minns 2000; Randall 2002." },
+  t08: { status: "in-progress", notes: "B1/B2/B4/B5/B6 productivity sources verified in literature-review.md; candidate species x habitat x life-stage list staged in 'Next steps' but artifact not yet built." },
+  t16: { status: "in-progress", notes: "docs/methods.md Draft v0.1 has sections 1-3 drafted from the M1 review; sections 4-9 (incl. severity rubric + duration conventions) outlined and pending." },
   t20: { status: "complete", notes: "Scaffolded with initial commit 933979c." },
 };
 
@@ -547,7 +553,7 @@ const state = (() => {
   for (const t of TASKS) {
     obj[t.id] = SEED_STATE[t.id]
       ? { ...SEED_STATE[t.id] }
-      : { status: "not_started", notes: "" };
+      : { status: "not-started", notes: "" };
   }
   return obj;
 })();
@@ -738,16 +744,16 @@ function getFilters() {
 }
 
 function renderSummary() {
-  const counts = { not_started: 0, in_progress: 0, complete: 0, blocked: 0 };
+  const counts = { "not-started": 0, "in-progress": 0, "complete": 0, "blocked": 0 };
   for (const t of TASKS) counts[state[t.id].status]++;
   const total = TASKS.length;
-  const pct = Math.round((counts.complete / total) * 100);
+  const pct = Math.round((counts["complete"] / total) * 100);
   const el = document.getElementById("summary");
   el.innerHTML = `
-    <div class="card"><div class="label">Overall progress</div><div class="value">${pct}%</div><div class="meta">${counts.complete} / ${total} complete</div></div>
-    <div class="card"><div class="label">In progress</div><div class="value">${counts.in_progress}</div><div class="meta">tasks active</div></div>
-    <div class="card"><div class="label">Not started</div><div class="value">${counts.not_started}</div><div class="meta">tasks queued</div></div>
-    <div class="card"><div class="label">Blocked</div><div class="value">${counts.blocked}</div><div class="meta">tasks blocked</div></div>
+    <div class="card"><div class="label">Overall progress</div><div class="value">${pct}%</div><div class="meta">${counts["complete"]} / ${total} complete</div></div>
+    <div class="card"><div class="label">In progress</div><div class="value">${counts["in-progress"]}</div><div class="meta">tasks active</div></div>
+    <div class="card"><div class="label">Not started</div><div class="value">${counts["not-started"]}</div><div class="meta">tasks queued</div></div>
+    <div class="card"><div class="label">Blocked</div><div class="value">${counts["blocked"]}</div><div class="meta">tasks blocked</div></div>
   `;
 }
 
