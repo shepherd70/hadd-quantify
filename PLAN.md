@@ -28,7 +28,7 @@ The standardization anchor — what makes results comparable across projects —
 | Platform | Excel workbook + R helper scripts |
 | Habitat scope | Freshwater lotic (streams and rivers) only |
 | Coefficient source | DFO + peer-reviewed literature defaults; locked & versioned |
-| Quality scoring | Configurable per project: BC FHAP, categorical tiers, or composite HSI |
+| Quality scoring | Single 0–1 condition definition; versioned crosswalks: categorical tiers (default), composite HSI, BC FHAP (optional, caveated) |
 | Severity treatment | Fraction of capacity lost × service-loss-years (productivity-years, m²·yr) |
 | Offset side | Included in the same tool — produces a net-balance ledger |
 | Distribution | Internal consulting use only |

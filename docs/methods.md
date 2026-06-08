@@ -1,10 +1,11 @@
 # Methods Document — HADD Quantification Tool
 
-**Status:** Draft v0.1 (M1, Weeks 1–3). Sections 1–3 drafted from the M1 literature
-review (`docs/literature-review.md`); sections 4–9 are outlined and pending. The §2 metric
+**Status:** Draft v0.1 (M1, Weeks 1–3). Sections 1–4 drafted from the M1 literature
+review (`docs/literature-review.md`); sections 5–9 are outlined and pending. The §2 metric
 units question is now resolved (HEA-style productivity-weighted area-years, m²·yr); §6/§8
 carry the three sub-decisions it leaves open (normalization reference, discounting, recovery
-curve).
+curve). §4 fixes the `Quality` definition independent of scoring method and demotes BC FHAP
+from a load-bearing default to a caveated optional crosswalk.
 
 This document is the standardization rationale for the HADD quantification tool. It is the
 artifact that travels with project submissions to DFO so that a regulator can audit:
@@ -152,12 +153,83 @@ range-based uncertainty (M3 deliverable) and the M5 sensitivity sweep varies coe
 The concrete candidate coefficient list and provenance table are tracker tasks t08/t09 and
 will be built in M2 from the sources above.
 
+## 4. Quality scoring methods
+
+The `Quality` term (§2) has a single, method-independent definition: **the condition of a
+reach relative to the attainable potential of its habitat type, expressed on 0–1**, and
+interpreted as the expected fraction of reference-condition productivity the reach retains.
+A reference-condition reach of its type scores 1.0; a fully degraded reach approaches 0.
+This is the quantity the metric needs, and it is deliberately distinct from `P_rel`, which
+carries the *between-type* productivity differences (§2).
+
+**Methods are crosswalks, not definitions.** The tool supports three scoring methods, but
+none of them *is* the `Quality` definition — each is a documented, version-stamped
+**crosswalk** that maps its native outputs onto the single 0–1 condition scale above. The
+crosswalk tables live in the coefficient library and are versioned with it (§8), so the
+mapping a project used is auditable and reproducible. This keeps the definition of `Quality`
+fixed while letting projects use whatever field data they already hold.
+
+### 4.1 Supported methods
+
+- **Categorical tiers (proposed v1.0 default).** Habitat is classed high / moderate / low /
+  negligible against documented criteria, each tier mapping to a fixed anchor point on the
+  0–1 scale (draft anchors: 1.0 / 0.66 / 0.33 / 0.10). Most transparent and least
+  data-hungry; the explicit anchor points *are* the entire crosswalk, so nothing is hidden.
+- **Composite HSI.** A Habitat Suitability Index built from suitability curves for key
+  variables (e.g. depth, velocity, substrate, cover, temperature) combined into a 0–1
+  composite (geometric mean, per standard USFWS Habitat Evaluation Procedures practice).
+  The composite already lives on [0,1], so the crosswalk is near-identity and its
+  defensibility rests on the published suitability curves cited in the library. Most
+  data-intensive; appropriate where species-specific curves exist for the reach.
+- **BC FHAP (optional; not load-bearing).** The British Columbia Fish Habitat Assessment
+  Procedure yields diagnostic channel- and habitat-unit metrics. It is offered as a
+  convenience crosswalk for projects that already hold FHAP field data, mapping FHAP habitat
+  ratings onto the 0–1 condition scale. It is **not** the default and carries explicit
+  caveats (§4.3); the tool does not depend on it.
+
+### 4.2 Method recording and cross-method comparability
+
+Supporting more than one scoring method is a comparability risk: two analysts could score
+the same reach differently. The tool manages this rather than ignoring it:
+
+- Every project records, in the workbook Summary sheet, **which method it used and the
+  crosswalk version**, so the choice travels with the submission and is auditable.
+- The tool produces a **method-spread report**: each reach is re-scored under every
+  available method and the resulting range of `Quality` (and of the final productivity-years)
+  is reported. A small spread is evidence the result is robust to the choice; a large spread
+  flags reaches where the choice matters and warrants justification.
+
+This makes method choice a transparent, quantified sensitivity rather than a hidden degree of
+freedom — the same logic the M5 sensitivity sweep applies to coefficients (§3).
+
+### 4.3 Defensibility note on BC FHAP
+
+FHAP is supported but deliberately demoted, for reasons that should be stated plainly in any
+submission that uses it:
+
+- **Purpose mismatch.** FHAP was designed to *diagnose* habitat condition and prioritize
+  *restoration*, not to produce a normalized quality coefficient for regulatory impact
+  accounting. Re-purposing it requires a crosswalk the procedure itself does not define.
+- **Jurisdictional scope.** It is a *provincial* (BC) procedure used to support a *federal*
+  authorization; the choice should be justified, not assumed.
+- **Bespoke crosswalk.** The mapping from FHAP outputs to the 0–1 scale has no published
+  authority and is constructed for this tool; it must therefore be versioned, cited as
+  tool-internal, and reviewed.
+- **Double counting.** FHAP captures habitat condition, which can overlap with the
+  productivity signal in `P_rel`. The §2 orthogonality convention (`Quality` = condition
+  within a type; `P_rel` = between-type capacity) is what keeps the two from compounding, and
+  any FHAP crosswalk must respect it.
+
+**Recommendation (for M1 review).** Adopt categorical tiers as the v1.0 default and HSI as
+the data-rich option; carry BC FHAP as optional, clearly caveated, and flag it as a candidate
+for deferral to v1.1 if its crosswalk cannot be defended to the satisfaction of internal
+review. This responds to the doubts raised about FHAP without discarding field data teams may
+already have collected.
+
 ---
 
 ## Sections pending (outline)
 
-4. **Quality scoring methods** — BC FHAP, categorical tiers, composite HSI; mapping rules to
-   the 0–1 `Quality` term; how method choice is recorded per project.
 5. **Severity multipliers** — Destruction = 1.0; Alteration tiers with criteria; Disruption
    with context-specific rationale; mapping from Pathways of Effects [A3].
 6. **Duration accounting** — defines `ServiceLossYears` (§2). Permanent impact = project

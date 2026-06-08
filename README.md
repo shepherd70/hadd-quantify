@@ -28,7 +28,7 @@ A Habitat Equivalency Analysis currency: a habitat area, scaled by dimensionless
 and productivity factors, integrated over the time the service is impaired. Where
 
 - **Area** — m² of impacted habitat (from GIS or tabular entry)
-- **Quality** — 0–1 condition of the reach relative to its habitat type's potential, from one of three supported methods: BC FHAP, categorical tiers, or composite HSI
+- **Quality** — 0–1 condition of the reach relative to its habitat type's potential; scored via categorical tiers (default), composite HSI, or BC FHAP (optional), each a versioned crosswalk to the same 0–1 scale (see methods §4)
 - **P_rel** — dimensionless relative productivity weight of the habitat type (reference = 1.0), derived by normalizing the locked DFO/literature P/B coefficients
 - **Severity** — fraction of productive capacity lost: Destruction = 1.0; Alteration and Disruption per documented rubric
 - **ServiceLossYears** — years of impairment (permanent = project design life; temporary = area under the recovery curve)
