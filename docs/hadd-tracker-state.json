@@ -29,39 +29,39 @@
   },
   "t08": {
     "status": "in-progress",
-    "notes": "In progress: B1/B2/B4/B5/B6 productivity sources verified in literature-review.md; candidate species x habitat x life-stage list staged in 'Next steps' but artifact not yet built."
+    "notes": "In progress: productivity reframed (methods.md §2/§3) to enter as a dimensionless relative weight P_rel (absolute P/B normalized to a reference habitat); sources B1/B2/B4/B5/B6 verified, but the candidate species x habitat x life-stage artifact is still not built."
   },
   "t09": {
     "status": "not-started",
     "notes": ""
   },
   "t10": {
-    "status": "not-started",
-    "notes": ""
+    "status": "complete",
+    "notes": "Defined in methods.md §5: Destruction = 1.0 (severity as fraction of productive capacity lost)."
   },
   "t11": {
-    "status": "not-started",
-    "notes": ""
+    "status": "in-progress",
+    "notes": "Drafted in methods.md §5 as Alteration major/moderate/minor = 0.66/0.33/0.10. NOTE: differs from the originally planned 0.25/0.50/0.75 tiers; draft values pending internal review (t17)."
   },
   "t12": {
-    "status": "not-started",
-    "notes": ""
+    "status": "in-progress",
+    "notes": "Drafted in methods.md §5: Disruption scored by its functional effect (fraction of capacity removed while it persists), with duration carried by ServiceLossYears; assignment via Pathways of Effects. Pending review (t17)."
   },
   "t13": {
-    "status": "not-started",
-    "notes": ""
+    "status": "complete",
+    "notes": "Defined in methods.md §6: permanent impact = project design life T (or DFO-specified horizon), impairment held at 1 over T."
   },
   "t14": {
-    "status": "not-started",
-    "notes": ""
+    "status": "complete",
+    "notes": "Defined in methods.md §6: temporary/recovering impact via ServiceLossYears = integral of impairment(t) over the horizon."
   },
   "t15": {
-    "status": "not-started",
-    "notes": ""
+    "status": "in-progress",
+    "notes": "Drafted in methods.md §6: linear recovery default + optional lag and partial-recovery asymptote; discounting present but defaulted to 0%. Recovery-curve/discount defaults pending review (t17)."
   },
   "t16": {
-    "status": "in-progress",
-    "notes": "In progress: docs/methods.md Draft v0.1 has sections 1-3 drafted from the M1 review; sections 4-9 (incl. severity rubric + duration conventions) outlined and pending."
+    "status": "complete",
+    "notes": "methods.md Draft v0.1 complete: all sections 1-9 drafted. §2 units resolved (HEA productivity-weighted area-years, m2.yr); §4 decouples Quality from scoring method and demotes BC FHAP; §5-§9 drafted. Commits 83607d0, 0b056f6, 244505c."
   },
   "t17": {
     "status": "not-started",
@@ -81,7 +81,7 @@
   },
   "t21": {
     "status": "not-started",
-    "notes": ""
+    "notes": "Methods §4 decision: BC FHAP demoted to an optional, caveated crosswalk (not the default); categorical tiers are the v1.0 default and composite HSI the data-rich option. FHAP flagged for possible deferral to v1.1. Build remains M2 work."
   },
   "t22": {
     "status": "not-started",
