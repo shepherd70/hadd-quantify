@@ -21,18 +21,22 @@ Excel workbook (user-facing) backed by R helper scripts:
 ## Metric
 
 ```
-HADD impact (productivity-years) = Σ_reach ( Area × Quality × Productivity × Severity × Duration )
+HADD impact (productivity-years, m²·yr) = Σ_reach ( Area × Quality × P_rel × Severity × ServiceLossYears )
 ```
 
-where
+A Habitat Equivalency Analysis currency: a habitat area, scaled by dimensionless condition
+and productivity factors, integrated over the time the service is impaired. Where
 
 - **Area** — m² of impacted habitat (from GIS or tabular entry)
-- **Quality** — 0–1 score from one of three supported methods: BC FHAP, categorical tiers, or composite HSI
-- **Productivity** — species/habitat-type coefficient (g·m⁻²·yr⁻¹) from the locked DFO/literature library
-- **Severity** — multiplier: Destruction = 1.0; Alteration and Disruption assigned per documented rubric
-- **Duration** — years of impact (permanent treated as project design life or per DFO convention)
+- **Quality** — 0–1 condition of the reach relative to its habitat type's potential, from one of three supported methods: BC FHAP, categorical tiers, or composite HSI
+- **P_rel** — dimensionless relative productivity weight of the habitat type (reference = 1.0), derived by normalizing the locked DFO/literature P/B coefficients
+- **Severity** — fraction of productive capacity lost: Destruction = 1.0; Alteration and Disruption per documented rubric
+- **ServiceLossYears** — years of impairment (permanent = project design life; temporary = area under the recovery curve)
 
-Offset lift uses the same equation with positive sign; net balance is loss − gain.
+Result units are m²·yr ("productivity-weighted habitat-area-years"). An optional reference
+productivity scalar converts this to an estimated foregone production (g) for communication
+— interpretive only, not the comparable currency. Offset lift uses the same equation with
+quality uplift; net balance is loss − gain. See `docs/methods.md` §2 for the full definition.
 
 ## Repository structure
 

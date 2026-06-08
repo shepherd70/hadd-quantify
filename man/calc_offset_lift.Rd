@@ -8,8 +8,11 @@ calc_offset_lift(reaches)
 }
 \arguments{
 \item{reaches}{A data frame with one row per impacted reach. Required
-columns (final names TBD): \code{area_m2}, \code{quality}, \code{productivity_g_m2_yr},
-\code{severity}, \code{duration_yr}.}
+columns (final names TBD): \code{area_m2} (m^2), \code{quality} (0-1, condition
+relative to habitat-type potential), \code{p_rel} (dimensionless relative
+productivity weight, reference habitat = 1), \code{severity} (0-1, fraction of
+capacity lost), \code{service_loss_years} (yr; permanent = design life,
+temporary = area under the recovery curve).}
 }
 \description{
 Calculate offset uplift in productivity-years (placeholder)

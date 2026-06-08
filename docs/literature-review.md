@@ -105,9 +105,12 @@ year). Derives species-specific P/B ratios for 79 freshwater fish species of eas
 Canada via allometry with weight-at-maturity and life expectancy.
 
 **Relevance to metric.** This is the closest published analogue to the tool's
-`Productivity` term and is the source of the g·m⁻²·yr⁻¹ framing. **Important:** HPI
-already has units of production rate (biomass × yr⁻¹); see the open methods question
-below about whether the tool's metric should additionally multiply by `Duration`.
+productivity term and is the source of the g·m⁻²·yr⁻¹ framing. **Note:** HPI already has
+units of production rate (biomass × yr⁻¹). These absolute P/B rates are not used directly
+in the metric; per the resolution recorded in methods.md §2, they are normalized to a
+reference habitat to yield the dimensionless relative weight `P_rel`, and the absolute
+rate is retained only as an optional reference scalar for an interpretive production
+readout.
 
 ### B2. Randall (2002) — allometric P/B ratios for salmonids — [verified]
 
@@ -194,14 +197,17 @@ rubric).
 
 ---
 
-## Open methods question flagged for M1
+## Open methods question — RESOLVED in methods.md §2
 
-The metric `Area × Quality × Productivity × Severity × Duration` uses a `Productivity`
-term in g·m⁻²·yr⁻¹ (a rate, per B1/B2). Multiplying a per-year rate by `Duration` (yr)
-yields cumulative grams of production, not "productivity-years." Either (a) `Productivity`
-should be a dimensionless suitability/index term and the per-year rate lives elsewhere, or
-(b) the metric name should reflect cumulative production. This needs resolving in the
-Methods Document before the M3 engine encodes it. (Carried over from the project audit.)
+The metric originally read `Area × Quality × Productivity × Severity × Duration` with a
+`Productivity` term in g·m⁻²·yr⁻¹ (a rate, per B1/B2); multiplying a per-year rate by
+`Duration` (yr) yields cumulative grams, not "productivity-years." **Resolved by option
+(a):** productivity enters as a dimensionless relative weight `P_rel` (absolute P/B values
+normalized to a reference habitat), `Duration` generalizes to `ServiceLossYears`, and the
+currency is the Habitat Equivalency Analysis quantity m²·yr ("productivity-weighted
+habitat-area-years"). The absolute P/B rate survives only as an optional reference scalar
+for an interpretive production readout. See methods.md §2 (and §6/§8 for the normalization
+reference, discounting, and recovery-curve sub-decisions).
 
 ## Next steps
 

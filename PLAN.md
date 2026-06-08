@@ -7,8 +7,12 @@ Build an internal-use tool that quantifies HADD (Harmful Alteration, Disruption,
 ## 2. Metric
 
 ```
-Impact (productivity-years) = Σ_reach ( Area × Quality × Productivity × Severity × Duration )
+Impact (productivity-years, m²·yr) = Σ_reach ( Area × Quality × P_rel × Severity × ServiceLossYears )
 ```
+
+The currency is Habitat Equivalency Analysis productivity-weighted area-years (m²·yr):
+`P_rel` is a dimensionless relative productivity weight (normalized P/B), `ServiceLossYears`
+is the time integral of impairment. See `docs/methods.md` §2 for the resolved units.
 
 The same equation, applied with positive sign to offset works, produces uplift. The net balance is loss − gain.
 
@@ -19,13 +23,13 @@ The standardization anchor — what makes results comparable across projects —
 | Dimension | Decision |
 | --- | --- |
 | Lifecycle stage | Prediction + offset calc + post-construction verification |
-| Metric framework | Hybrid: area × quality × productivity coefficient |
+| Metric framework | HEA-style currency: area × quality × relative-productivity weight × severity, integrated over impairment time (m²·yr) |
 | Input format | GIS-first (sf in R) with tabular fallback |
 | Platform | Excel workbook + R helper scripts |
 | Habitat scope | Freshwater lotic (streams and rivers) only |
 | Coefficient source | DFO + peer-reviewed literature defaults; locked & versioned |
 | Quality scoring | Configurable per project: BC FHAP, categorical tiers, or composite HSI |
-| Severity treatment | Multipliers × duration (productivity-years) |
+| Severity treatment | Fraction of capacity lost × service-loss-years (productivity-years, m²·yr) |
 | Offset side | Included in the same tool — produces a net-balance ledger |
 | Distribution | Internal consulting use only |
 | Timeline | Thorough (4–6 months); 22-week plan |
@@ -36,7 +40,7 @@ The standardization anchor — what makes results comparable across projects —
 Four layered components:
 
 1. **GIS preprocessing layer** — R with `sf`. Takes impact-footprint and habitat-unit polygons (shapefile / GeoPackage / sf), computes intersections, derives per-reach areas and attributes, and emits a populated input table for the workbook.
-2. **Coefficient library** — versioned CSV / RDS in `/data` and `/inst/extdata`. Holds productivity values (species × habitat type × life stage, g·m⁻²·yr⁻¹), severity multipliers, and quality-method lookups (FHAP scoring grid, categorical tier multipliers, HSI suitability curves). Each row carries a citation.
+2. **Coefficient library** — versioned CSV / RDS in `/data` and `/inst/extdata`. Holds relative productivity weights `P_rel` (species × habitat type × life stage; normalized from source P/B values in g·m⁻²·yr⁻¹, which are stored alongside), the designated normalization reference, the optional reference absolute-productivity scalar, severity multipliers, the discount-rate parameter, and quality-method lookups (FHAP scoring grid, categorical tier multipliers, HSI suitability curves). Each row carries a citation.
 3. **Calculation engine** — R functions: `calc_hadd()`, `calc_offset_lift()`, `net_balance()`, plus uncertainty-propagation helpers. Authoritative source of truth for results.
 4. **Excel workbook UI** — separate sheets for Inputs, Coefficients (read-only, version-stamped), Quality Scoring (user picks method), Calculations (formulas mirror R), and Summary/Balance (DFO-ready output).
 

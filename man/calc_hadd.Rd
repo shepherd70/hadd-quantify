@@ -8,12 +8,21 @@ calc_hadd(reaches)
 }
 \arguments{
 \item{reaches}{A data frame with one row per impacted reach. Required
-columns (final names TBD): \code{area_m2}, \code{quality}, \code{productivity_g_m2_yr},
-\code{severity}, \code{duration_yr}.}
+columns (final names TBD): \code{area_m2} (m^2), \code{quality} (0-1, condition
+relative to habitat-type potential), \code{p_rel} (dimensionless relative
+productivity weight, reference habitat = 1), \code{severity} (0-1, fraction of
+capacity lost), \code{service_loss_years} (yr; permanent = design life,
+temporary = area under the recovery curve).}
 }
 \value{
-A tibble with per-reach and total HADD in productivity-years.
+A tibble with per-reach and total HADD in productivity-years
+(m^2.yr).
 }
 \description{
 Skeleton for the core HADD calculation. Implementation lands in M3.
+
+Computes the Habitat Equivalency Analysis currency defined in
+\code{docs/methods.md} §2: per reach, \code{area_m2 * quality * p_rel * severity *
+service_loss_years}, summed to a total in productivity-weighted
+habitat-area-years (m^2.yr).
 }
