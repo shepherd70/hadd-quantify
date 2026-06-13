@@ -2,15 +2,15 @@
 % Please edit documentation in R/calc_hadd.R
 \name{calc_offset_lift}
 \alias{calc_offset_lift}
-\title{Calculate offset uplift in productivity-years (placeholder)}
+\title{Calculate offset uplift in habitat-unit-years (placeholder)}
 \usage{
 calc_offset_lift(reaches)
 }
 \arguments{
 \item{reaches}{A data frame with one row per impacted reach. Required
-columns (final names TBD): \code{area_m2}, \code{quality}, \code{productivity_g_m2_yr},
-\code{severity}, \code{duration_yr}.}
+columns (final names TBD): \code{area_m2}, \code{quality}, \code{severity},
+\code{duration_yr}.}
 }
 \description{
-Calculate offset uplift in productivity-years (placeholder)
+Calculate offset uplift in habitat-unit-years (placeholder)
 }

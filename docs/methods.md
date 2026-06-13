@@ -1,20 +1,23 @@
 # Methods Document — HADD Quantification Tool
 
-**Status:** Draft v0.1 (M1, Weeks 1–3). Sections 1–3 drafted from the M1 literature
-review (`docs/literature-review.md`); sections 4–9 are outlined and pending.
+**Status:** Draft v0.1 (M1, Weeks 1–3). Sections 1–9 drafted from the M1 literature
+review (`docs/literature-review.md`). The §2 units question is resolved (see §2.1): the
+metric is **habitat-unit-years (HU·yr)** on a Habitat Evaluation Procedures (HEP) /
+Habitat Equivalency Analysis (HEA) basis. Lookup *values* in §4–6 are v1.0 placeholders to
+be locked in M2.
 
 This document is the standardization rationale for the HADD quantification tool. It is the
 artifact that travels with project submissions to DFO so that a regulator can audit:
 
-1. The metric (productivity-years) and the equation that produces it.
-2. The source of every productivity coefficient.
+1. The metric (habitat-unit-years) and the equation that produces it.
+2. The basis for each habitat quality-scoring method and its lookup.
 3. The rationale for each severity multiplier and duration convention.
 4. The three supported quality-scoring methods and their suitability tables.
 5. The version-of-record convention that pins each project to a specific coefficient
    library version.
 
 Citations refer to entries in the annotated bibliography (`docs/literature-review.md`),
-given here as [A1]–[B6].
+given here as [A1]–[B8].
 
 ---
 
@@ -57,76 +60,279 @@ The tool expresses HADD impact (and, with positive sign, offset uplift) as a sin
 quantity summed over impacted reaches:
 
 ```
-Impact = Σ_reach ( Area × Quality × Productivity × Severity × Duration )
+Impact (habitat-unit-years) = Σ_reach ( Area × Quality × Severity × Duration )
 ```
 
 - **Area** — m² of impacted habitat (GIS-derived or tabular).
-- **Quality** — 0–1 score from one of three methods (§4): BC FHAP, categorical tiers, or
-  composite HSI. Acts as a habitat-suitability surrogate for relative productivity
-  differences within a habitat type.
-- **Productivity** — a species/habitat-type coefficient grounded in the production-to-
-  biomass (P/B) framing of Randall & Minns (2000) [B1] and Randall (2002) [B2]. Their
-  Habitat Productivity Index, HPI = Σ (B × P/B), is the closest published analogue and the
-  source of the g·m⁻²·yr⁻¹ candidate units.
-- **Severity** — multiplier capturing the degree of harm: Destruction = 1.0; Alteration
-  and Disruption assigned per the documented rubric (§5), informed by Pathways of Effects
-  [A3].
+- **Quality** — dimensionless 0–1 habitat-suitability score from one of three methods (§4):
+  BC FHAP, categorical tiers, or composite HSI. Quality is the habitat *value* weight: a
+  reach in reference condition scores 1.0, a degraded reach proportionally less.
+- **Severity** — dimensionless multiplier in (0, 1] capturing the degree of harm:
+  Destruction = 1.0; Alteration and Disruption assigned per the documented rubric (§5),
+  informed by Pathways of Effects [A3].
 - **Duration** — years over which the impact persists.
 
+The product **Area × Quality** is a *habitat unit* (HU) — the currency of the U.S. Fish &
+Wildlife Service Habitat Evaluation Procedures (HEP) [B7], where HU = habitat suitability ×
+area. Holding that habitat unit over time (× `Duration`) gives a **habitat-unit-year
+(HU·yr)**, and the loss is the share of value the impact removes (× `Severity`). This is the
+same accounting basis as NOAA's Habitat Equivalency Analysis (HEA), whose currency —
+discounted service-acre-years (DSAYs) — is area × a 0–1 service level × time [B8]. The tool
+adopts this established habitat-services accounting rather than an absolute production
+estimate, because it is the framework DFO-side reviewers and offset practitioners already
+recognize and it yields clean, comparable loss-to-gain offset ratios.
+
+Mapped to HEP, `Quality` is the baseline habitat suitability index and `Quality × Severity`
+is the with-vs-without-project change in suitability: a reach of baseline suitability 0.8
+that is destroyed (Severity 1.0) loses 0.8 of value per unit area, exactly the HEP
+"HU lost = area × (HSI_baseline − HSI_impacted)" quantity.
+
 The concept the metric operationalizes is DFO's long-standing **productive capacity** of
-fish habitat, which has anchored Canadian fish-habitat policy since 1986 and is reviewed
-in Minns et al. (2011) [B3]. That review groups productivity estimators by focus (habitat,
-individual, population, community–ecosystem) and establishes where habitat-based
-surrogates are defensible — the justification for the area × quality × productivity
-composite used here.
+fish habitat, reviewed in Minns et al. (2011) [B3]. Habitat suitability (Quality) is used as
+the defensible surrogate for that capacity, consistent with the habitat-based estimators
+that review endorses.
 
-> **Open question (to resolve before the M3 engine encodes the metric).** The
-> `Productivity` term as drawn from [B1]/[B2] is already a *rate* (production per unit area
-> per year, g·m⁻²·yr⁻¹). Multiplying a per-year rate by `Duration` (yr) yields cumulative
-> grams of production, not "productivity-years." Either (a) `Productivity` should enter as a
-> dimensionless suitability/index term with the per-year rate handled separately, or
-> (b) the metric should be named for cumulative production. This must be settled here in §2
-> and reflected consistently in the engine and workbook. (Carried from the project audit
-> and the bibliography.)
+### 2.1 Units and the metric name (resolved)
 
-## 3. Productivity coefficients
+The metric's output unit is the **habitat-unit-year (HU·yr)** — habitat units (area ×
+quality) integrated over the duration of the impact, representing habitat value *foregone*
+(HADD) or *gained* (offset). The dimensional analysis is explicit:
 
-The coefficient library is the standardization anchor: two projects analyzed under the
-same library version use identical productivity values by construction.
+```
+m²  ×  (dimensionless)  ×  (dimensionless)  ×  yr   =   m²·yr   (a habitat-unit-year)
+ Area      Quality           Severity          Duration
+```
 
-**Basis.** Candidate coefficients derive from the P/B literature [B1, B2]. Randall & Minns
-(2000) [B1] computed species-specific P/B ratios for 79 freshwater fish species of eastern
-Canada using allometry with weight-at-maturity and life expectancy; Randall (2002) [B2]
-gives an allometric method for salmonid P/B from fish size, directly relevant to the
-tool's freshwater lotic / salmonid scope.
+Two earlier working labels are retired. **"Productivity-years"** was dimensionally
+inconsistent — multiplying a per-year production *rate* by a duration in years cancels the
+time dimension. An interim **"production-equivalent (grams)"** framing, which multiplied an
+absolute productivity rate (g·m⁻²·yr⁻¹), was also set aside: it required a defensible
+standing-biomass density for every reach and produced a number with no recognized regulatory
+precedent. The tool instead adopts the HEP/HEA **habitat-unit-year**, where habitat *value*
+is carried entirely by the dimensionless `Quality` score and no absolute production rate
+appears in the equation.
 
-**Selection criteria (draft).**
+Reporting variants follow the established frameworks:
 
-- Prefer values traceable to peer-reviewed or DFO CSAS sources with explicit methods.
+- The cumulative figure is reported as **habitat-unit-years (HU·yr)**.
+- Dividing by the analysis window gives **average annual habitat units (AAHUs)** — the HEP
+  convention [B7].
+- Applying a discount rate to future service gives **discounted service-area-years (DSAYs)**
+  — the HEA convention [B8] — used where offset gains accrue years after the loss (§7).
+
+The Summary sheet labels totals "habitat-unit-years (HU·yr), library version v_x.y." This
+fixes the role of each term: `Quality` carries habitat value (0–1); `Severity` is the
+dimensionless fraction of value removed (0–1); `Duration` supplies the integration window in
+years; `Area` supplies the spatial extent. The M3 engine, the Excel workbook, and the worked
+example all encode the metric exactly as above, so the worked example computes the official
+metric — not a parallel approximation.
+
+## 3. Habitat value (Quality) and the productive-capacity basis
+
+The standardization anchor is the locked, versioned library of **quality-scoring lookups,
+severity tiers, and duration defaults** (§8): two projects analyzed under the same library
+version map identical field conditions to identical `Quality`, `Severity`, and `Duration`
+values by construction. There is no absolute productivity coefficient in the metric (see
+§2.1); the library's ecological content lives in how habitat condition maps to the 0–1
+`Quality` score.
+
+**Basis for Quality as a value surrogate.** Using habitat suitability as the weight on area
+rests on the productive-capacity concept central to Canadian fish-habitat policy and on the
+HEP precedent that habitat suitability indices are a defensible proxy for habitat value
+[B3, B7]. DFO's own productivity-assessment framework [B6] and indicator evaluation [B5]
+support habitat- and population-level surrogates where direct production measurement is
+infeasible.
+
+**Productivity literature (background).** The production-to-biomass (P/B) work of Randall &
+Minns (2000) [B1] and Randall (2002) [B2] — the Habitat Productivity Index HPI = Σ(B × P/B) —
+informed an earlier absolute-production framing of the metric. Under the habitat-unit-year
+metric these remain useful *background* for interpreting the relative ecological value of
+different habitat types when calibrating the `Quality` lookups, but they are **not** a
+multiplied term in the equation and do not set the output unit.
+
+**Selection criteria (draft) for quality lookups.**
+
+- Prefer suitability scales traceable to peer-reviewed, agency (USFWS HEP / BC RISC), or DFO
+  CSAS sources with explicit methods.
 - Scope v1.0 to a Pacific-freshwater lotic / salmonid default set (per PLAN.md out-of-scope
   list); defer broader regional sets to v1.1.
-- Each coefficient row carries a citation and, where the source supports it, an uncertainty
-  range rather than a bare point value (cf. the variability discussed in [B3]).
+- Each lookup row carries a citation and, where the source supports it, a documented range
+  rather than a bare point value.
 
-**Uncertainty.** Because P/B estimates carry real uncertainty, the engine propagates
-range-based uncertainty (M3 deliverable) and the M5 sensitivity sweep varies coefficients
-±20 % to report the resulting spread in outputs.
+**Uncertainty.** The engine propagates range-based uncertainty (M3 deliverable) and the M5
+sensitivity sweep varies the quality lookups and severity tiers to report the resulting
+spread in HU·yr.
 
-The concrete candidate coefficient list and provenance table are tracker tasks t08/t09 and
-will be built in M2 from the sources above.
+The concrete quality-lookup and severity-tier tables are tracker tasks t08/t09 and are built
+in M2 from the sources above.
 
 ---
 
-## Sections pending (outline)
+## 4. Quality scoring methods
 
-4. **Quality scoring methods** — BC FHAP, categorical tiers, composite HSI; mapping rules to
-   the 0–1 `Quality` term; how method choice is recorded per project.
-5. **Severity multipliers** — Destruction = 1.0; Alteration tiers with criteria; Disruption
-   with context-specific rationale; mapping from Pathways of Effects [A3].
-6. **Duration accounting** — permanent (project design life) vs. temporary (years); recovery
-   trajectory treatment; interaction with the §2 units question.
-7. **Offset lift** — symmetry with the HADD calculation; expected-uplift conventions; tie to
-   the Offsetting Policy [A4].
-8. **Versioning** — coefficient library, workbook, and version-of-record convention.
-9. **Limitations** — synthetic-only v1.0 validation; freshwater lotic scope; Pacific-
-   freshwater default coefficients.
+`Quality` is a dimensionless value in [0, 1] expressing habitat suitability — the value
+weight applied to area to form a habitat unit (HU = Area × Quality; §2). A score of 1.0 means
+the reach is in reference condition; lower scores discount its habitat value proportionally.
+The tool supports three interchangeable methods so that the user can match the method to the
+data available for a given project. **The method is chosen per project, recorded on every
+output, and held constant across all reaches within a project** — mixing methods within one
+assessment is not permitted, because it would break the internal comparability the tool
+exists to provide.
+
+### 4.1 BC FHAP (Fish Habitat Assessment Procedure)
+
+For projects with field habitat surveys, the BC Resources Inventory Committee FHAP scoring
+grid rates habitat attributes (cover, substrate, pool/riffle structure, bank stability,
+etc.). The tool maps the composite FHAP rating onto [0, 1] via a documented lookup
+(M2 deliverable). Highest rating → 1.0; lowest → the floor value in the lookup.
+
+### 4.2 Categorical tiers
+
+For projects with only a professional judgement of habitat condition, the user assigns one
+of four tiers, each mapped to a fixed multiplier:
+
+| Tier | Quality |
+| --- | --- |
+| High | 1.00 |
+| Moderate | 0.65 |
+| Low | 0.35 |
+| Negligible | 0.10 |
+
+The tier→value mapping is part of the versioned library (§8); the values above are the
+v1.0 defaults pending the M2 sensitivity check.
+
+### 4.3 Composite HSI (Habitat Suitability Index)
+
+For projects with species-specific habitat data, the user supplies suitability-index curves
+for each governing variable; the geometric mean of the per-variable SIs gives the composite
+HSI in [0, 1], used directly as `Quality`. This is the most data-intensive method and the
+most defensible where the inputs exist, and it is the most direct expression of the HEP
+habitat-unit basis (§2).
+
+### 4.4 Recording the method
+
+Every workbook and every engine output records which method produced each `Quality` value.
+The M5 sensitivity report runs identical inputs through all three methods to quantify the
+spread attributable to method choice.
+
+## 5. Severity multipliers
+
+`Severity` is a dimensionless multiplier in (0, 1] that expresses how much of a reach's
+habitat value the impact removes. It maps directly onto the three statutory categories of
+HADD, with the category determined from the Pathways of Effects activity → stressor →
+effect logic [A3].
+
+| Category | Severity | Basis |
+| --- | --- | --- |
+| **Destruction** | 1.00 | Habitat value eliminated for the duration (e.g. infilling, permanent dewatering, channelization to bare substrate). |
+| **Alteration** | 0.25 / 0.50 / 0.75 | Partial, persistent reduction in habitat value. Tier set by the fraction of governing habitat functions impaired (see §5.1). |
+| **Disruption** | context-specific | Temporary interference with habitat function (e.g. construction-window turbidity, noise, barrier to passage) without altering the physical habitat. Severity assigned with the duration in §6; rationale documented per project. |
+
+### 5.1 Alteration tiers
+
+Alteration severity is assigned by counting how many of the reach's governing habitat
+functions (spawning, rearing, feeding, cover/refuge, migration) the impact materially
+impairs:
+
+| Functions impaired | Severity | Label |
+| --- | --- | --- |
+| Most functions; value largely lost but reach not destroyed | 0.75 | Severe alteration |
+| About half of functions impaired | 0.50 | Moderate alteration |
+| A minor subset impaired | 0.25 | Minor alteration |
+
+The assessor records which functions were judged impaired and why. These tier values are
+v1.0 defaults in the versioned library and are exercised in the M5 sensitivity sweep.
+
+### 5.2 Disruption
+
+Disruption does not alter the physical habitat, so its harm is dominated by *how long* the
+disruption lasts relative to the affected life-history window. The assessor assigns a
+severity reflecting the fraction of habitat value foregone during the disruption and pairs
+it with a short `Duration` (§6). Because disruption is inherently context-specific, v1.0
+provides guidance rather than a fixed table, and every disruption entry carries a free-text
+rationale that travels to the workbook.
+
+## 6. Duration accounting
+
+`Duration` supplies the integration window (years) over which foregone habitat value
+accrues.
+
+- **Permanent impacts** are assigned the project's design life, or a DFO-convention default
+  where the design life is undefined. The default and its source are recorded in the
+  versioned library; v1.0 documents the chosen convention rather than leaving it implicit.
+- **Temporary impacts** use the elapsed years of the impact (e.g. a two-season construction
+  disruption → the fraction of a year the function is actually foregone).
+- **Recovery trajectories.** Where a reach recovers gradually after the impact ends, the
+  effective duration is the area under the recovery curve (full impact until recovery
+  begins, then a declining fraction to baseline), not the calendar time to full recovery.
+  v1.0 supports a simple linear-recovery option; non-linear trajectories are deferred to
+  v1.1. The same recovery logic applies, with opposite sign, to the maturation of offset
+  works (§7).
+
+`Area × Quality` forms a habitat unit (§2); `Duration` integrates it over time, so the
+product is a cumulative **habitat-unit-year (HU·yr)**, as the §2.1 dimensional analysis
+shows. `Severity` scales the share of that habitat value the impact removes.
+
+## 7. Offset lift
+
+Offset works are computed with the **same equation** as HADD, applied with positive sign:
+`Area × Quality × Severity × Duration`, where for a gain `Severity` represents the *gain in
+habitat value* the work delivers (a restored reach moving from `Quality` 0.2 to 0.8
+contributes the 0.6 difference) and `Duration` is the years the uplift persists, net of any
+maturation lag (the time before the work reaches its target function, handled with the §6
+recovery logic in reverse).
+
+The **net balance** is
+
+```
+Net = Σ gains − Σ losses        (habitat-unit-years)
+```
+
+A net result ≥ 0 indicates no-net-loss / net-gain in the tool's metric. Per the Offsetting
+Policy [A4], offsetting is only credited after avoidance and mitigation have been applied;
+the tool records (but does not itself enforce) that the avoid → mitigate → offset hierarchy
+was followed, and supports the offset-ratio expectations by reporting gain and loss
+separately as well as netted. Because offset gains typically accrue years after the loss,
+the tool supports HEA-style **discounting of future service** (reported as DSAYs; §2.1) so
+that delayed or uncertain gains are not over-credited relative to immediate losses; the
+discount convention is recorded in the versioned library. Further equivalency caveats — e.g.
+like-for-like habitat type — are documented as limitations (§9) and surfaced in the M5
+defensibility report.
+
+## 8. Versioning
+
+Standardization depends on a single, locked source of lookups and conventions:
+
+- The library (`/data/*.rda`, `/inst/extdata/*.csv`) carries a **version field** in every
+  shipped object: the §4 quality lookups, the §5 severity tiers, the §6 duration defaults,
+  and the §7 discount convention.
+- Every workbook records, on its Summary sheet, the **library version-of-record** it was run
+  against. Past project workbooks stay pinned to their version-of-record so historical
+  results never silently shift when the library is updated.
+- Lookup and convention changes are made only through `data-raw/` build scripts; the `/data`
+  objects are rebuilt and the **package version bumps** in lockstep (workbook template and
+  library versioned together).
+- The changelog (`CHANGELOG.md`) records what changed between library versions and why, so a
+  reviewer can trace any difference between two projects to a specific version delta.
+
+## 9. Limitations
+
+- **Synthetic-only validation at v1.0.** The tool is validated against synthetic test cases
+  (M5) and one internal pilot (M6), not a broad field-validation program. Results are
+  internally consistent and defensible in their assumptions, but habitat-unit-year estimates
+  inherit the uncertainty of the quality scoring and the HU·yr conventions (the
+  suitability-to-value mapping, the severity tiers, and the duration / recovery / discount
+  choices).
+- **Freshwater lotic scope.** Streams and rivers only. Lentic, wetland, estuarine, and
+  marine habitats are out of scope for v1.0.
+- **Pacific-freshwater default quality lookups.** The v1.0 library is a salmonid-oriented
+  Pacific-freshwater default set; other regional sets are deferred to v1.1. Applying v1.0
+  outside that envelope requires documented professional judgement.
+- **Quality-method dependence.** The three §4 methods can return different `Quality` values
+  for the same reach; the method is recorded per project and the M5 report quantifies the
+  resulting spread, but cross-project comparisons are strictly valid only within a method.
+- **Habitat-services framing.** The metric measures habitat *value* (area × suitability ×
+  time), not site-measured fish production. This is the HEP/HEA convention and is the
+  intended basis, but absolute biological production is not estimated; where a production
+  figure is needed, the background P/B literature (§3) would have to be reintroduced as a
+  separate calculation.

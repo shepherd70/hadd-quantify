@@ -1,17 +1,18 @@
-#' Calculate HADD impact in productivity-years (placeholder)
+#' Calculate HADD impact in habitat-unit-years (placeholder)
 #'
 #' Skeleton for the core HADD calculation. Implementation lands in M3.
+#' Metric: HU·yr = Area_m2 * quality * severity * duration_yr, summed over reaches
+#' (HEP/HEA basis; see docs/methods.md s2).
 #'
 #' @param reaches A data frame with one row per impacted reach. Required
-#'   columns (final names TBD): `area_m2`, `quality`, `productivity_g_m2_yr`,
-#'   `severity`, `duration_yr`.
-#' @return A tibble with per-reach and total HADD in productivity-years.
+#'   columns (final names TBD): `area_m2`, `quality`, `severity`, `duration_yr`.
+#' @return A tibble with per-reach and total HADD in habitat-unit-years (HU·yr).
 #' @export
 calc_hadd <- function(reaches) {
   stop("calc_hadd() is not yet implemented. See MILESTONES.md (M3).")
 }
 
-#' Calculate offset uplift in productivity-years (placeholder)
+#' Calculate offset uplift in habitat-unit-years (placeholder)
 #'
 #' @inheritParams calc_hadd
 #' @export

@@ -5,8 +5,10 @@
 
 This is the evidence base for the tool's standardization rationale. Sources are grouped
 into (A) regulatory and policy context — the framework the metric must satisfy for DFO
-submissions — and (B) the scientific basis for productivity-based habitat accounting,
-which underpins the `Productivity` coefficient and the metric's overall structure.
+submissions — and (B) the scientific and methodological basis for the metric: the
+habitat-services accounting frameworks (HEP / HEA) that define the habitat-unit-year unit,
+and the fish-habitat productive-capacity science that supports habitat suitability as a
+defensible value surrogate.
 
 ## Verification legend
 
@@ -16,9 +18,10 @@ Each entry is tagged with how thoroughly its citation has been confirmed:
 
 All entries are currently [verified]. The two CSAS documents (B5, B6) were confirmed from
 their DFO publication pages / title pages; for B6 the publication year and pagination still
-need to be transcribed from the document's own citation block.
+need to be transcribed from the document's own citation block. The HEP and HEA entries
+(B7, B8) were confirmed against the USFWS and NOAA official program sources.
 
-All URLs were reachable as of 2026-05-28.
+All URLs were reachable as of 2026-05-28 (B7, B8 added 2026-05-31).
 
 ---
 
@@ -104,10 +107,11 @@ where B is average seasonal biomass and P/B is the production-to-biomass ratio (
 year). Derives species-specific P/B ratios for 79 freshwater fish species of eastern
 Canada via allometry with weight-at-maturity and life expectancy.
 
-**Relevance to metric.** This is the closest published analogue to the tool's
-`Productivity` term and is the source of the g·m⁻²·yr⁻¹ framing. **Important:** HPI
-already has units of production rate (biomass × yr⁻¹); see the open methods question
-below about whether the tool's metric should additionally multiply by `Duration`.
+**Relevance to metric (background).** Informed an earlier absolute-production framing of the
+metric. Under the adopted **habitat-unit-year** metric (methods.md §2 and the resolution
+below), P/B does not appear as a multiplied term; it is retained as background for
+interpreting the relative ecological value of habitat types when calibrating the `Quality`
+suitability lookups.
 
 ### B2. Randall (2002) — allometric P/B ratios for salmonids — [verified]
 
@@ -119,9 +123,9 @@ Method for estimating P/B from fish size for salmonid populations — directly s
 deriving productivity coefficients for the lotic, salmonid-relevant habitats in the
 tool's scope.
 
-**Relevance to metric.** A concrete, defensible method for generating P/B values that
-feed candidate `Productivity` coefficients (tracker t08), especially for the
-Pacific-freshwater salmonid default.
+**Relevance to metric (background).** A defensible method for P/B values. Like [B1], it is
+background under the habitat-unit-year metric — useful for calibrating the relative value of
+salmonid habitat types in the `Quality` lookups, not a term in the equation.
 
 ### B3. Minns et al. (2011) — direct and indirect estimates of productive capacity — [verified]
 
@@ -189,23 +193,68 @@ evaluates candidate indicators within this framework.
 **Relevance to metric.** DFO's own framework for what "assessing fisheries productivity"
 means under the Act — the most direct regulator-side support for the tool's
 productivity-based metric and for how productivity loss/gain should be conceptualized
-against an impact gradient (relevant to both the `Productivity` term and the `Severity`
-rubric).
+against an impact gradient (relevant to both the `Quality` value surrogate and the
+`Severity` rubric).
+
+### B7. U.S. Fish & Wildlife Service — Habitat Evaluation Procedures (HEP) — [verified]
+
+> U.S. Fish and Wildlife Service. 1980. *Habitat Evaluation Procedures (HEP).* Ecological
+> Services Manual 102 (ESM 102). Division of Ecological Services, USFWS, Washington, DC.
+> Program reference: USFWS Manual 870 FW 1.
+> https://www.fws.gov/policy-library/870fw1
+
+Defines the **habitat unit (HU) = Habitat Suitability Index (0–1) × area** and the
+**Average Annual Habitat Unit (AAHU)** — HUs accumulated across the analysis years and
+annualized over the period of analysis. The standard agency method for expressing habitat
+gains and losses as area weighted by suitability and integrated over time.
+
+**Relevance to metric.** The **primary basis for the tool's habitat-unit-year (HU·yr)
+metric.** `Area × Quality` is the HEP habitat unit; integrating over `Duration` gives HU·yr;
+annualizing gives AAHUs. The HEP precedent that a suitability index is a defensible proxy for
+habitat value justifies using `Quality` as the value weight.
+
+### B8. NOAA — Habitat Equivalency Analysis (HEA) — [verified]
+
+> National Oceanic and Atmospheric Administration, Damage Assessment and Restoration Program.
+> 2006. *Habitat Equivalency Analysis: An Overview.* (Revised; orig. 1995.) NOAA, Silver
+> Spring, MD. https://darrp.noaa.gov/economics/habitat-equivalency-analysis
+>
+> Supporting peer-reviewed reference: Dunford, R.W., Ginn, T.C., and Desvousges, W.H. 2004.
+> The use of habitat equivalency analysis in natural resource damage assessments.
+> *Ecological Economics* 48(1): 49–70. DOI: 10.1016/j.ecolecon.2003.07.011.
+
+HEA scales injury and compensatory restoration in **discounted service-acre-years (DSAYs)** —
+area × a 0–1 service level × time, with future service discounted (NOAA convention ~3 %/yr).
+The established regulatory method for equating habitat losses with offset gains.
+
+**Relevance to metric.** Direct basis for the tool's **offset (gain) side and net-balance
+ledger** (methods.md §7): gains and losses are expressed in the same area-×-value-×-time
+currency, and HEA's discounting convention is what the tool applies so that delayed offset
+gains are not over-credited relative to immediate losses.
 
 ---
 
-## Open methods question flagged for M1
+## Metric unit — RESOLVED (habitat-unit-years)
 
-The metric `Area × Quality × Productivity × Severity × Duration` uses a `Productivity`
-term in g·m⁻²·yr⁻¹ (a rate, per B1/B2). Multiplying a per-year rate by `Duration` (yr)
-yields cumulative grams of production, not "productivity-years." Either (a) `Productivity`
-should be a dimensionless suitability/index term and the per-year rate lives elsewhere, or
-(b) the metric name should reflect cumulative production. This needs resolving in the
-Methods Document before the M3 engine encodes it. (Carried over from the project audit.)
+An early `Area × Quality × Productivity × Severity × Duration` formulation carried a
+`Productivity` rate (g·m⁻²·yr⁻¹, per B1/B2); multiplying a per-year rate by `Duration`
+cancels the time dimension, so "productivity-years" was a misnomer and the product was really
+cumulative grams of production. A subsequent interim resolution named the output
+**production-equivalent (grams)** on that P/B basis.
+
+**Current resolution (Methods Document §2.1):** the metric is **habitat-unit-years (HU·yr)**
+on the HEP/HEA basis [B7, B8]. The absolute productivity rate is removed from the equation,
+which becomes `Area × Quality × Severity × Duration`, where `Quality` is a dimensionless
+0–1 habitat-suitability score (methods.md §4) and `Area × Quality` is the HEP habitat unit.
+Both earlier labels ("productivity-years", "production-equivalent / grams") are retired. The
+P/B literature (B1, B2) is demoted to background — calibrating the relative value of habitat
+types in the `Quality` lookups — rather than a term in the equation. Reporting variants:
+HU·yr (cumulative), AAHUs (annualized, HEP), DSAYs (discounted, HEA).
 
 ## Next steps
 
-- Resolve the units/metric-name question above (Methods Document §2).
 - Confirm author lists / document numbers for B5 and B6 against the DFO CSAS portal.
-- Begin the candidate productivity-coefficient list (t08) seeded from B1, B2, and the
-  P/B literature, scoped to Pacific freshwater lotic / salmonid defaults.
+- Begin the quality-scoring lookups (t08/t09) — FHAP grid, categorical tiers, and composite
+  HSI suitability curves — seeded from HEP/HSI suitability sources [B7] and BC RISC, scoped
+  to Pacific freshwater lotic / salmonid defaults (M2). The P/B literature (B1, B2) is
+  retained as background for calibrating relative habitat value, not as a coefficient term.
