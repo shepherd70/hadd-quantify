@@ -34,6 +34,22 @@ Thumbs.db
 *.key
 secrets/
 
+# Raw / regulated GIS data — never commit primary spatial data (stage it in data-raw/, out of git).
+# Synthetic example layers that must ship can be force-added (git add -f).
+*.shp
+*.shx
+*.dbf
+*.prj
+*.sbn
+*.sbx
+*.cpg
+*.gpkg
+*.geojson
+*.kml
+*.kmz
+*.tif
+*.tiff
+
 # GIS scratch
 *.shp.xml
 *.qgz~

@@ -11,6 +11,10 @@ net_balance(loss, gain)
 
 \item{gain}{Output of \code{calc_offset_lift()}.}
 }
+\value{
+A tibble summarising total loss, total gain, and net balance (gain − loss) in
+habitat-unit-years (HU·yr).
+}
 \description{
 Compute the net balance of loss and gain (placeholder)
 }

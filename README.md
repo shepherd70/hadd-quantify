@@ -61,4 +61,6 @@ Internal consulting tool. Single-author repo at this stage.
 
 ## License
 
-To be determined before any external distribution.
+Proprietary — internal consulting use only; all rights reserved (see `LICENSE`). No license for
+redistribution, publication, or external distribution is granted at this time. A formal license
+will be determined before any external release.

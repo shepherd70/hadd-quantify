@@ -15,6 +15,7 @@ calc_hadd <- function(reaches) {
 #' Calculate offset uplift in habitat-unit-years (placeholder)
 #'
 #' @inheritParams calc_hadd
+#' @return A tibble with per-reach and total offset uplift in habitat-unit-years (HU·yr).
 #' @export
 calc_offset_lift <- function(reaches) {
   stop("calc_offset_lift() is not yet implemented. See MILESTONES.md (M3).")
@@ -24,6 +25,8 @@ calc_offset_lift <- function(reaches) {
 #'
 #' @param loss Output of `calc_hadd()`.
 #' @param gain Output of `calc_offset_lift()`.
+#' @return A tibble summarising total loss, total gain, and net balance (gain − loss) in
+#'   habitat-unit-years (HU·yr).
 #' @export
 net_balance <- function(loss, gain) {
   stop("net_balance() is not yet implemented. See MILESTONES.md (M3).")
