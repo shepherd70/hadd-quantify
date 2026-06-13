@@ -17,7 +17,7 @@ Thorough validation timeline. 22 calendar weeks. Each milestone has a single own
 **Objective.** Settle the methodological foundation that everything else builds on.
 
 - Literature review: DFO Fish and Fish Habitat Protection Policy (2019), Authorizations Regulations, Pathways of Effects, counterbalance / offset guidance, and the productivity framing in Bradford, Minns, Randall, and primary literature.
-- Compile a candidate productivity coefficient list (species × habitat type × life stage) with citations.
+- Compile a candidate quality-lookup / coefficient list (habitat type × condition, with species and life-stage suitability where applicable) with citations.
 - Define severity multipliers: Destruction = 1.0; Alteration tiers (e.g., 0.25 / 0.50 / 0.75) with criteria; Disruption with context-specific rationale.
 - Define duration accounting (permanent treated as project design life or per DFO convention; temporary in years; recovery trajectory if any).
 - **Deliverable:** Methods Document v0.1 (Word) — the standardization rationale, sufficient to defend the math to a DFO reviewer.
@@ -26,7 +26,7 @@ Thorough validation timeline. 22 calendar weeks. Each milestone has a single own
 
 **Objective.** Lock the data layer that makes results comparable.
 
-- Build the productivity coefficient table from the M1 candidate list.
+- Build the quality-lookup and coefficient tables from the M1 candidate list.
 - Build quality-method lookups: BC FHAP scoring grid, categorical tier multipliers (high / moderate / low / negligible), composite HSI suitability curves.
 - Run internal sensitivity checks on the most uncertain coefficients; flag any that warrant a documented range rather than a point value.
 - Lock v1.0 of the library; tag and version-stamp the data objects.

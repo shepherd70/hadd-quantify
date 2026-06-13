@@ -8,8 +8,10 @@ calc_offset_lift(reaches)
 }
 \arguments{
 \item{reaches}{A data frame with one row per impacted reach. Required
-columns (final names TBD): \code{area_m2}, \code{quality}, \code{severity},
-\code{duration_yr}.}
+columns (final names TBD): \code{area_m2}, \code{quality}, \code{severity}, \code{duration_yr}.}
+}
+\value{
+A tibble with per-reach and total offset uplift in habitat-unit-years (HU·yr).
 }
 \description{
 Calculate offset uplift in habitat-unit-years (placeholder)

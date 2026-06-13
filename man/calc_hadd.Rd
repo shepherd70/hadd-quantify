@@ -8,12 +8,13 @@ calc_hadd(reaches)
 }
 \arguments{
 \item{reaches}{A data frame with one row per impacted reach. Required
-columns (final names TBD): \code{area_m2}, \code{quality}, \code{severity},
-\code{duration_yr}.}
+columns (final names TBD): \code{area_m2}, \code{quality}, \code{severity}, \code{duration_yr}.}
 }
 \value{
 A tibble with per-reach and total HADD in habitat-unit-years (HU·yr).
 }
 \description{
 Skeleton for the core HADD calculation. Implementation lands in M3.
+Metric: HU·yr = Area_m2 * quality * severity * duration_yr, summed over reaches
+(HEP/HEA basis; see docs/methods.md s2).
 }

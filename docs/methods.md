@@ -198,8 +198,10 @@ of four tiers, each mapped to a fixed multiplier:
 | Low | 0.35 |
 | Negligible | 0.10 |
 
-The tier→value mapping is part of the versioned library (§8); the values above are the
-v1.0 defaults pending the M2 sensitivity check.
+The tier→value mapping is part of the versioned library (§8). **These values are provisional v1.0
+placeholders: they are not yet traceable to a published DFO/CSAS or agency source and are pending
+derivation and a sensitivity check in M2.** Until then, any result that depends on them is
+provisional and must carry that caveat in a DFO-facing submission (see §9).
 
 ### 4.3 Composite HSI (Habitat Suitability Index)
 
@@ -240,8 +242,9 @@ impairs:
 | About half of functions impaired | 0.50 | Moderate alteration |
 | A minor subset impaired | 0.25 | Minor alteration |
 
-The assessor records which functions were judged impaired and why. These tier values are
-v1.0 defaults in the versioned library and are exercised in the M5 sensitivity sweep.
+The assessor records which functions were judged impaired and why. **Like the §4.2 tiers, these
+severity values are provisional v1.0 placeholders — not yet citation-backed — pending derivation in
+M2 and exercised in the M5 sensitivity sweep.**
 
 ### 5.2 Disruption
 
@@ -276,11 +279,30 @@ shows. `Severity` scales the share of that habitat value the impact removes.
 ## 7. Offset lift
 
 Offset works are computed with the **same equation** as HADD, applied with positive sign:
-`Area × Quality × Severity × Duration`, where for a gain `Severity` represents the *gain in
-habitat value* the work delivers (a restored reach moving from `Quality` 0.2 to 0.8
-contributes the 0.6 difference) and `Duration` is the years the uplift persists, net of any
-maturation lag (the time before the work reaches its target function, handled with the §6
-recovery logic in reverse).
+`Area × Quality × Severity × Duration`. The two value-bearing terms are re-interpreted for a gain,
+so the same four columns describe an uplift rather than a loss:
+
+- **`Quality` carries the *uplift*** — the gain in habitat suitability the work delivers,
+  `ΔQuality = Quality_post − Quality_baseline`. A reconnected side-channel moving from a baseline
+  HSI of 0.2 to a target of 0.7 enters `Quality = 0.5`.
+- **`Severity` becomes the *realization factor*** in (0, 1] — the degree to which the work is
+  expected to achieve its target function: `1.0` = the work fully delivers the design uplift, and a
+  value `< 1` discounts partial or uncertain delivery (e.g. `0.8` for a technique judged ~80 % likely
+  to reach its target). This mirrors the loss-side role of `Severity` (the fraction of value
+  *removed*) with the sign reversed (the fraction of design value *realized*).
+- **`Duration`** is the years the uplift persists, net of any maturation lag — the time before the
+  work reaches its target function — handled with the §6 recovery logic in reverse.
+
+*Worked example (see `docs/examples/`):* a 1,400 m² side-channel reconnection with a 0.5 uplift,
+full realization (`Severity = 1.0`), persisting 45 years (a 50-year window less a 5-year maturation
+lag) yields `1400 × 0.5 × 1.0 × 45 = 31,500` HU·yr. Had delivery been only ~80 % certain
+(`Severity = 0.8`), the credited gain would fall to `25,200` HU·yr.
+
+So the same equation runs both sides with the column roles reversed: on the **loss** side `Quality`
+= baseline suitability and `Severity` = fraction of value *removed*; on the **gain** side `Quality`
+= value *uplift* and `Severity` = *realization* factor. Every workbook and engine output labels
+which interpretation applies to each column so the two sides are never conflated. This is the
+convention encoded in the worked-example workbook and the M3 engine.
 
 The **net balance** is
 
@@ -317,6 +339,11 @@ Standardization depends on a single, locked source of lookups and conventions:
 
 ## 9. Limitations
 
+- **Provisional, uncited multipliers at v1.0.** The categorical-tier quality values (§4.2) and the
+  alteration-severity tiers (§5.1) are placeholder defaults not yet traceable to a published
+  DFO/CSAS or agency source; they are scheduled for derivation and sensitivity testing in M2/M5.
+  Until then, any figure that depends on them is provisional and should carry that caveat in a
+  DFO-facing submission.
 - **Synthetic-only validation at v1.0.** The tool is validated against synthetic test cases
   (M5) and one internal pilot (M6), not a broad field-validation program. Results are
   internally consistent and defensible in their assumptions, but habitat-unit-year estimates

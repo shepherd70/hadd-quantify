@@ -16,10 +16,11 @@ Each entry is tagged with how thoroughly its citation has been confirmed:
 
 - **[verified]** — full citation confirmed against the publisher record or official source.
 
-All entries are currently [verified]. The two CSAS documents (B5, B6) were confirmed from
-their DFO publication pages / title pages; for B6 the publication year and pagination still
-need to be transcribed from the document's own citation block. The HEP and HEA entries
-(B7, B8) were confirmed against the USFWS and NOAA official program sources.
+All entries are [verified] — full citation confirmed against the publisher record or official
+source. The two CSAS documents were confirmed from the DFO CSAS publications portal, including
+author lists, document numbers, year, and pagination: B5 (2014/108) and B6 (2013/067; 2014;
+v + 25 p.). The HEP and HEA entries (B7, B8) were confirmed against the USFWS and NOAA official
+program sources.
 
 All URLs were reachable as of 2026-05-28 (B7, B8 added 2026-05-31).
 
@@ -119,9 +120,8 @@ suitability lookups.
 > (P/B) ratios of salmonid populations. *Ecology of Freshwater Fish* 11(3): 196–202.
 > DOI: 10.1034/j.1600-0633.2002.00012.x.
 
-Method for estimating P/B from fish size for salmonid populations — directly supports
-deriving productivity coefficients for the lotic, salmonid-relevant habitats in the
-tool's scope.
+Method for estimating P/B from fish size for salmonid populations — relevant background for the
+lotic, salmonid-relevant habitats in the tool's scope.
 
 **Relevance to metric (background).** A defensible method for P/B values. Like [B1], it is
 background under the habitat-unit-year metric — useful for calibrating the relative value of
@@ -143,8 +143,8 @@ surrogates are defensible and where they break down.
 
 **Relevance to metric.** The authoritative methodological survey for choosing among
 habitat-, individual-, and population-level productivity estimators. Directly informs the
-defensibility argument for the tool's habitat × quality × productivity composite and the
-choice of quality-scoring methods.
+defensibility argument for using habitat suitability (the 0–1 `Quality` score) as the value
+surrogate in the habitat-unit-year metric, and the choice of quality-scoring methods.
 
 ### B4. Harper & Quigley (2005) — no net loss / compensation effectiveness — [verified]
 
@@ -174,15 +174,15 @@ Aboriginal (CRA) fisheries productivity, in support of the Fisheries Protection 
 assessment framework.
 
 **Relevance to metric.** DFO's own evaluation of which indicators credibly track fisheries
-productivity — direct regulator-side support for a productivity-based metric and a guide to
-which `Productivity`/`Quality` proxies are defensible.
+productivity — regulator-side grounding for the habitat-services metric and a guide to which
+habitat- and population-level `Quality` proxies are defensible.
 
 ### B6. Bradford et al. — framework for assessing fisheries productivity (CSAS) — [verified]
 
-> Bradford, M.J., Randall, R.G., Smokorowski, K.S., Keatley, B.E., and Clarke, K.D.
+> Bradford, M.J., Randall, R.G., Smokorowski, K.E., Keatley, B.E., and Clarke, K.D. 2014.
 > A framework for assessing fisheries productivity for the Fisheries Protection Program.
 > DFO Canadian Science Advisory Secretariat (CSAS) Research Document 2013/067, Pacific
-> Region. (Publication year and pagination to be filled from the document's citation block.)
+> Region. v + 25 p.
 > https://www.dfo-mpo.gc.ca/csas-sccs/publications/resdocs-docrech/2013/2013_067-eng.html
 
 The DFO CSAS framework establishing how to assess fisheries productivity for the (then)
@@ -191,10 +191,9 @@ project plan. It is the conceptual companion to Tupper de Kerckhove (2015) [B5],
 evaluates candidate indicators within this framework.
 
 **Relevance to metric.** DFO's own framework for what "assessing fisheries productivity"
-means under the Act — the most direct regulator-side support for the tool's
-productivity-based metric and for how productivity loss/gain should be conceptualized
-against an impact gradient (relevant to both the `Quality` value surrogate and the
-`Severity` rubric).
+means under the Act — regulator-side grounding for the tool's habitat-services metric and for
+how habitat value loss/gain should be conceptualized against an impact gradient (relevant to
+both the `Quality` value surrogate and the `Severity` rubric).
 
 ### B7. U.S. Fish & Wildlife Service — Habitat Evaluation Procedures (HEP) — [verified]
 
@@ -253,7 +252,6 @@ HU·yr (cumulative), AAHUs (annualized, HEP), DSAYs (discounted, HEA).
 
 ## Next steps
 
-- Confirm author lists / document numbers for B5 and B6 against the DFO CSAS portal.
 - Begin the quality-scoring lookups (t08/t09) — FHAP grid, categorical tiers, and composite
   HSI suitability curves — seeded from HEP/HSI suitability sources [B7] and BC RISC, scoped
   to Pacific freshwater lotic / salmonid defaults (M2). The P/B literature (B1, B2) is
