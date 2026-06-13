@@ -7,25 +7,25 @@ Build an internal-use tool that quantifies HADD (Harmful Alteration, Disruption,
 ## 2. Metric
 
 ```
-Impact (productivity-years) = Σ_reach ( Area × Quality × Productivity × Severity × Duration )
+Impact (habitat-unit-years) = Σ_reach ( Area × Quality × Severity × Duration )
 ```
 
 The same equation, applied with positive sign to offset works, produces uplift. The net balance is loss − gain.
 
-The standardization anchor — what makes results comparable across projects — is the **locked, versioned coefficient library**. Two projects analyzed with v1.0 of the tool use the same productivity coefficients, severity multipliers, and quality-method lookups by construction. Any change to the library bumps the version, and submitted projects record the version-of-record they used.
+The standardization anchor — what makes results comparable across projects — is the **locked, versioned coefficient library**. Two projects analyzed with v1.0 of the tool use the same quality-method lookups, severity multipliers, and duration conventions by construction. Any change to the library bumps the version, and submitted projects record the version-of-record they used.
 
 ## 3. Design decisions (locked)
 
 | Dimension | Decision |
 | --- | --- |
 | Lifecycle stage | Prediction + offset calc + post-construction verification |
-| Metric framework | Hybrid: area × quality × productivity coefficient |
+| Metric framework | Habitat-unit-years (HEP/HEA): area × quality × severity × duration |
 | Input format | GIS-first (sf in R) with tabular fallback |
 | Platform | Excel workbook + R helper scripts |
 | Habitat scope | Freshwater lotic (streams and rivers) only |
 | Coefficient source | DFO + peer-reviewed literature defaults; locked & versioned |
 | Quality scoring | Configurable per project: BC FHAP, categorical tiers, or composite HSI |
-| Severity treatment | Multipliers × duration (productivity-years) |
+| Severity treatment | Multipliers × duration (habitat-unit-years) |
 | Offset side | Included in the same tool — produces a net-balance ledger |
 | Distribution | Internal consulting use only |
 | Timeline | Thorough (4–6 months); 22-week plan |
@@ -36,7 +36,7 @@ The standardization anchor — what makes results comparable across projects —
 Four layered components:
 
 1. **GIS preprocessing layer** — R with `sf`. Takes impact-footprint and habitat-unit polygons (shapefile / GeoPackage / sf), computes intersections, derives per-reach areas and attributes, and emits a populated input table for the workbook.
-2. **Coefficient library** — versioned CSV / RDS in `/data` and `/inst/extdata`. Holds productivity values (species × habitat type × life stage, g·m⁻²·yr⁻¹), severity multipliers, and quality-method lookups (FHAP scoring grid, categorical tier multipliers, HSI suitability curves). Each row carries a citation.
+2. **Lookup library** — versioned CSV / RDS in `/data` and `/inst/extdata`. Holds the quality-method lookups (FHAP scoring grid, categorical tier multipliers, HSI suitability curves), severity multipliers, and duration / discount conventions. Each row carries a citation. No absolute productivity coefficient — habitat value is carried by the 0–1 quality score (see `docs/methods.md` §2.1).
 3. **Calculation engine** — R functions: `calc_hadd()`, `calc_offset_lift()`, `net_balance()`, plus uncertainty-propagation helpers. Authoritative source of truth for results.
 4. **Excel workbook UI** — separate sheets for Inputs, Coefficients (read-only, version-stamped), Quality Scoring (user picks method), Calculations (formulas mirror R), and Summary/Balance (DFO-ready output).
 

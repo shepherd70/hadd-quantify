@@ -2,7 +2,7 @@
 
 A tool to quantify the area and ecological value impacted by a **Harmful Alteration, Disruption, or Destruction (HADD) of fish habitat**, in a metric that is comparable across projects.
 
-The metric combines physical area, habitat quality, and species/habitat productivity into a standardized unit of **production-equivalent (grams of fish production lost or gained)**, anchored to a locked library of coefficients drawn from DFO technical reports and peer-reviewed literature. The same coefficient library version is used across projects, so two HADD assessments produced by the tool are directly comparable.
+The metric combines physical area, habitat quality (suitability), severity of harm, and duration into a standardized unit of **habitat-unit-years (HU·yr)** — on the Habitat Evaluation Procedures (HEP) / Habitat Equivalency Analysis (HEA) basis — anchored to a locked library of quality lookups, severity tiers, and duration conventions drawn from agency and peer-reviewed sources. The same library version is used across projects, so two HADD assessments produced by the tool are directly comparable.
 
 ## Scope
 
@@ -21,14 +21,13 @@ Excel workbook (user-facing) backed by R helper scripts:
 ## Metric
 
 ```
-HADD impact (productivity-years) = Σ_reach ( Area × Quality × Productivity × Severity × Duration )
+HADD impact (habitat-unit-years) = Σ_reach ( Area × Quality × Severity × Duration )
 ```
 
 where
 
 - **Area** — m² of impacted habitat (from GIS or tabular entry)
-- **Quality** — 0–1 score from one of three supported methods: BC FHAP, categorical tiers, or composite HSI
-- **Productivity** — species/habitat-type coefficient (g·m⁻²·yr⁻¹) from the locked DFO/literature library
+- **Quality** — 0–1 habitat-suitability score from one of three supported methods: BC FHAP, categorical tiers, or composite HSI; `Area × Quality` is a habitat unit (HEP basis)
 - **Severity** — multiplier: Destruction = 1.0; Alteration and Disruption assigned per documented rubric
 - **Duration** — years of impact (permanent treated as project design life or per DFO convention)
 

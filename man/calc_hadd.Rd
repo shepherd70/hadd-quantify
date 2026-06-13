@@ -2,17 +2,17 @@
 % Please edit documentation in R/calc_hadd.R
 \name{calc_hadd}
 \alias{calc_hadd}
-\title{Calculate HADD impact in productivity-years (placeholder)}
+\title{Calculate HADD impact in habitat-unit-years (placeholder)}
 \usage{
 calc_hadd(reaches)
 }
 \arguments{
 \item{reaches}{A data frame with one row per impacted reach. Required
-columns (final names TBD): \code{area_m2}, \code{quality}, \code{productivity_g_m2_yr},
-\code{severity}, \code{duration_yr}.}
+columns (final names TBD): \code{area_m2}, \code{quality}, \code{severity},
+\code{duration_yr}.}
 }
 \value{
-A tibble with per-reach and total HADD in productivity-years.
+A tibble with per-reach and total HADD in habitat-unit-years (HU·yr).
 }
 \description{
 Skeleton for the core HADD calculation. Implementation lands in M3.

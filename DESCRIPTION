@@ -5,9 +5,9 @@ Authors@R:
     person("Travis", "Shepherd", email = "shepherd70@gmail.com", role = c("aut", "cre"))
 Description: A standardized, cross-project tool for quantifying HADD impact and
     offset uplift to freshwater lotic fish habitat. Combines area, habitat
-    quality, and species/habitat productivity coefficients into a comparable
-    metric (productivity-years), suitable for DFO submissions at the
-    prediction, offset-calculation, and post-construction verification stages.
+    quality (suitability), severity, and duration into a comparable metric
+    (habitat-unit-years, on the HEP/HEA basis), suitable for DFO submissions at
+    the prediction, offset-calculation, and post-construction verification stages.
 License: file LICENSE
 Encoding: UTF-8
 LazyData: true
