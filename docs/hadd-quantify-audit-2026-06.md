@@ -34,9 +34,9 @@ the defensible math currently lives only in `methods.md` and the Excel worked ex
 
 ### Audit limitations / what I could not verify
 
-- **`pi_audit.py` could not be run** — the script is not present at `C:\dev` or anywhere on the
-  system. I performed an equivalent manual six-category scan instead (results in §3). Re-run the
-  real auditor when it is available to cross-check.
+- **`pi_audit.py` was run** — `python pi_audit.py --root C:\dev\hadd-quantify`, from `C:\dev` (this
+  build takes `--root`, not a bare positional path). It reported **0 critical / 0 high, 2 MEDIUM**,
+  both benign false positives (see §3), with git fsck clean — corroborating the manual scan.
 - **Citations independently web-verified this pass:** B4, B5, B6 (all confirmed — see §2).
   **Not independently verified:** A1–A4, B1, B2, B3, B7, B8. These are well-known
   agency/peer-reviewed sources and are internally consistent, but were accepted on that basis,
@@ -249,13 +249,19 @@ multi-reach, temporary disruption, permanent destruction, offset-only, net-posit
   references, but the cited URL is not the ESM 102 document itself.
 
 ### 3. Security & provenance — CLEAN
-Manual six-category scan (pi_audit.py unavailable):
+`pi_audit.py` run (`--root` form, from `C:\dev`) **and** an independent manual six-category scan —
+both agree. pi_audit reported **0 critical / 0 high / 0 low, 2 MEDIUM**, and both MEDIUMs are false
+positives: its `agent:secretly-silently` heuristic fired on benign domain prose —
+`PLAN.md:50` ("...historical results don't silently shift") and `docs/methods.md:311` ("results
+never silently shift when the library is updated"). Neither is agent-directed; no action needed.
+git fsck rc=0 (clean); the only working-tree change pi_audit saw was the untracked
+`docs/hadd-quantify-audit-prompt.md`. Manual scan detail:
 
 | Category | Result |
 | --- | --- |
 | Invisible Unicode (zero-width / bidi / tag chars) | **0 hits** across all `.md`/`.R`/`.Rd`/`.json`/`.html` files |
 | HTML-comment payloads | None (one benign `<!-- summary cards rendered by JS -->`) |
-| Instruction-override / agent-directed text | None |
+| Instruction-override / agent-directed text | None (pi_audit's 2 MEDIUM "silently shift" hits are false positives) |
 | Shell / exfil / network payloads | None; HTML tracker has no external `<script>`/`<link>`, no `fetch`/`XHR`/`sendBeacon` |
 | Secrets | None (only "Secretariat" false-positives) |
 
@@ -302,9 +308,6 @@ Manual six-category scan (pi_audit.py unavailable):
 ---
 
 ## Could not verify
-- **`pi_audit.py` was not run** — the script is absent from `C:\dev` (its documented location) and
-  the rest of the system. The §3 security results come from an equivalent manual six-category scan;
-  re-run the real auditor when available to cross-check.
 - **Citations not independently re-confirmed this pass:** A1–A4, B1, B2, B3, B7, B8. Accepted as
   internally consistent, well-known agency/peer-reviewed sources, not checked against the publisher
   record. (B4, B5, B6 *were* web-verified — see §2.)
