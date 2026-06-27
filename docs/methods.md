@@ -1,12 +1,23 @@
 # Methods Document — HADD Quantification Tool
 
-**Status:** Draft v0.1 (M1, Weeks 1–3). All sections (1–9) drafted from the M1 literature
+**Status:** Draft v0.2 (M1, Weeks 1–3). All sections (1–9) drafted from the M1 literature
 review (`docs/literature-review.md`); severity tiers (§5), recovery/discount conventions
 (§6), and quality anchors (§4) carry **draft values for internal review** (tracker t10–t15,
 t17). The §2 metric units question is resolved (HEA-style productivity-weighted area-years,
 m²·yr). §4 fixes the `Quality` definition independent of scoring method and demotes BC FHAP
 from a load-bearing default to a caveated optional crosswalk. §9 records scope limits and the
 validation/defensibility plan.
+
+**v0.2 — internal-review pass (tracker t17).** This revision incorporates the M1 internal
+review: §5 states severity as a fraction of the reach's *current* (Quality-adjusted) capacity
+and records the intent behind the re-anchored Alteration tiers; §6 separates in-perpetuity loss
+(destruction, non-recovering alteration) from design-life-bounded impacts and makes the
+undiscounted-vs-discounted treatment explicit; §7 reconciles why `Severity` appears on the loss
+side but not the gain side; §2–§3 note that `P_rel` ratios are invariant to the
+normalization-reference choice and relabel the production readout as reference-equivalent. Two
+items carry **proposed resolutions pending author confirmation**, flagged inline as
+*[v0.2 — pending confirmation]*: the permanent-loss horizon (§6) and the discount-rate default
+(§6).
 
 This document is the standardization rationale for the HADD quantification tool. It is the
 artifact that travels with project submissions to DFO so that a regulator can audit:
@@ -108,7 +119,11 @@ with the equivalency and offset-ratio expectations of the Offsetting Policy [A4]
 **Optional production readout (interpretive, not the currency).** The library stores one
 reference absolute productivity scalar (g·m⁻²·yr⁻¹). Multiplying the m²·yr result by it
 yields an *estimated foregone production* in grams for communication with stakeholders.
-This is a clearly-labelled derived figure, not the comparable currency: the absolute P/B
+Because the m²·yr already carries the relative weighting, this figure is in
+**reference-equivalent grams** (production expressed as its equivalent in the reference
+habitat), not a calibrated count of fish biomass at the impacted reach — it must be labelled
+as such wherever it is reported. It is a clearly-labelled derived figure, not the comparable
+currency: the absolute P/B
 values carry large uncertainty, so they are defensible as the basis for *relative* weights
 (where systematic error partly cancels) but are not presented as calibrated absolute
 predictions (§9).
@@ -143,7 +158,11 @@ to back the optional production readout).
   list); defer broader regional sets to v1.1.
 - Designate one Pacific-freshwater salmonid habitat type as the **normalization reference**
   (P_rel = 1.0); all other weights are expressed relative to it (see §8 for how the reference
-  is version-stamped).
+  is version-stamped). The *ratios* between habitat types — and therefore every comparative
+  result and net balance — are invariant to which type is fixed at 1.0; the reference choice
+  sets only the interpretation of the weights and the scale of the optional production readout
+  (§2), not the comparability of outputs. The specific reference habitat is selected and
+  version-stamped in M2 from the candidate list.
 - Each coefficient row carries a citation and, where the source supports it, an uncertainty
   range rather than a bare point value (cf. the variability discussed in [B3]).
 
@@ -229,10 +248,14 @@ already have collected.
 
 ## 5. Severity multipliers
 
-`Severity` (§2) is the **fraction of productive capacity lost** at a reach, on 0–1, holding
-duration separate (§6). It answers "how much of the habitat's function is removed," not "for
-how long." The three statutory categories of harm — alteration, disruption, destruction —
-map to severity as follows; the **draft anchor values below are for M1 internal review**
+`Severity` (§2) is the **fraction of the reach's current productive capacity lost**, on
+0–1, holding duration separate (§6). It answers "how much of the habitat's function is
+removed," not "for how long." The capacity it applies to is the reach's *current,
+Quality-adjusted* capacity (`Quality × P_rel`), not the habitat type's unimpaired potential —
+in the metric (§2) `Severity` multiplies the already-`Quality`-weighted term, so a degraded
+reach can only lose the function it still has, with no double-counting against `Quality`. The
+three statutory categories of harm — alteration, disruption, destruction — map to severity as
+follows; the **draft anchor values below are for M1 internal review**
 (tracker tasks t10–t12) and will be finalized against worked examples.
 
 | Category | Meaning | Draft severity | Basis |
@@ -242,6 +265,15 @@ map to severity as follows; the **draft anchor values below are for M1 internal 
 | **Alteration — moderate** | Persistent change removing some function (e.g. riparian loss, partial infill) | **0.33** | Tiered, draft |
 | **Alteration — minor** | Persistent change with limited functional loss | **0.10** | Tiered, draft |
 | **Disruption** | Interference with function, often without physical removal (e.g. passage barrier, sediment pulse, thermal change) | **context-specific** | See below |
+
+**On the Alteration anchor values.** The major / moderate / minor anchors (0.66 / 0.33 / 0.10)
+supersede the originally planned 0.25 / 0.50 / 0.75 (tracker t11). They remain **draft
+conventions, not measurements** (§9): placeholders to be calibrated against the M5 synthetic
+worked examples and confirmed in internal review (t17). The design intent is monotonic spacing
+that places "minor" well below the midpoint and reserves the 0.66–1.0 band for alterations that
+approach, but stop short of, the elimination of productive capacity that defines Destruction —
+hence the deliberate gap between "major" (0.66) and Destruction (1.0). *[t17 — record the
+substantive rationale for the re-anchoring before these values are locked in M2.]*
 
 **Disruption is scored by its functional effect, not a fixed tier.** A passage barrier may
 remove nearly all productive value of upstream habitat (severity near 1.0) while a short
@@ -266,9 +298,18 @@ years (§2):
 ServiceLossYears = ∫₀ᵀ impairment(t) dt
 ```
 
-- **Permanent impact** (no recovery within the project design life): `impairment(t) = 1`
-  over the design life T, so `ServiceLossYears = T`. T defaults to the project design life
-  or a DFO-specified analysis horizon.
+- **Permanent impact** (no recovery): `impairment(t) = 1` over the analysis horizon T, so
+  `ServiceLossYears = T`. Two cases must be distinguished, because they do **not** share a
+  horizon:
+  - *In-perpetuity loss* — destruction, and non-recovering (residual) alteration, eliminate
+    productive capacity that does not return when the work is gone. Its horizon is **not** the
+    structure's design life; capping it there would systematically understate the most severe
+    category. T is a **DFO-specified analysis horizon** (in-perpetuity in principle, made
+    finite in practice either by that fixed horizon or by discounting, see "Discounting"
+    below). *[v0.2 — pending confirmation: default analysis horizon for in-perpetuity loss
+    (e.g. 100 yr), to be set with the author and version-stamped (§8).]*
+  - *Design-life-bounded loss* — an impact that genuinely ends when a time-limited work is
+    decommissioned and the reach is restored uses T = the project design life.
 - **Temporary / recovering impact**: `impairment(t)` declines from 1 toward 0 as the habitat
   recovers; `ServiceLossYears` is the area under that curve — strictly less than T.
 
@@ -288,7 +329,14 @@ results are reproducible and the choice is auditable:
 service-years to present value. v1.0 **defaults to 0 % (undiscounted)** to avoid importing a
 contested discount rate into a Canadian regulatory context; the discounting machinery is
 present and exposed as a documented, version-stamped parameter so a rate can be applied if a
-reviewer requires it.
+reviewer requires it. **What 0 % means must be stated plainly:** an undiscounted balance treats
+a service-year delivered decades from now as worth exactly one delivered today, so the
+*temporal shortfall* between immediate loss and slow-maturing gain (§7) is made **visible in the
+time profile but not charged in the headline net number.** To keep that from hiding a real
+deficit, the tool **always computes and reports a discounted companion figure** (default
+sensitivity rate 3 %, the NRDA convention) alongside the 0 % result; only the reported *default*
+is undiscounted. *[v0.2 — pending confirmation: keep 0 % as the headline default with a 3 %
+companion, vs. adopt a discounted headline.]*
 
 ## 7. Offset lift
 
@@ -310,6 +358,15 @@ Gain (m²·yr) = Σ_offset ( Area × Quality-uplift × P_rel × ServiceGainYears
   to be applied first and frames equivalency and offset-ratio expectations; the tool reports
   the raw `Gain / Loss` ratio in m²·yr and leaves any policy multiplier (risk, uncertainty,
   time-lag premium) as an explicit, documented input rather than burying it in the metric.
+
+**Why the loss equation carries `Severity` and the gain equation does not.** The two are
+commensurable, not inconsistent. On the loss side, the per-area, per-year fraction of
+reference-type capacity removed is `Quality × Severity`; on the gain side, the fraction added is
+the counterfactual `Quality-uplift`. Both are dimensionless fractions of the *same* reference-type
+capacity (carried by the shared `P_rel`), so `net_balance` subtracts like-for-like. `Severity`
+does not so much vanish on the gain side as get **subsumed into `Quality-uplift`**: an offset's
+"severity" is just how much condition it adds, which the uplift already measures directly. A
+separate gain-side severity term would double-count it.
 
 `net_balance(loss, gain)` then reports **Loss − Gain** in m²·yr: a negative net balance is a
 residual harm, a non-negative balance is the no-net-loss / net-gain condition the Policy

@@ -41,15 +41,15 @@
   },
   "t11": {
     "status": "in-progress",
-    "notes": "Drafted in methods.md §5 as Alteration major/moderate/minor = 0.66/0.33/0.10. NOTE: differs from the originally planned 0.25/0.50/0.75 tiers; draft values pending internal review (t17)."
+    "notes": "Drafted in methods.md §5 as Alteration major/moderate/minor = 0.66/0.33/0.10 (supersedes planned 0.25/0.50/0.75). v0.2 internal review (t17): clarified Severity = fraction of the reach's CURRENT Quality-adjusted capacity (no double-count vs Quality); recorded the design intent for the re-anchoring + a calibration caveat (values to be calibrated against M5 cases). TODO before M2 lock: record the substantive rationale for the re-anchoring."
   },
   "t12": {
     "status": "in-progress",
-    "notes": "Drafted in methods.md §5: Disruption scored by its functional effect (fraction of capacity removed while it persists), with duration carried by ServiceLossYears; assignment via Pathways of Effects. Pending review (t17)."
+    "notes": "Drafted in methods.md §5: Disruption scored by its functional effect (fraction of capacity removed while it persists), duration carried by ServiceLossYears; assignment via Pathways of Effects. v0.2 (t17): PoE -> severity crosswalk seeded in docs/severity-mapping.md (straw-man for M2), seeding the disruption archetypes (passage barrier full/partial, sediment pulse, thermal, flow change) that are the least-standardized input. Pending review."
   },
   "t13": {
-    "status": "complete",
-    "notes": "Defined in methods.md §6: permanent impact = project design life T (or DFO-specified horizon), impairment held at 1 over T."
+    "status": "in-progress",
+    "notes": "REOPENED by v0.2 internal review (t17). Original convention (permanent = project design life) understates in-perpetuity loss: destroyed / non-recovering habitat does not return when the work is gone, so capping at design life under-counts the most severe category. methods.md §6 now splits in-perpetuity loss (destruction + residual alteration; DFO-specified analysis horizon, NOT design life) from design-life-bounded loss. PENDING author confirmation of the default analysis horizon (e.g. 100 yr)."
   },
   "t14": {
     "status": "complete",
@@ -57,15 +57,15 @@
   },
   "t15": {
     "status": "in-progress",
-    "notes": "Drafted in methods.md §6: linear recovery default + optional lag and partial-recovery asymptote; discounting present but defaulted to 0%. Recovery-curve/discount defaults pending review (t17)."
+    "notes": "Drafted in methods.md §6: linear recovery default + optional lag and partial-recovery asymptote; discounting present, defaulted to 0%. v0.2 (t17): made explicit that at 0% the offset temporal shortfall is shown but NOT charged in the headline number, and added an always-on discounted companion figure (default 3%, NRDA convention) so reviewers see both. PENDING author confirmation: keep 0% headline + 3% companion vs. discounted headline. Recovery-curve defaults still pending review."
   },
   "t16": {
     "status": "complete",
-    "notes": "methods.md Draft v0.1 complete: all sections 1-9 drafted. §2 units resolved (HEA productivity-weighted area-years, m2.yr); §4 decouples Quality from scoring method and demotes BC FHAP; §5-§9 drafted. Commits 83607d0, 0b056f6, 244505c."
+    "notes": "methods.md Draft v0.1 complete: all sections 1-9 drafted. §2 units resolved (HEA productivity-weighted area-years, m2.yr); §4 decouples Quality from scoring method and demotes BC FHAP; §5-§9 drafted. Commits 83607d0, 0b056f6, 244505c. v0.2 internal-review revisions tracked under t17."
   },
   "t17": {
-    "status": "not-started",
-    "notes": ""
+    "status": "in-progress",
+    "notes": "Internal review of methods v0.1 conducted 2026-06 (assisted). 8 findings; v0.2 revision applied to methods.md. High: (H1) permanent-loss horizon decoupled from design life [reopened t13]; (H2) discounting transparency + 3% discounted companion figure [t15]; (H3) disruption standardization -> docs/severity-mapping.md seed [t12]. Medium: (M4) offset-equation Severity asymmetry reconciled in §7; (M5) severity = current Quality-adjusted capacity + re-anchor intent recorded [t11]; (M6) 'current capacity' wording. Low: (L7) P_rel reference-invariance note §3; (L8) reference-equivalent grams label §2. PENDING author sign-off on H1 horizon default and H2 discount default; then finalize t11/t12/t13/t15 and close."
   },
   "t18": {
     "status": "not-started",
