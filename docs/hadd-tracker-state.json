@@ -84,8 +84,8 @@
     "notes": "Methods §4 decision: BC FHAP demoted to an optional, caveated crosswalk (not the default); categorical tiers are the v1.0 default and composite HSI the data-rich option. FHAP flagged for possible deferral to v1.1. Build remains M2 work."
   },
   "t22": {
-    "status": "not-started",
-    "notes": ""
+    "status": "in-progress",
+    "notes": "v1.0 DEFAULT quality crosswalk drafted in docs/quality-categorical-tiers.md: 4 tiers (high/moderate/low/negligible) with draft anchors 1.0/0.66/0.33/0.10 (pending t17; mirror the severity tiers), a candidate assessor criteria rubric (riparian, instream cover, bank stability, substrate, channel form, connectivity, flow/thermal), and aggregation-rule options. Open: anchor calibration, negligible-floor (0.10 vs near-0), anchoring attributes to a citable lotic protocol, aggregation default. Anchors+criteria to be version-stamped in M2 (methods §8)."
   },
   "t23": {
     "status": "not-started",
