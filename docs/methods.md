@@ -1,6 +1,6 @@
 # Methods Document — HADD Quantification Tool
 
-**Status:** Draft v0.2 (M1, Weeks 1–3). All sections (1–9) drafted from the M1 literature
+**Status:** Draft v0.3 (M1, Weeks 1–3). All sections (1–9) drafted from the M1 literature
 review (`docs/literature-review.md`); severity tiers (§5), recovery/discount conventions
 (§6), and quality anchors (§4) carry **draft values for internal review** (tracker t10–t15,
 t17). The §2 metric units question is resolved (HEA-style productivity-weighted area-years,
@@ -14,10 +14,12 @@ and records the intent behind the re-anchored Alteration tiers; §6 separates in
 (destruction, non-recovering alteration) from design-life-bounded impacts and makes the
 undiscounted-vs-discounted treatment explicit; §7 reconciles why `Severity` appears on the loss
 side but not the gain side; §2–§3 note that `P_rel` ratios are invariant to the
-normalization-reference choice and relabel the production readout as reference-equivalent. Two
-items carry **proposed resolutions pending author confirmation**, flagged inline as
-*[v0.2 — pending confirmation]*: the permanent-loss horizon (§6) and the discount-rate default
-(§6).
+normalization-reference choice and relabel the production readout as reference-equivalent. These were
+flagged for author confirmation and are now **resolved (v0.3, t17 sign-off):** the permanent-loss
+horizon uses a **100-year default analysis horizon** (overridable, version-stamped, §6);
+discounting keeps a **0 % headline with a 3 % discounted companion** (§6); the Alteration severity
+anchors are set to **0.80 / 0.50 / 0.20** (§5); and `P_rel` is derived as a **relative
+habitat-suitability/capacity surrogate** (§3), not from absolute biomass density.
 
 This document is the standardization rationale for the HADD quantification tool. It is the
 artifact that travels with project submissions to DFO so that a regulator can audit:
@@ -87,9 +89,9 @@ defined so the dimensions resolve cleanly:
   its habitat type, 0–1, from one of three methods (§4): BC FHAP, categorical tiers, or
   composite HSI. *Dimensionless.*
 - **P_rel** — *relative* productivity weight of the habitat type, dimensionless, with a
-  designated reference habitat fixed at 1.0. P_rel is derived from the production-to-biomass
-  (P/B) literature [B1, B2] by **normalizing absolute productivities to the reference**, so
-  the science enters as *ratios between habitat types* rather than as absolute predictions.
+  designated reference habitat fixed at 1.0. P_rel is a **relative habitat-suitability/capacity
+  weight between types** (each type's capacity at reference condition, normalized to the reference;
+  see §3), so the science enters as *ratios between habitat types* rather than as absolute predictions.
   *Dimensionless.*
 - **Severity** — fraction of productive capacity lost, capturing the degree of harm:
   Destruction = 1.0; Alteration and Disruption assigned per the documented rubric (§5),
@@ -145,11 +147,14 @@ same library version use identical productivity values by construction.
 (2000) [B1] computed species-specific P/B ratios for 79 freshwater fish species of eastern
 Canada using allometry with weight-at-maturity and life expectancy; Randall (2002) [B2]
 gives an allometric method for salmonid P/B from fish size, directly relevant to the
-tool's freshwater lotic / salmonid scope. These absolute P/B values are not used directly
-in the metric; they are **normalized to the reference habitat to produce the dimensionless
-relative weights P_rel** of §2. The library stores both the relative weight (used in the
-calculation) and the source absolute value with its citation (used to derive the weight and
-to back the optional production readout).
+tool's freshwater lotic / salmonid scope. These absolute P/B values do **not** set `P_rel`
+directly. Per the v0.3 decision (see `docs/coefficient-candidates.md`), `P_rel` is derived as a
+**relative habitat-suitability/capacity weight between habitat types** — each type's intrinsic
+capacity at reference condition, normalized to the reference type — because the metric needs only
+*relative* between-type weights and the absolute biomass densities required to compute productivity
+from P/B directly are not available for Pacific lotic habitats. The P/B literature [B1, B2] is
+retained for the productivity framing and to back the optional production readout (§2); the library
+stores the suitability-based weight, the supporting P/B values, and their citations.
 
 **Selection criteria (draft).**
 
@@ -193,7 +198,7 @@ fixed while letting projects use whatever field data they already hold.
 
 - **Categorical tiers (proposed v1.0 default).** Habitat is classed high / moderate / low /
   negligible against documented criteria, each tier mapping to a fixed anchor point on the
-  0–1 scale (draft anchors: 1.0 / 0.66 / 0.33 / 0.10). Most transparent and least
+  0–1 scale (anchors 1.0 / 0.50 / 0.20 / 0.05; see `docs/quality-categorical-tiers.md`). Most transparent and least
   data-hungry; the explicit anchor points *are* the entire crosswalk, so nothing is hidden.
 - **Composite HSI.** A Habitat Suitability Index built from suitability curves for key
   variables (e.g. depth, velocity, substrate, cover, temperature) combined into a 0–1
@@ -261,19 +266,17 @@ follows; the **draft anchor values below are for M1 internal review**
 | Category | Meaning | Draft severity | Basis |
 | --- | --- | --- | --- |
 | **Destruction** | Productive capacity of the habitat is eliminated | **1.0** | Definitional ceiling |
-| **Alteration — major** | Persistent change removing most function (e.g. channel hardening, dewatering) | **0.66** | Tiered, draft |
-| **Alteration — moderate** | Persistent change removing some function (e.g. riparian loss, partial infill) | **0.33** | Tiered, draft |
-| **Alteration — minor** | Persistent change with limited functional loss | **0.10** | Tiered, draft |
+| **Alteration — major** | Persistent change removing most function (e.g. channel hardening, dewatering) | **0.80** | Tiered |
+| **Alteration — moderate** | Persistent change removing some function (e.g. riparian loss, partial infill) | **0.50** | Tiered |
+| **Alteration — minor** | Persistent change with limited functional loss | **0.20** | Tiered |
 | **Disruption** | Interference with function, often without physical removal (e.g. passage barrier, sediment pulse, thermal change) | **context-specific** | See below |
 
-**On the Alteration anchor values.** The major / moderate / minor anchors (0.66 / 0.33 / 0.10)
-supersede the originally planned 0.25 / 0.50 / 0.75 (tracker t11). They remain **draft
-conventions, not measurements** (§9): placeholders to be calibrated against the M5 synthetic
-worked examples and confirmed in internal review (t17). The design intent is monotonic spacing
-that places "minor" well below the midpoint and reserves the 0.66–1.0 band for alterations that
-approach, but stop short of, the elimination of productive capacity that defines Destruction —
-hence the deliberate gap between "major" (0.66) and Destruction (1.0). *[t17 — record the
-substantive rationale for the re-anchoring before these values are locked in M2.]*
+**On the Alteration anchor values.** The major / moderate / minor anchors (0.80 / 0.50 / 0.20,
+Destruction = 1.0) were set in the t17 review (superseding an earlier 0.66 / 0.33 / 0.10 draft and
+the originally planned 0.25 / 0.50 / 0.75). The spacing is even (0.30 steps) with **moderate at the
+true midpoint** and **major near, but short of, Destruction** — major alteration removes most but
+not all productive capacity; full elimination is Destruction (1.0). They remain **conventions, not
+measurements** (§9) and will be stress-tested against the M5 synthetic worked examples.
 
 **Disruption is scored by its functional effect, not a fixed tier.** A passage barrier may
 remove nearly all productive value of upstream habitat (severity near 1.0) while a short
@@ -304,10 +307,10 @@ ServiceLossYears = ∫₀ᵀ impairment(t) dt
   - *In-perpetuity loss* — destruction, and non-recovering (residual) alteration, eliminate
     productive capacity that does not return when the work is gone. Its horizon is **not** the
     structure's design life; capping it there would systematically understate the most severe
-    category. T is a **DFO-specified analysis horizon** (in-perpetuity in principle, made
-    finite in practice either by that fixed horizon or by discounting, see "Discounting"
-    below). *[v0.2 — pending confirmation: default analysis horizon for in-perpetuity loss
-    (e.g. 100 yr), to be set with the author and version-stamped (§8).]*
+    category. T is a **version-stamped analysis horizon with a 100-year default**
+    (overridable per project where DFO specifies a horizon) — in-perpetuity in principle, made
+    finite in practice by that horizon and, in the discounted companion (see "Discounting" below),
+    by the discount rate.
   - *Design-life-bounded loss* — an impact that genuinely ends when a time-limited work is
     decommissioned and the reach is restored uses T = the project design life.
 - **Temporary / recovering impact**: `impairment(t)` declines from 1 toward 0 as the habitat
@@ -335,8 +338,7 @@ a service-year delivered decades from now as worth exactly one delivered today, 
 time profile but not charged in the headline net number.** To keep that from hiding a real
 deficit, the tool **always computes and reports a discounted companion figure** (default
 sensitivity rate 3 %, the NRDA convention) alongside the 0 % result; only the reported *default*
-is undiscounted. *[v0.2 — pending confirmation: keep 0 % as the headline default with a 3 %
-companion, vs. adopt a discounted headline.]*
+is undiscounted. **Resolved (v0.3, t17): 0 % headline with a 3 % discounted companion**, as above.
 
 ## 7. Offset lift
 

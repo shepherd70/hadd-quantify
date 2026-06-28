@@ -26,16 +26,16 @@ Quality = High, even though their `P_rel` differ.
 | Tier | Anchor (0–1) | Condition meaning (fraction of reference-type productivity retained) |
 |---|---|---|
 | **High** | **1.0** | At or near reference condition for the habitat type; full function |
-| **Moderate** | **0.66** | Functional but measurably degraded; some key attributes impaired |
-| **Low** | **0.33** | Substantially degraded; most key attributes impaired |
-| **Negligible** | **0.10** | Severely degraded; minimal residual function |
+| **Moderate** | **0.50** | Functional but measurably degraded; some key attributes impaired |
+| **Low** | **0.20** | Substantially degraded; most key attributes impaired |
+| **Negligible** | **0.05** | Severely degraded; minimal residual function (near-zero floor) |
 
-**Draft, pending t17.** The anchors mirror the severity Alteration tiers (0.66 / 0.33 / 0.10, §5) —
-a convenient symmetry, but the two scales measure different things (condition *retained* vs.
-fraction of function *removed*) and should not be assumed identical without review. Note
-**Negligible = 0.10, not 0**: even severely degraded habitat retains a floor of expected
-productivity rather than zeroing the reach. Whether a true `0` ("functionally dead") tier is also
-needed is an open question (§5).
+**Set in the t17 review.** The anchors are aligned with the new severity Alteration tiers (moderate
+0.50, low 0.20; §5) by choice, with High fixed at 1.0. **Negligible = 0.05** is a deliberate
+near-zero floor: severely degraded habitat counts for almost nothing — so destroying already-dead
+habitat contributes ~0 loss — without a hard `0` that could mask residual function. Quality and
+Severity stay conceptually distinct (condition *retained* vs. function *removed*) even where the
+numbers align.
 
 ## 3. Assignment criteria (how an assessor picks a tier)
 
@@ -70,9 +70,9 @@ with recorded justification** (per the method-recording requirement, §4.2). TBD
 
 ## 5. Open questions (resolve before M2 locks)
 
-1. **Anchor values** — confirm 1.0 / 0.66 / 0.33 / 0.10 or recalibrate against the M5 worked
-   examples (same draft caveat as severity, §5). Is the symmetry with the severity tiers intended?
-2. **Negligible floor** — is 0.10 right, or is a near-zero "functionally dead" tier also needed?
+1. **Anchor values — RESOLVED (v0.3, t17):** 1.0 / 0.50 / 0.20 / 0.05, aligned with the severity
+   tiers by choice; to be stress-tested against the M5 worked examples.
+2. **Negligible floor — RESOLVED (v0.3, t17):** near-zero floor of 0.05 (not a hard 0).
 3. **Attribute set + citation** — anchor the §3 attributes to a published lotic habitat-condition
    protocol, and decide how (if at all) this relates to the optional FHAP method (carried as
    not-load-bearing per the §4.3 caveats).

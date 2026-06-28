@@ -72,29 +72,33 @@ rearing). **TBD — M2.**
 
 ## 3. How a `P_rel` is derived (normalization plan)
 
-Following the Habitat Productivity Index of Randall & Minns (2000) [B1]:
+**Decision (v0.3, t17):** `P_rel` is derived as a **relative habitat-suitability/capacity weight
+between habitat types**, not from absolute biomass density. This is viable because the metric needs
+only *relative* between-type weights, and it sidesteps the missing-biomass-density gap (§7).
 
 ```
-HPI(habitat type) = Σ_species ( B × P/B )      [B1]
-P_rel(type)       = HPI(type) / HPI(reference type)
+P_rel(type) = capacity(type, at reference condition) / capacity(reference type)
 ```
 
-where `B` = mean biomass density and `P/B` = production-to-biomass ratio. Inputs by source:
+where `capacity(type)` is the type's intrinsic productive suitability/capacity at reference
+condition — drawn from the same suitability science as the HSI quality method (`methods.md` §4),
+expressed *between types*. **Orthogonality with Quality must be preserved** (`methods.md` §2):
+`P_rel` is the *type's* capacity at reference condition (between-type); Quality is *this reach's*
+condition relative to its type's reference (within-type). The two use related suitability inputs
+but are computed on different axes and must not double-count.
 
-- **`P/B` per species** — primary route is the allometric, size-based method for salmonids in
-  Randall (2002) [B2] (input: fish size at the life stage); [B1] supplies the HPI framework and
-  method. See the sourcing decision in §5.
-- **`B` (biomass density) per habitat type** — **not supplied by [B1] or [B2].** This is the
-  central gap (§7, item 1): without habitat-specific biomass density, `HPI` (and therefore `P_rel`)
-  cannot be computed from the P/B literature alone.
-
-Each absolute input is stored with its uncertainty (range where the source supports it) and
-propagated per `methods.md` §3 (and the M3 uncertainty helpers).
+The Habitat Productivity Index of Randall & Minns (2000) [B1], `HPI = Σ_species (B × P/B)`, remains
+the **conceptual backstop and cross-check**: where biomass-density `B` data exist for a habitat
+type, the suitability-based `P_rel` can be checked against an HPI-derived ratio. Randall (2002) [B2]
+P/B and the [B1] framing also back the optional production readout (`methods.md` §2). Each input is
+stored with its uncertainty and propagated per `methods.md` §3 (M3 helpers).
 
 ## 4. Candidate coefficient matrix (values TBD — M2)
 
 One row per habitat type; columns name the inputs and their sources. **All `P/B`, `B`, and `P_rel`
-cells are placeholders to be populated in M2 (t18)** — nothing below is a sourced value.
+cells are placeholders to be populated in M2 (t18)** — nothing below is a sourced value. **Per the
+v0.3 decision (§3), `P_rel` is set from relative habitat suitability/capacity; the `P/B` and `B`
+columns below are retained as the HPI cross-check inputs, not the primary `P_rel` basis.**
 
 | Habitat type | Primary species/life-stage use | `P/B` basis | abs `P/B` | `B` basis | Ref? | `P_rel` | Uncertainty basis | Citation |
 |---|---|---|---|---|---|---|---|---|
@@ -142,11 +146,11 @@ Table/page cells stay `TBD` until M2 numeric extraction; [B6] year/pagination st
 
 ## 7. Gaps & open questions (resolve before M2 locks the library)
 
-1. **Biomass density `B` — the central gap.** `HPI = Σ(B × P/B)` needs `B` per habitat type;
-   [B1]/[B2] give only `P/B`. Without `B`, `P_rel` cannot be computed from the P/B literature
-   alone. Options: (a) source `B` from BC/Pacific juvenile-density datasets; (b) reframe `P_rel`
-   from a habitat-capacity / suitability surrogate (ties to the HSI quality method, `methods.md`
-   §4); (c) a focal-species density model. **This is likely the biggest M2 blocker.**
+1. **Biomass density `B` — RESOLVED (v0.3, t17).** Chose option (b): `P_rel` is derived as a
+   relative habitat-suitability/capacity surrogate (§3), so absolute `B` is no longer required; the
+   HPI `Σ(B × P/B)` is retained only as a cross-check where `B` data exist. **Carry-through:** keep
+   `P_rel` strictly between-type to preserve orthogonality with Quality, and reuse the HSI
+   suitability curves (t23) as the shared input.
 2. **Habitat classification + citation** — which published mesohabitat classification to adopt and
    cite as the `P_rel` row set (the §2.3 list is a working set, not yet anchored to a source).
 3. **Focal species vs. community** — weight `P_rel` by a single per-reach focal salmonid (simplest,

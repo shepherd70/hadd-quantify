@@ -28,44 +28,44 @@
     "notes": "Reviewed + cited in docs/literature-review.md (B1, B2). Randall & Minns 2000; Randall 2002."
   },
   "t08": {
-    "status": "in-progress",
-    "notes": "Candidate list drafted in docs/coefficient-candidates.md: scope (Pacific freshwater lotic, salmonid-default), default species set (10 spp), life stages, ~12 mesohabitat types as the P_rel rows, normalization plan (HPI = sum of B x P/B per B1), and sourcing decisions. NO values entered yet -- numeric extraction is M2 (t18). KEY GAP surfaced: HPI needs biomass density B per habitat type, which B1/B2 do not supply (and B1 is eastern-Canada species, not Pacific); see open questions §7. Primary sources B1/B2; B3/B5/B6 supporting."
+    "status": "complete",
+    "notes": "Candidate list compiled in docs/coefficient-candidates.md (scope, 10-species default set, life stages, ~12 mesohabitat P_rel rows, sourcing decisions). RESOLVED v0.3 (t17): P_rel basis = relative habitat-suitability/capacity surrogate between types (not absolute biomass density), resolving the biomass-density gap. Numeric coefficient VALUES remain M2/t18 (need source PDFs). Primary sources B1/B2; B3/B5/B6 supporting."
   },
   "t09": {
-    "status": "in-progress",
-    "notes": "Provenance table schema + seed rows drafted in docs/coefficient-candidates.md §6 (B1/B2 primary; B3/B5/B6 supporting): columns source / citation / supplies / table-page / method / region / year / units / uncertainty / status. Table & page refs TBD until M2 numeric extraction; B6 year/pagination still pending per literature-review.md."
+    "status": "complete",
+    "notes": "Provenance table draft (schema + seed rows) in docs/coefficient-candidates.md §6: B1/B2 primary, B3/B5/B6 supporting; columns source/citation/supplies/table-page/method/region/year/units/uncertainty/status. Page/table refs populated at M2 extraction; B6 year/pagination still pending per literature-review.md."
   },
   "t10": {
     "status": "complete",
     "notes": "Defined in methods.md §5: Destruction = 1.0 (severity as fraction of productive capacity lost)."
   },
   "t11": {
-    "status": "in-progress",
-    "notes": "Drafted in methods.md §5 as Alteration major/moderate/minor = 0.66/0.33/0.10 (supersedes planned 0.25/0.50/0.75). v0.2 internal review (t17): clarified Severity = fraction of the reach's CURRENT Quality-adjusted capacity (no double-count vs Quality); recorded the design intent for the re-anchoring + a calibration caveat (values to be calibrated against M5 cases). TODO before M2 lock: record the substantive rationale for the re-anchoring."
+    "status": "complete",
+    "notes": "RESOLVED v0.3 (t17): Alteration severity anchors set to major/moderate/minor = 0.80/0.50/0.20 (Destruction = 1.0); even 0.30 spacing, moderate at midpoint, major near-but-short-of destruction. methods.md §5 updated; Severity = fraction of the reach's current Quality-adjusted capacity. Values to be stress-tested at M5."
   },
   "t12": {
     "status": "in-progress",
-    "notes": "Drafted in methods.md §5: Disruption scored by its functional effect (fraction of capacity removed while it persists), duration carried by ServiceLossYears; assignment via Pathways of Effects. v0.2 (t17): PoE -> severity crosswalk seeded in docs/severity-mapping.md (straw-man for M2), seeding the disruption archetypes (passage barrier full/partial, sediment pulse, thermal, flow change) that are the least-standardized input. Pending review."
+    "notes": "Disruption scored by functional effect (methods.md §5); PoE -> severity crosswalk seeded in docs/severity-mapping.md (straw-man, 12 loss + 3 offset pathways). SOLE REMAINING in-progress M1 item: settle the disruption ranges and whether full-barrier severity should be computed from the GIS reach network rather than entered by hand (M2 review)."
   },
   "t13": {
-    "status": "in-progress",
-    "notes": "REOPENED by v0.2 internal review (t17). Original convention (permanent = project design life) understates in-perpetuity loss: destroyed / non-recovering habitat does not return when the work is gone, so capping at design life under-counts the most severe category. methods.md §6 now splits in-perpetuity loss (destruction + residual alteration; DFO-specified analysis horizon, NOT design life) from design-life-bounded loss. PENDING author confirmation of the default analysis horizon (e.g. 100 yr)."
+    "status": "complete",
+    "notes": "RESOLVED v0.3 (t17): in-perpetuity loss (destruction + non-recovering alteration) uses a version-stamped 100-year default analysis horizon, overridable per project where DFO specifies one; decoupled from structure design life. Design-life-bounded loss uses T = design life. methods.md §6 updated."
   },
   "t14": {
     "status": "complete",
     "notes": "Defined in methods.md §6: temporary/recovering impact via ServiceLossYears = integral of impairment(t) over the horizon."
   },
   "t15": {
-    "status": "in-progress",
-    "notes": "Drafted in methods.md §6: linear recovery default + optional lag and partial-recovery asymptote; discounting present, defaulted to 0%. v0.2 (t17): made explicit that at 0% the offset temporal shortfall is shown but NOT charged in the headline number, and added an always-on discounted companion figure (default 3%, NRDA convention) so reviewers see both. PENDING author confirmation: keep 0% headline + 3% companion vs. discounted headline. Recovery-curve defaults still pending review."
+    "status": "complete",
+    "notes": "RESOLVED v0.3 (t17): discounting = 0% headline with an always-on 3% (NRDA) discounted companion; the 0%-headline temporal-shortfall caveat is stated in methods.md §6. Recovery trajectory = linear default + optional lag + partial-recovery asymptote (un-recovered fraction treated as permanent). methods.md §6 updated."
   },
   "t16": {
     "status": "complete",
     "notes": "methods.md Draft v0.1 complete: all sections 1-9 drafted. §2 units resolved (HEA productivity-weighted area-years, m2.yr); §4 decouples Quality from scoring method and demotes BC FHAP; §5-§9 drafted. Commits 83607d0, 0b056f6, 244505c. v0.2 internal-review revisions tracked under t17."
   },
   "t17": {
-    "status": "in-progress",
-    "notes": "Internal review of methods v0.1 conducted 2026-06 (assisted). 8 findings; v0.2 revision applied to methods.md. High: (H1) permanent-loss horizon decoupled from design life [reopened t13]; (H2) discounting transparency + 3% discounted companion figure [t15]; (H3) disruption standardization -> docs/severity-mapping.md seed [t12]. Medium: (M4) offset-equation Severity asymmetry reconciled in §7; (M5) severity = current Quality-adjusted capacity + re-anchor intent recorded [t11]; (M6) 'current capacity' wording. Low: (L7) P_rel reference-invariance note §3; (L8) reference-equivalent grams label §2. PENDING author sign-off on H1 horizon default and H2 discount default; then finalize t11/t12/t13/t15 and close."
+    "status": "complete",
+    "notes": "COMPLETE. Internal review of methods v0.1 conducted (assisted); 8 findings applied as v0.2, then author decisions applied as v0.3: severity 0.80/0.50/0.20 [t11]; 100-yr in-perpetuity horizon [t13]; 0% headline + 3% discount companion [t15]; P_rel suitability surrogate [t08, coefficient-candidates.md]; quality tiers 1.0/0.50/0.20/0.05 [t22]. Only remaining open M1 item is t12 (disruption mapping straw-man)."
   },
   "t18": {
     "status": "not-started",
@@ -84,8 +84,8 @@
     "notes": "Methods §4 decision: BC FHAP demoted to an optional, caveated crosswalk (not the default); categorical tiers are the v1.0 default and composite HSI the data-rich option. FHAP flagged for possible deferral to v1.1. Build remains M2 work."
   },
   "t22": {
-    "status": "in-progress",
-    "notes": "v1.0 DEFAULT quality crosswalk drafted in docs/quality-categorical-tiers.md: 4 tiers (high/moderate/low/negligible) with draft anchors 1.0/0.66/0.33/0.10 (pending t17; mirror the severity tiers), a candidate assessor criteria rubric (riparian, instream cover, bank stability, substrate, channel form, connectivity, flow/thermal), and aggregation-rule options. Open: anchor calibration, negligible-floor (0.10 vs near-0), anchoring attributes to a citable lotic protocol, aggregation default. Anchors+criteria to be version-stamped in M2 (methods §8)."
+    "status": "complete",
+    "notes": "RESOLVED v0.3 (t17): categorical quality tier multipliers set to high/moderate/low/negligible = 1.0/0.50/0.20/0.05 (negligible = near-zero 0.05 floor; aligned with severity tiers by choice). docs/quality-categorical-tiers.md updated. Remaining for M2 (method refinements, not the multipliers): assessor-criteria rubric, aggregation rule, and anchoring attributes to a citable lotic protocol."
   },
   "t23": {
     "status": "not-started",
