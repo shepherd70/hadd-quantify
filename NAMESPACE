@@ -2,7 +2,10 @@
 
 export(calc_hadd)
 export(calc_offset_lift)
+export(hq_build_reaches)
+export(hq_intersect_footprint)
 export(hq_quality)
 export(hq_quality_categorical)
+export(hq_reaches_from_sf)
 export(hq_service_years)
 export(net_balance)

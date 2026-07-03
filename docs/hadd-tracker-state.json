@@ -128,16 +128,16 @@
     "notes": "net_balance() implemented: 0%/3% ledger with net, offset_ratio, loss_recovered (capped at 100% per audit MIN-1), no_net_loss. Verified delayed-offset sign flip between bases (Case 5)."
   },
   "t33": {
-    "status": "not-started",
-    "notes": ""
+    "status": "complete",
+    "notes": "sf intersection implemented: hq_intersect_footprint() (R/gis.R) clips habitat-unit polygons to the unioned impact footprint; requires a projected metric CRS (rejects lon/lat and CRS mismatch). Tested in test-gis.R."
   },
   "t34": {
-    "status": "not-started",
-    "notes": ""
+    "status": "complete",
+    "notes": "Per-reach area attribution: hq_intersect_footprint() computes area_m2 per intersected unit (normalized to m^2 regardless of CRS linear unit) and drops slivers < min_area_m2. Verified on a 2 x 2500 m^2 case."
   },
   "t35": {
-    "status": "not-started",
-    "notes": ""
+    "status": "complete",
+    "notes": "Attribute carry-through: hq_build_reaches() maps unit attributes to the calc_hadd() schema and derives quality via hq_quality_categorical (D1 type_base x condition) when tier+habitat_type present; hq_reaches_from_sf() chains intersect+build. End-to-end sf -> calc_hadd verified (total 185,156.25 HU.yr case) in test-gis.R."
   },
   "t36": {
     "status": "in-progress",

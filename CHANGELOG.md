@@ -20,8 +20,13 @@ in lockstep with the package version.
   reporting, the 100-year in-perpetuity horizon, partial-recovery composition, and absolute
   cross-type `Quality` (`hq_quality()` / `hq_quality_categorical()`). `net_balance()` caps
   `loss_recovered` at 100% (resolves audit MIN-1).
-- **Unit-test suite (60 tests, all passing).** Covers the metric edge-case oracles (Cases 1/3/4/5)
-  and tasks t37–t43 via `testthat`.
+- **GIS preprocessing layer (`R/gis.R`).** `hq_intersect_footprint()` clips habitat-unit polygons
+  to the impact footprint and attributes impacted area (m2) per unit (projected/metric CRS required;
+  lon/lat and CRS mismatch rejected; slivers dropped). `hq_build_reaches()` carries attributes to
+  the engine schema and derives `Quality` (D1) from `tier` + `habitat_type`; `hq_reaches_from_sf()`
+  chains the two into an engine-ready `reaches` table.
+- **Unit-test suite (75 tests, all passing).** Covers the metric edge-case oracles (Cases 1/3/4/5),
+  tasks t37–t43, and the GIS preprocessing flow (t33–t35) via `testthat`.
 
 ### Changed
 - **Metric unit changed to habitat-unit-years (HU·yr)** on the HEP/HEA basis. Equation is
