@@ -29,6 +29,9 @@ Thumbs.db
 .vscode/
 .idea/
 
+# Cowork / Claude agent session cache
+.claude/
+
 # Sensitive / project-specific
 *.env
 *.key
