@@ -1,12 +1,14 @@
 # Methods Document — HADD Quantification Tool
 
-**Status:** Draft v0.1, **internal review underway (t17).** Sections 1–9 drafted from the M1
-literature review (`docs/literature-review.md`). The §2 units question is resolved (see §2.1): the
-metric is **habitat-unit-years (HU·yr)** on a Habitat Evaluation Procedures (HEP) / Habitat
-Equivalency Analysis (HEA) basis. Lookup *values* in §4–6 are v1.0 placeholders to be locked in M2.
-The M2 quality-scoring and severity lookups are seeded in `docs/quality-categorical-tiers.md`,
-`docs/severity-mapping.md`, and `docs/quality-lookup-candidates.md`. **Open decisions that must be
-ratified to close t17 and sign the doc off as review-complete are collected in §10.**
+**Status:** **v0.1 — review-complete (t17 signed off).** Sections 1–9 drafted from the M1 literature
+review (`docs/literature-review.md`); the §2 units question is resolved (§2.1, metric =
+**habitat-unit-years (HU·yr)** on a HEP / HEA basis) and the five methodological sign-off decisions
+D1–D5 are resolved and applied (see §10). The M2 quality-scoring and severity lookups are seeded in
+`docs/quality-categorical-tiers.md`, `docs/severity-mapping.md`, and
+`docs/quality-lookup-candidates.md`. The categorical-tier and alteration-severity anchors (§4.2,
+§5.1) remain **provisional and uncited** (audit MAJ-2) pending citation in M2 and the M5 sensitivity
+sweep — a sourcing task, not an open methods question. Any DFO-facing output that depends on them
+must carry that caveat (§9).
 
 This document is the standardization rationale for the HADD quantification tool. It is the
 artifact that travels with project submissions to DFO so that a regulator can audit:
@@ -67,8 +69,12 @@ Impact (habitat-unit-years) = Σ_reach ( Area × Quality × Severity × Duration
 
 - **Area** — m² of impacted habitat (GIS-derived or tabular).
 - **Quality** — dimensionless 0–1 habitat-suitability score from one of three methods (§4):
-  BC FHAP, categorical tiers, or composite HSI. Quality is the habitat *value* weight: a
-  reach in reference condition scores 1.0, a degraded reach proportionally less.
+  BC FHAP, categorical tiers, or composite HSI. Quality is the habitat *value* weight and is an
+  **absolute, cross-type** value: it carries *both* the intrinsic value of the habitat type and the
+  reach's condition, so that 100 m² of prime rearing side-channel and 100 m² of marginal bedrock
+  cascade in equal condition do **not** score alike (see §4 and D1 in §10). A reach at the best
+  attainable lotic condition and type scores 1.0; lower value — from either a less productive type
+  *or* degraded condition — scores proportionally less.
 - **Severity** — dimensionless multiplier in (0, 1] capturing the degree of harm:
   Destruction = 1.0; Alteration and Disruption assigned per the documented rubric (§5),
   informed by Pathways of Effects [A3].
@@ -173,13 +179,16 @@ in M2 from the sources above.
 ## 4. Quality scoring methods
 
 `Quality` is a dimensionless value in [0, 1] expressing habitat suitability — the value
-weight applied to area to form a habitat unit (HU = Area × Quality; §2). A score of 1.0 means
-the reach is in reference condition; lower scores discount its habitat value proportionally.
-The tool supports three interchangeable methods so that the user can match the method to the
-data available for a given project. **The method is chosen per project, recorded on every
-output, and held constant across all reaches within a project** — mixing methods within one
-assessment is not permitted, because it would break the internal comparability the tool
-exists to provide.
+weight applied to area to form a habitat unit (HU = Area × Quality; §2). It is an **absolute,
+cross-type** scale (D1, §10): a score of 1.0 is the best attainable lotic habitat value, and every
+method must place a marginal habitat type below a prime one even when both are in good condition.
+Habitat-type value is therefore carried *inside* `Quality` (as a documented type base-value ×
+condition), not as a separate productivity term — the tool keeps the four-term HEP form (HU = Area ×
+Quality) rather than adding a fifth `P_rel` factor. The tool supports three interchangeable methods
+so that the user can match the method to the data available for a given project. **The method is
+chosen per project, recorded on every output, and held constant across all reaches within a
+project** — mixing methods within one assessment is not permitted, because it would break the
+internal comparability the tool exists to provide.
 
 ### 4.1 BC FHAP (Fish Habitat Assessment Procedure)
 
@@ -191,19 +200,25 @@ etc.). The tool maps the composite FHAP rating onto [0, 1] via a documented look
 ### 4.2 Categorical tiers
 
 For projects with only a professional judgement of habitat condition, the user assigns one
-of four tiers, each mapped to a fixed multiplier:
+of four **condition** tiers, each mapped to a fixed multiplier:
 
-| Tier | Quality |
+| Tier | Condition multiplier |
 | --- | --- |
 | High | 1.00 |
 | Moderate | 0.65 |
 | Low | 0.35 |
 | Negligible | 0.10 |
 
-The tier→value mapping is part of the versioned library (§8). **These values are provisional v1.0
-placeholders: they are not yet traceable to a published DFO/CSAS or agency source and are pending
-derivation and a sensitivity check in M2.** Until then, any result that depends on them is
-provisional and must carry that caveat in a DFO-facing submission (see §9).
+Because `Quality` is an absolute cross-type value (§4, D1), the tier is a **condition** multiplier
+that combines with the reach's **habitat-type base value** to give `Quality = type_base × condition`
+— so a High-condition marginal type still scores below a High-condition prime type. The full
+crosswalk (condition criteria, the type base-value table, and the aggregation rule) is seeded in
+`docs/quality-categorical-tiers.md`. The tier→value mapping and the type base-values are part of the
+versioned library (§8). **The 1.00 / 0.65 / 0.35 / 0.10 condition anchors are ratified as the v1.0
+provisional defaults (D3, §10); they are not yet traceable to a published DFO/CSAS or agency source
+(audit MAJ-2) and are pending citation in M2 and a sensitivity check in M5** — where the tighter
+1.0 / 0.50 / 0.20 / 0.05 alternative is a documented sensitivity variant. Until cited, any result
+that depends on them is provisional and must carry that caveat in a DFO-facing submission (see §9).
 
 ### 4.3 Composite HSI (Habitat Suitability Index)
 
@@ -244,9 +259,12 @@ impairs:
 | About half of functions impaired | 0.50 | Moderate alteration |
 | A minor subset impaired | 0.25 | Minor alteration |
 
-The assessor records which functions were judged impaired and why. **Like the §4.2 tiers, these
-severity values are provisional v1.0 placeholders — not yet citation-backed — pending derivation in
-M2 and exercised in the M5 sensitivity sweep.**
+The assessor records which functions were judged impaired and why, guided by the Pathways-of-Effects
+→ severity crosswalk seeded in `docs/severity-mapping.md`, which pins common activities to a category
+and severity by table lookup rather than free judgement. **The 0.75 / 0.50 / 0.25 anchors are
+ratified as the v1.0 provisional defaults (D2, §10); like the §4.2 tiers they are not yet
+citation-backed (audit MAJ-2), pending citation in M2 and exercise in the M5 sensitivity sweep** —
+where the 0.80 / 0.50 / 0.20 alternative is a documented sensitivity variant.
 
 ### 5.2 Disruption
 
@@ -262,9 +280,14 @@ rationale that travels to the workbook.
 `Duration` supplies the integration window (years) over which foregone habitat value
 accrues.
 
-- **Permanent impacts** are assigned the project's design life, or a DFO-convention default
-  where the design life is undefined. The default and its source are recorded in the
-  versioned library; v1.0 documents the chosen convention rather than leaving it implicit.
+- **Design-life-bounded impacts** are assigned the project's design life (e.g. a crossing or
+  intake that occupies habitat for a defined operating period). `Duration = design life`.
+- **In-perpetuity impacts** — destruction and non-recovering alteration, where the loss does not
+  end with any structure — use a **version-stamped 100-year analysis horizon** as the v1.0 default
+  (D4, §10), decoupled from any structure design life and overridable per project where DFO
+  specifies a horizon. The 100-year default and its rationale are recorded in the versioned library;
+  it is finite by construction so the undiscounted (0 %) figure remains bounded (see discounting,
+  below).
 - **Temporary impacts** use the elapsed years of the impact (e.g. a two-season construction
   disruption → the fraction of a year the function is actually foregone).
 - **Recovery trajectories.** Where a reach recovers gradually after the impact ends, the
@@ -273,6 +296,12 @@ accrues.
   v1.0 supports a simple linear-recovery option; non-linear trajectories are deferred to
   v1.1. The same recovery logic applies, with opposite sign, to the maturation of offset
   works (§7).
+- **Discounting.** Every result is reported two ways (D5, §10): a **0 % headline** figure in HU·yr
+  (undiscounted, kept finite by the horizon conventions above) and an always-on **3 % discounted
+  companion** in DSAYs, following the HEA / U.S. NRDA convention. The discounted figure prevents
+  delayed or uncertain offset gains from being over-credited against immediate losses (§7); the
+  0 % headline keeps the loss legible without a rate assumption. The discount rate is a versioned
+  library default (3 %), overridable per project where DFO specifies a rate.
 
 `Area × Quality` forms a habitat unit (§2); `Duration` integrates it over time, so the
 product is a cumulative **habitat-unit-year (HU·yr)**, as the §2.1 dimensional analysis
@@ -317,9 +346,9 @@ Policy [A4], offsetting is only credited after avoidance and mitigation have bee
 the tool records (but does not itself enforce) that the avoid → mitigate → offset hierarchy
 was followed, and supports the offset-ratio expectations by reporting gain and loss
 separately as well as netted. Because offset gains typically accrue years after the loss,
-the tool supports HEA-style **discounting of future service** (reported as DSAYs; §2.1) so
-that delayed or uncertain gains are not over-credited relative to immediate losses; the
-discount convention is recorded in the versioned library. Further equivalency caveats — e.g.
+the tool applies the §6 discounting convention (D5) — a 0 % headline plus an always-on 3 %
+(HEA / NRDA) discounted companion reported as DSAYs (§2.1) — so that delayed or uncertain gains are
+not over-credited relative to immediate losses; the 3 % rate is recorded in the versioned library. Further equivalency caveats — e.g.
 like-for-like habitat type — are documented as limitations (§9) and surfaced in the M5
 defensibility report.
 
@@ -368,25 +397,24 @@ Standardization depends on a single, locked source of lookups and conventions:
 
 ## 10. Review status and open sign-off decisions (t17)
 
-The internal review of this document (tracker **t17**) is in progress. The 2026-06 Code & Methods
+The internal review of this document (tracker **t17**) is **complete**. The 2026-06 Code & Methods
 Audit (`docs/hadd-quantify-audit-2026-06.md`) reviewed the doc and its remediation landed in PR #6;
 audit findings MAJ-1 (offset parametrisation, §7), MAJ-3 (stale productivity framing), and MAJ-4
-(citation status) are addressed, and MAJ-2 (uncited multipliers) is tracked to M2.
+(citation status) are addressed, and MAJ-2 (uncited multipliers) is carried into M2. The five
+methodological decisions below were reconciled against the alternative worked out on the closed
+PR #5 branch and are **resolved as follows**; each is applied in the sections cited. The affected
+multipliers remain *provisional-and-uncited* (MAJ-2) until M2 attaches citations and M5 stress-tests
+them — that is a sourcing task, not an open methods question.
 
-**To close t17, the following decisions must be ratified.** Each lists the current `main` position
-and an alternative that was worked out on the closed PR #5 branch (recoverable from that PR). Until
-ratified, the affected values remain provisional and any DFO-facing output must carry that caveat
-(§9). This register does not itself change any value — it records the decisions to be made.
+| # | Decision | Resolution | Rationale |
+|---|---|---|---|
+| **D1** | Metric structure | **4-term** `Area × Quality × Severity × Duration`; **`Quality` redefined as an absolute cross-type value** carrying habitat-type value × condition (§2, §4). No separate `P_rel` term. | Keeps the recognized HEP form (HU = Area × HSI) and avoids reopening the audit-flagged productivity framing, while closing the gap where a within-type categorical score would value all habitat types alike. PR #5's `P_rel` is retained *conceptually inside* `Quality`, not as a fifth factor. |
+| **D2** | Alteration severity anchors | **0.75 / 0.50 / 0.25** ratified as v1.0 provisional default (§5.1). | State of record; ecologically defensible even spacing. The 0.80 / 0.50 / 0.20 set is a documented M5 sensitivity variant, not discarded. |
+| **D3** | Categorical quality tiers | **1.00 / 0.65 / 0.35 / 0.10** ratified as v1.0 provisional default (§4.2). | State of record. The tighter 1.0 / 0.50 / 0.20 / 0.05 set is a documented M5 sensitivity variant. |
+| **D4** | Permanent-impact duration | **Adopt a version-stamped 100-year in-perpetuity horizon** for non-recovering loss; keep design life for design-life-bounded loss (§6). | `main`'s prior "DFO default where undefined" left in-perpetuity loss uncomputable. A concrete, finite, overridable horizon makes it defensible and keeps the 0 % figure bounded. |
+| **D5** | Discounting | **Adopt 0 % headline + always-on 3 % (HEA/NRDA) discounted companion** (§6, §7). | `main` set no rate. Dual reporting is HEA-standard, keeps the loss legible without a rate assumption, and prevents over-crediting delayed offset gains. |
 
-| # | Decision | `main` (current) | PR #5 alternative | Notes |
-|---|---|---|---|---|
-| D1 | **Metric structure** | 4-term: `Area × Quality × Severity × Duration`; no productivity term (§2.1) | 5-term: add `P_rel` between-type productivity weight, orthogonal to Quality | D1 gates the `P_rel` coefficient work (`quality-lookup-candidates.md` §1 note). Recommended: keep `main`'s 4-term model (simpler, audit-endorsed, state of record). |
-| D2 | **Alteration severity anchors** | severe/moderate/minor = 0.75 / 0.50 / 0.25 (§5.1) | major/moderate/minor = 0.80 / 0.50 / 0.20 | PR #5 rationale: even 0.30 spacing, "major" near-but-short-of destruction, aligned with D3. Both provisional pending M5 sweep. |
-| D3 | **Categorical quality tiers** | High/Mod/Low/Neg = 1.00 / 0.65 / 0.35 / 0.10 (§4.2) | 1.0 / 0.50 / 0.20 / 0.05 | PR #5 rationale: near-zero 0.05 floor; numerically aligned with D2. See `quality-categorical-tiers.md` §5. |
-| D4 | **Permanent-impact duration** | project design life, or DFO-convention default (§6) | version-stamped 100-yr in-perpetuity horizon, decoupled from design life (design-life still used for design-life-bounded loss) | Affects in-perpetuity loss magnitude; the horizon is a versioned library default. |
-| D5 | **Discounting** | none specified (§6/§7 mention DSAYs but set no rate) | 0%-headline figure + always-on 3% (NRDA) discounted companion for delayed gains | Matters where offset gains accrue years after the loss (§7). |
-
-Once D1–D5 are decided, the anchor values are updated in §4.2 / §5.1 / §6 and the seed docs, the
-status header is promoted to *review-complete (v0.1 signed off)*, and t17 is marked complete. The
-remaining substantive open item is then MAJ-2: attaching citations/derivations to the ratified
-multipliers in M2 (t18/t19) and recording the M5 sensitivity spread.
+With D1–D5 resolved and applied, this document is signed off as **review-complete (v0.1)** and t17 is
+closed. The remaining substantive open item is MAJ-2: attaching citations/derivations to the
+ratified multipliers in M2 (t18/t19) and recording the M5 sensitivity spread (t61–t63), including the
+D2/D3 alternative anchor sets.

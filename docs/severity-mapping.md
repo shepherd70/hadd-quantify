@@ -1,10 +1,10 @@
 # Pathways of Effects → Severity Mapping (M2 seed)
 
 **Status:** Draft seed / straw-man for M2 (tracker **t12**, feeds **t24/t26**). Recovered and
-reconciled from the closed PR #5 v0.2 internal-review pass. **All severity values below are draft
-conventions for review — not measurements and not yet locked.** Alteration anchors use `main`'s
-current §5.1 values (0.75 / 0.50 / 0.25); an alternative anchor set is pending the t17 sign-off
-(see open question 1). This table is intended to become a version-stamped lookup in the coefficient
+reconciled from the closed PR #5 v0.2 internal-review pass. **Severity values below are draft
+conventions — not measurements and not yet locked.** Alteration anchors use the **ratified v1.0
+defaults** (0.75 / 0.50 / 0.25; D2, `methods.md` §10); the 0.80 / 0.50 / 0.20 set is an M5
+sensitivity variant. This table is intended to become a version-stamped lookup in the coefficient
 library (`methods.md` §8); until then it is a discussion artifact.
 
 ## Why this table exists
@@ -61,10 +61,9 @@ Offsets use **Quality-uplift**, not Severity (`methods.md` §7), but the same Po
 
 ## Open questions for review (t17 → M2)
 
-1. **Alteration anchors — OPEN (t17 decision).** `main` uses severe/moderate/minor = 0.75 / 0.50 /
-   0.25 (used above); PR #5 proposed major/moderate/minor = 0.80 / 0.50 / 0.20 (even 0.30 spacing,
-   "major" near-but-short-of destruction, aligned with the PR #5 quality tiers). Rows 2–5 change with
-   this decision. Resolve in the `methods.md` §10 register.
+1. **Alteration anchors — RESOLVED (D2):** severe/moderate/minor = 0.75 / 0.50 / 0.25 ratified as the
+   v1.0 provisional default (used above); the 0.80 / 0.50 / 0.20 set is an M5 sensitivity variant.
+   Still uncited (MAJ-2) — attach a source in M2.
 2. **Full-barrier severity (row 7)** — should "fraction of *upstream* capacity" be computed from the
    GIS reach network automatically, rather than entered as a severity? That would move the barrier
    case from a judgment call to a measured quantity.

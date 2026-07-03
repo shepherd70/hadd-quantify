@@ -1,9 +1,10 @@
 # Categorical Quality Tiers — v1.0 Default Quality Crosswalk (M2 seed)
 
 **Status:** Draft seed for M2 (tracker **t22**, feeds **t18/t26**). The categorical-tier method is
-the **proposed v1.0 default** quality-scoring method (`methods.md` §4.2). **Anchor values below are
-the current `main` values, provisional pending the t17 sign-off** — an alternative anchor set is on
-the table (see §5). Recovered and reconciled from the closed PR #5 M1→M2 scoping work.
+the **v1.0 default** quality-scoring method (`methods.md` §4.2). **Condition anchors below are
+ratified as the v1.0 provisional defaults (D3, §10 of methods.md)**; they remain uncited (audit
+MAJ-2) pending M2 citation and the M5 sensitivity sweep, where the tighter 1.0 / 0.50 / 0.20 / 0.05
+set is a documented variant. Recovered and reconciled from the closed PR #5 M1→M2 scoping work.
 
 Method definitions refer to `docs/methods.md`; citations to `docs/literature-review.md`.
 
@@ -17,25 +18,28 @@ crosswalks onto that scale (§4.2) and the **proposed v1.0 default** — the mos
 data-hungry. The explicit anchor points *are* the entire crosswalk: there is no hidden model between
 a tier and its 0–1 value.
 
-> **Note (pending t17 — metric structure).** This doc is written for `main`'s 4-term metric, where
-> `Quality` carries the full habitat-value weight. The closed PR #5 proposed a 5-term variant that
-> split a between-type productivity weight (`P_rel`) from a within-type `Quality`; under that model
-> the tier meaning would narrow to "within-type condition only." The tier **structure** below is
-> unchanged either way; only the interpretation note and the anchor values would shift. Resolve per
-> the `methods.md` §10 open-decisions register before M2 locks.
+> **Note (D1 resolved — metric structure).** `methods.md` §10 resolved D1 in favour of the **4-term**
+> metric with `Quality` as an **absolute cross-type value** (no separate `P_rel` term). The tier
+> below is therefore a **condition** multiplier that combines with the reach's **habitat-type base
+> value** to yield `Quality = type_base × condition` — so a High-condition marginal habitat type
+> scores below a High-condition prime type. The type base-value table is an M2 build target
+> (`quality-lookup-candidates.md`); this doc specifies the condition axis.
 
-## 2. The tiers (current `main` anchors — provisional)
+## 2. The condition tiers (v1.0 provisional defaults — D3)
 
-| Tier | Anchor (0–1) | Condition meaning (fraction of reference-condition value retained) |
+These are **condition** multipliers, applied as `Quality = type_base × condition` (§1 note):
+
+| Tier | Condition multiplier | Condition meaning (fraction of the habitat type's attainable value retained) |
 |---|---|---|
 | **High** | **1.00** | At or near reference condition for the habitat type; full function |
 | **Moderate** | **0.65** | Functional but measurably degraded; some key attributes impaired |
 | **Low** | **0.35** | Substantially degraded; most key attributes impaired |
 | **Negligible** | **0.10** | Severely degraded; minimal residual function |
 
-These are `main`'s current §4.2 values. They are **provisional v1.0 placeholders not yet traceable to
-a published DFO/CSAS or agency source** (audit finding MAJ-2) and are pending both the t17 anchor
-decision (§5) and the M2/M5 sensitivity check.
+These are `main`'s §4.2 values, **ratified as the v1.0 provisional defaults (D3, methods.md §10).**
+They remain **uncited** (audit MAJ-2), pending M2 citation and the M5 sensitivity check, where the
+tighter 1.0 / 0.50 / 0.20 / 0.05 alternative (steeper decline, near-zero 0.05 floor) is a documented
+variant.
 
 ## 3. Assignment criteria (how an assessor picks a tier)
 
@@ -70,17 +74,14 @@ recorded justification** (per the method-recording requirement, §4.4). Pick the
 
 ## 5. Open questions (resolve before M2 locks)
 
-1. **Anchor values — OPEN (t17 decision).** Two candidate sets:
-   - **`main` (current):** 1.00 / 0.65 / 0.35 / 0.10 — even-ish spacing, non-trivial Negligible floor.
-   - **PR #5 proposal:** 1.0 / 0.50 / 0.20 / 0.05 — aligned numerically with the PR #5 severity
-     Alteration tiers (moderate 0.50, low/minor 0.20) and a deliberate near-zero **0.05** floor
-     (severely degraded habitat counts for ~nothing; destroying already-dead habitat contributes
-     ~0 loss) without a hard `0` that could mask residual function.
-
-   Either way, Quality (condition retained) and Severity (function removed) stay conceptually
-   distinct even where the numbers align. Decision belongs in the `methods.md` §10 register.
-2. **Attribute set + citation** — anchor the §3 attributes to a published lotic habitat-condition
+1. **Condition anchors — RESOLVED (D3):** 1.00 / 0.65 / 0.35 / 0.10 ratified as the v1.0 provisional
+   default; the 1.0 / 0.50 / 0.20 / 0.05 set is an M5 sensitivity variant. Still uncited (MAJ-2) —
+   attach a source in M2.
+2. **Habitat-type base-value table — OPEN (M2).** D1 requires `Quality = type_base × condition`, so
+   the categorical method needs a documented 0–1 base value per lotic mesohabitat type (§2.3 of
+   `quality-lookup-candidates.md`). Derive and cite in M2 (t18); a reference type is fixed at 1.0.
+3. **Attribute set + citation** — anchor the §3 attributes to a published lotic habitat-condition
    protocol (BC RISC / USFWS HSI lineage), and decide how (if at all) this relates to the optional
    FHAP method (t21, carried as not-load-bearing per the §4.1 caveats).
-3. **Aggregation rule** — pick the default (a / b / c, §3) and whether assessor override is allowed.
-4. **Number of tiers** — 4 vs. a finer/coarser scale; 4 balances transparency against resolution.
+4. **Aggregation rule** — pick the default (a / b / c, §3) and whether assessor override is allowed.
+5. **Number of tiers** — 4 vs. a finer/coarser scale; 4 balances transparency against resolution.

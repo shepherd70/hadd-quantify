@@ -16,14 +16,13 @@ BC FHAP (§4.1), categorical tiers (§4.2, the proposed v1.0 default — see
 those lookups: it names the habitat types and species/life-stages the HSI and FHAP methods must
 cover, and the citation trail per source (the t09 provenance table, §5).
 
-> **Note (pending t17 — metric structure).** `main`'s 4-term metric carries all habitat value in the
-> single 0–1 `Quality` score, so there is **no** absolute productivity coefficient and **no** `P_rel`
-> term (`methods.md` §2.1). The closed PR #5 proposed a 5-term alternative that added a between-type
-> productivity weight `P_rel` derived from the P/B literature [B1, B2]; that work
-> (`coefficient-candidates.md` on the closed branch, recoverable from PR #5) is **out of scope unless
-> the §10 metric-structure decision reintroduces it.** The species/habitat scoping and provenance
-> schema below are reusable either way; only whether a separate `P_rel` column is built depends on
-> that decision.
+> **Note (D1 resolved — metric structure).** `methods.md` §10 resolved D1 in favour of the **4-term**
+> metric with `Quality` as an **absolute cross-type value** — no separate `P_rel` term. The between-type
+> productivity weight the closed PR #5 proposed is **out of scope**; the [B1]/[B2] P/B literature is
+> retained as **background only**. D1 does, however, require the categorical and FHAP methods to carry
+> a **habitat-type base value** (`Quality = type_base × condition`), so this list adds that base-value
+> table as an M2 build target (§3). Under the HSI method the type value is already captured by the
+> species-specific suitability curve, so no separate base-value applies there.
 
 ## 2. Scope (v1.0)
 
@@ -71,9 +70,10 @@ suitability curves for (HSI).
 
 | Method | Lookup to build | Source lineage | Tracker |
 |---|---|---|---|
-| Categorical tiers (default) | Tier anchors + attribute criteria + aggregation rule | `quality-categorical-tiers.md`; BC RISC / USFWS HSI lineage | t22, t18 |
-| BC FHAP | FHAP composite-rating → [0,1] crosswalk | BC RIC/RISC Fish Habitat Assessment Procedure | t21 |
-| Composite HSI | Per-variable SI curves by species × life-stage × governing variable | USFWS HEP/HSI models [B7]; species-specific BC/Pacific curves | t23 |
+| **Habitat-type base value** (D1) | 0–1 base value per lotic mesohabitat type (§2.3), reference type = 1.0; multiplies the condition score for the categorical and FHAP methods | habitat-suitability / capacity science; cross-check vs. HPI where B data exist | t18, t23 |
+| Categorical tiers (default) | Condition anchors + attribute criteria + aggregation rule (× habitat-type base value) | `quality-categorical-tiers.md`; BC RISC / USFWS HSI lineage | t22, t18 |
+| BC FHAP | FHAP composite-rating → [0,1] condition crosswalk (× habitat-type base value) | BC RIC/RISC Fish Habitat Assessment Procedure | t21 |
+| Composite HSI | Per-variable SI curves by species × life-stage × governing variable (type value already captured) | USFWS HEP/HSI models [B7]; species-specific BC/Pacific curves | t23 |
 
 ## 4. Sourcing notes (decisions to confirm)
 
@@ -102,10 +102,12 @@ Table/page cells stay `TBD` until M2 numeric extraction.
 
 ## 6. Gaps & open questions (resolve before M2 locks the library)
 
-1. **Metric structure (P_rel or not) — OPEN (t17, `methods.md` §10).** Determines whether the [B1]/[B2]
-   productivity rows above are background-only or become a load-bearing `P_rel` column.
+1. **Metric structure — RESOLVED (D1, `methods.md` §10):** 4-term model, `Quality` absolute
+   cross-type, no `P_rel` term; [B1]/[B2] are background only. **Consequence:** build the
+   habitat-type base-value table (§3) and cite its suitability/capacity source in M2.
 2. **Habitat classification + citation** — which published mesohabitat classification to adopt and
-   cite as the habitat-type row set (the §2.3 list is a working set, not yet anchored to a source).
+   cite as the habitat-type row set (the §2.3 list is a working set, not yet anchored to a source);
+   this is also the row set for the D1 base-value table.
 3. **HSI curve sourcing** — identify the specific published BC/Pacific SI curves per species ×
    life-stage × governing variable; where curves are missing, decide on a documented default.
 4. **Focal species vs. community** — score `Quality`/HSI against a single per-reach focal salmonid

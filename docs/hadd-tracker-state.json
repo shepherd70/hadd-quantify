@@ -29,7 +29,7 @@
   },
   "t08": {
     "status": "in-progress",
-    "notes": "Candidate quality-lookup list now drafted on main: docs/quality-lookup-candidates.md (scope, 10-species default set, life stages, lotic mesohabitat types, method-by-method build targets for categorical/FHAP/HSI). Reconciled from the closed-PR#5 coefficient-candidates.md to main's 4-term model. Numeric values are M2 (t18/t21/t23). Not finalized until the §10 D1 metric-structure decision (whether a P_rel productivity column is in scope) is ratified."
+    "notes": "Candidate quality-lookup list drafted on main: docs/quality-lookup-candidates.md (scope, 10-species default set, life stages, lotic mesohabitat types, method-by-method build targets). D1 RESOLVED: 4-term model, Quality absolute cross-type, no P_rel — so the P/B productivity work is background only, and a habitat-type base-value table (Quality = type_base x condition) is now an M2 build target. Numeric values + citations are M2 (t18/t21/t23)."
   },
   "t09": {
     "status": "in-progress",
@@ -41,7 +41,7 @@
   },
   "t11": {
     "status": "complete",
-    "notes": "Defined in methods.md §5.1: Alteration tiers 0.75 / 0.50 / 0.25 (severe / moderate / minor), assigned by counting how many governing habitat functions the impact impairs. Tier VALUES are provisional v1.0 placeholders (flagged in §5.1 and §9), pending derivation + sensitivity test in M2/M5; the rubric and criteria themselves are defined."
+    "notes": "Defined in methods.md §5.1: Alteration tiers 0.75 / 0.50 / 0.25 (severe / moderate / minor), assigned by counting how many governing habitat functions the impact impairs, guided by the PoE->severity crosswalk (docs/severity-mapping.md). Anchors RATIFIED as v1.0 provisional defaults (D2); still uncited (MAJ-2), pending M2 citation + M5 sensitivity (0.80/0.50/0.20 = documented variant)."
   },
   "t12": {
     "status": "complete",
@@ -49,7 +49,7 @@
   },
   "t13": {
     "status": "complete",
-    "notes": "Defined in methods.md §6: permanent impacts use the project design life, or a documented DFO-convention default where design life is undefined (recorded in the versioned library)."
+    "notes": "Defined in methods.md §6: design-life-bounded impacts use the project design life; in-perpetuity impacts (destruction / non-recovering alteration) use a version-stamped 100-year horizon (D4), overridable per project. Paired with D5 discounting (0% headline + 3% NRDA companion) so the in-perpetuity figure is finite and comparable."
   },
   "t14": {
     "status": "complete",
@@ -64,8 +64,8 @@
     "notes": "methods.md is a complete Draft v0.1 — all 9 sections drafted: standardization rationale, metric definition with resolved units (§2.1, habitat-unit-years HU·yr on HEP/HEA basis), quality methods (§4), severity (§5), duration (§6), offset (§7), versioning (§8), limitations (§9). Lookup VALUES remain v1.0 placeholders to be locked in M2. Commits 43f19e5, 83607d0 (metric), remediation 48b28c3."
   },
   "t17": {
-    "status": "in-progress",
-    "notes": "Review formalized in methods.md §10 (Review status and open sign-off decisions): audit MAJ-1/3/4 addressed, MAJ-2 tracked to M2. Five decisions D1-D5 enumerated for author ratification — D1 metric structure (4-term vs PR#5 5-term/P_rel), D2 alteration anchors (0.75/0.50/0.25 vs 0.80/0.50/0.20), D3 quality tiers (1.00/0.65/0.35/0.10 vs 1.0/0.50/0.20/0.05), D4 permanent duration (design-life vs 100-yr horizon), D5 discounting (none vs 0%+3%). Ratifying D1-D5 promotes the doc to review-complete and closes t17. Values unchanged pending decision."
+    "status": "complete",
+    "notes": "COMPLETE — methods v0.1 signed off as review-complete (methods.md §10). Five decisions resolved + applied: D1 metric structure = 4-term, Quality redefined as absolute cross-type value (P_rel folded into Quality, not a 5th term); D2 alteration anchors 0.75/0.50/0.25 ratified (0.80/0.50/0.20 = M5 variant); D3 quality tiers 1.00/0.65/0.35/0.10 ratified (1.0/0.50/0.20/0.05 = M5 variant); D4 adopt 100-yr in-perpetuity horizon (§6); D5 adopt 0% headline + 3% NRDA discount companion (§6/§7). Audit MAJ-1/3/4 addressed. Sole remaining open item is MAJ-2 (attach citations to the ratified multipliers) — an M2 sourcing task (t18/t19), not an open methods question."
   },
   "t18": {
     "status": "not-started",
@@ -85,7 +85,7 @@
   },
   "t22": {
     "status": "in-progress",
-    "notes": "Categorical-tier quality crosswalk seeded: docs/quality-categorical-tiers.md (proposed v1.0 default method). Attribute criteria table (7 attributes x 4 tiers), aggregation-rule options, and recording/versioning drafted. Anchor VALUES currently main's 1.00/0.65/0.35/0.10, pending the §10 D3 decision (PR#5 alt 1.0/0.50/0.20/0.05). Attribute set still to be cited (M2)."
+    "notes": "Categorical-tier quality crosswalk seeded: docs/quality-categorical-tiers.md (v1.0 default method). Condition anchors RATIFIED at 1.00/0.65/0.35/0.10 (D3; 1.0/0.50/0.20/0.05 = M5 variant). Per D1, tiers are CONDITION multipliers combined with a habitat-type base value (Quality = type_base x condition) — the base-value table is a new M2 build target (t18). Attribute criteria + aggregation drafted; attribute set + base values still to be cited (M2)."
   },
   "t23": {
     "status": "not-started",
