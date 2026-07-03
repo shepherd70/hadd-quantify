@@ -25,8 +25,15 @@ in lockstep with the package version.
   lon/lat and CRS mismatch rejected; slivers dropped). `hq_build_reaches()` carries attributes to
   the engine schema and derives `Quality` (D1) from `tier` + `habitat_type`; `hq_reaches_from_sf()`
   chains the two into an engine-ready `reaches` table.
-- **Unit-test suite (75 tests, all passing).** Covers the metric edge-case oracles (Cases 1/3/4/5),
-  tasks t37–t43, and the GIS preprocessing flow (t33–t35) via `testthat`.
+- **M4 Excel workbook I/O (`R/workbook_io.R`).** `hq_write_workbook()` runs the engine and writes a
+  version-stamped DFO-ready workbook (Meta, Reaches, Offsets, read-only Coefficients, Results, and a
+  machine-readable Balance ledger on both 0%/3% bases). `hq_read_inputs()` reads the inputs back and
+  `hq_verify_workbook()` recomputes the balance in R and checks it against the stored sheet (Excel ≡ R,
+  catches manual edits). *Calculations are R-computed and written; live in-cell Excel formula parity is
+  a follow-up (t48).*
+- **Unit-test suite (87 tests, all passing).** Covers the metric edge-case oracles (Cases 1/3/4/5),
+  tasks t37–t43, the GIS preprocessing flow (t33–t35), and the M4 workbook round-trip/parity
+  (t50/t51/t53) via `testthat`.
 
 ### Changed
 - **Metric unit changed to habitat-unit-years (HU·yr)** on the HEP/HEA basis. Equation is
