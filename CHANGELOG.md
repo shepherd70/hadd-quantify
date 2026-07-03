@@ -38,7 +38,7 @@ in lockstep with the package version.
   `hq_verify_workbook()` recomputes the balance in R and checks it against the stored sheet (Excel ≡ R,
   catches manual edits). *Calculations are R-computed and written; live in-cell Excel formula parity is
   a follow-up (t48).*
-- **Unit-test suite (87 tests, all passing).** Covers the metric edge-case oracles (Cases 1/3/4/5),
+- **Unit-test suite (94 tests, all passing).** Covers the metric edge-case oracles (Cases 1/3/4/5),
   tasks t37–t43, the GIS preprocessing flow (t33–t35), and the M4 workbook round-trip/parity
   (t50/t51/t53) via `testthat`.
 
