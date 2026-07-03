@@ -1,3 +1,9 @@
+# Design (author decision): R is the AUTHORITATIVE calculator. The workbook is a
+# *verified view* of the engine's results, not a parallel calculator — Excel == R is
+# enforced by hq_verify_workbook(), not by live in-cell formulas. One engine, one
+# source of truth (DFO-defensibility). Live-formula Excel independence is out of scope
+# for v1.
+
 #' Write a DFO-ready HADD workbook
 #'
 #' M4 R-to-Excel handoff (t45/t46/t49/t50/t53): runs the engine and writes a

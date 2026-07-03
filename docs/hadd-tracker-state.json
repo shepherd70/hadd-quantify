@@ -188,8 +188,8 @@
     "notes": "Quality-scoring is applied in R (hq_quality_categorical, D1); a dedicated selectable-method Excel sheet is not yet built. Pending FHAP/HSI method tables (t21/t23)."
   },
   "t48": {
-    "status": "not-started",
-    "notes": "Calculations sheet writes R-COMPUTED results (not live in-cell Excel formulas). Replicating the 100-yr discrete-annual discounted service integral in-cell is the follow-up; Excel==R is currently enforced by hq_verify_workbook (t51) rather than by mirrored formulas."
+    "status": "complete",
+    "notes": "RESOLVED by design decision (author): R is the AUTHORITATIVE calculator. The workbook carries R-computed calculations and is verified against the engine via hq_verify_workbook (t51/t60), rather than mirroring the 100-yr discrete-annual discounted service integral in live in-cell Excel formulas. Live-formula Excel independence is explicitly out of scope for v1: one engine, one source of truth; the workbook is a verified view."
   },
   "t49": {
     "status": "complete",
