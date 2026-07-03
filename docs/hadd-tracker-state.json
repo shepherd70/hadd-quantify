@@ -29,11 +29,11 @@
   },
   "t08": {
     "status": "in-progress",
-    "notes": "In progress: B1/B2/B4/B5/B6 productivity sources verified in literature-review.md; candidate species x habitat x life-stage list staged in 'Next steps' but artifact not yet built. (A parallel candidate list, coefficient-candidates.md, was drafted on the closed branch project-status-review/PR #5 but was NOT merged to main.)"
+    "notes": "Candidate quality-lookup list now drafted on main: docs/quality-lookup-candidates.md (scope, 10-species default set, life stages, lotic mesohabitat types, method-by-method build targets for categorical/FHAP/HSI). Reconciled from the closed-PR#5 coefficient-candidates.md to main's 4-term model. Numeric values are M2 (t18/t21/t23). Not finalized until the §10 D1 metric-structure decision (whether a P_rel productivity column is in scope) is ratified."
   },
   "t09": {
-    "status": "not-started",
-    "notes": ""
+    "status": "in-progress",
+    "notes": "Provenance/citation table drafted: docs/quality-lookup-candidates.md §5 (schema + seed rows for B7 HEP/HSI primary, B3/B5/B6 supporting, B1/B2 background). Table/page cells stay TBD until M2 numeric extraction."
   },
   "t10": {
     "status": "complete",
@@ -45,7 +45,7 @@
   },
   "t12": {
     "status": "complete",
-    "notes": "Defined in methods.md §5.2: Disruption scored context-specifically — assessor sets the severity for value foregone during the disruption, paired with a short Duration (§6), with a free-text rationale carried to the workbook. v1.0 provides guidance rather than a fixed table by design."
+    "notes": "Defined in methods.md §5.2: Disruption scored context-specifically — assessor sets the severity for value foregone during the disruption, paired with a short Duration (§6), with a free-text rationale carried to the workbook. Now backed by a PoE->severity crosswalk seeded in docs/severity-mapping.md (12 loss pathways + 3 offset, with default+range for each disruption row) — moves disruption from free judgement toward table lookup. Disruption ranges to be stress-tested in M5 (t24)."
   },
   "t13": {
     "status": "complete",
@@ -65,7 +65,7 @@
   },
   "t17": {
     "status": "in-progress",
-    "notes": "Partial review on main: the 2026-06 Code & Methods Audit (docs/hadd-quantify-audit-2026-06.md) reviewed methods.md and remediation landed via PR #6 (48b28c3). This was a repo-wide audit, not a formal methods sign-off, and audit findings on provisional/uncited multipliers (§4.2 categorical tiers, §5.1 alteration tiers) remain open pending M2. A separate v0.2/v0.3 review line existed on the closed branch project-status-review (PR #5) but was not merged to main."
+    "notes": "Review formalized in methods.md §10 (Review status and open sign-off decisions): audit MAJ-1/3/4 addressed, MAJ-2 tracked to M2. Five decisions D1-D5 enumerated for author ratification — D1 metric structure (4-term vs PR#5 5-term/P_rel), D2 alteration anchors (0.75/0.50/0.25 vs 0.80/0.50/0.20), D3 quality tiers (1.00/0.65/0.35/0.10 vs 1.0/0.50/0.20/0.05), D4 permanent duration (design-life vs 100-yr horizon), D5 discounting (none vs 0%+3%). Ratifying D1-D5 promotes the doc to review-complete and closes t17. Values unchanged pending decision."
   },
   "t18": {
     "status": "not-started",
@@ -84,8 +84,8 @@
     "notes": ""
   },
   "t22": {
-    "status": "not-started",
-    "notes": ""
+    "status": "in-progress",
+    "notes": "Categorical-tier quality crosswalk seeded: docs/quality-categorical-tiers.md (proposed v1.0 default method). Attribute criteria table (7 attributes x 4 tiers), aggregation-rule options, and recording/versioning drafted. Anchor VALUES currently main's 1.00/0.65/0.35/0.10, pending the §10 D3 decision (PR#5 alt 1.0/0.50/0.20/0.05). Attribute set still to be cited (M2)."
   },
   "t23": {
     "status": "not-started",

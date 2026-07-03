@@ -1,10 +1,12 @@
 # Methods Document — HADD Quantification Tool
 
-**Status:** Draft v0.1 (M1, Weeks 1–3). Sections 1–9 drafted from the M1 literature
-review (`docs/literature-review.md`). The §2 units question is resolved (see §2.1): the
-metric is **habitat-unit-years (HU·yr)** on a Habitat Evaluation Procedures (HEP) /
-Habitat Equivalency Analysis (HEA) basis. Lookup *values* in §4–6 are v1.0 placeholders to
-be locked in M2.
+**Status:** Draft v0.1, **internal review underway (t17).** Sections 1–9 drafted from the M1
+literature review (`docs/literature-review.md`). The §2 units question is resolved (see §2.1): the
+metric is **habitat-unit-years (HU·yr)** on a Habitat Evaluation Procedures (HEP) / Habitat
+Equivalency Analysis (HEA) basis. Lookup *values* in §4–6 are v1.0 placeholders to be locked in M2.
+The M2 quality-scoring and severity lookups are seeded in `docs/quality-categorical-tiers.md`,
+`docs/severity-mapping.md`, and `docs/quality-lookup-candidates.md`. **Open decisions that must be
+ratified to close t17 and sign the doc off as review-complete are collected in §10.**
 
 This document is the standardization rationale for the HADD quantification tool. It is the
 artifact that travels with project submissions to DFO so that a regulator can audit:
@@ -363,3 +365,28 @@ Standardization depends on a single, locked source of lookups and conventions:
   intended basis, but absolute biological production is not estimated; where a production
   figure is needed, the background P/B literature (§3) would have to be reintroduced as a
   separate calculation.
+
+## 10. Review status and open sign-off decisions (t17)
+
+The internal review of this document (tracker **t17**) is in progress. The 2026-06 Code & Methods
+Audit (`docs/hadd-quantify-audit-2026-06.md`) reviewed the doc and its remediation landed in PR #6;
+audit findings MAJ-1 (offset parametrisation, §7), MAJ-3 (stale productivity framing), and MAJ-4
+(citation status) are addressed, and MAJ-2 (uncited multipliers) is tracked to M2.
+
+**To close t17, the following decisions must be ratified.** Each lists the current `main` position
+and an alternative that was worked out on the closed PR #5 branch (recoverable from that PR). Until
+ratified, the affected values remain provisional and any DFO-facing output must carry that caveat
+(§9). This register does not itself change any value — it records the decisions to be made.
+
+| # | Decision | `main` (current) | PR #5 alternative | Notes |
+|---|---|---|---|---|
+| D1 | **Metric structure** | 4-term: `Area × Quality × Severity × Duration`; no productivity term (§2.1) | 5-term: add `P_rel` between-type productivity weight, orthogonal to Quality | D1 gates the `P_rel` coefficient work (`quality-lookup-candidates.md` §1 note). Recommended: keep `main`'s 4-term model (simpler, audit-endorsed, state of record). |
+| D2 | **Alteration severity anchors** | severe/moderate/minor = 0.75 / 0.50 / 0.25 (§5.1) | major/moderate/minor = 0.80 / 0.50 / 0.20 | PR #5 rationale: even 0.30 spacing, "major" near-but-short-of destruction, aligned with D3. Both provisional pending M5 sweep. |
+| D3 | **Categorical quality tiers** | High/Mod/Low/Neg = 1.00 / 0.65 / 0.35 / 0.10 (§4.2) | 1.0 / 0.50 / 0.20 / 0.05 | PR #5 rationale: near-zero 0.05 floor; numerically aligned with D2. See `quality-categorical-tiers.md` §5. |
+| D4 | **Permanent-impact duration** | project design life, or DFO-convention default (§6) | version-stamped 100-yr in-perpetuity horizon, decoupled from design life (design-life still used for design-life-bounded loss) | Affects in-perpetuity loss magnitude; the horizon is a versioned library default. |
+| D5 | **Discounting** | none specified (§6/§7 mention DSAYs but set no rate) | 0%-headline figure + always-on 3% (NRDA) discounted companion for delayed gains | Matters where offset gains accrue years after the loss (§7). |
+
+Once D1–D5 are decided, the anchor values are updated in §4.2 / §5.1 / §6 and the seed docs, the
+status header is promoted to *review-complete (v0.1 signed off)*, and t17 is marked complete. The
+remaining substantive open item is then MAJ-2: attaching citations/derivations to the ratified
+multipliers in M2 (t18/t19) and recording the M5 sensitivity spread.
