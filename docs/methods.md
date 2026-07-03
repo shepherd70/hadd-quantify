@@ -247,6 +247,17 @@ effect logic [A3].
 | **Alteration** | 0.25 / 0.50 / 0.75 | Partial, persistent reduction in habitat value. Tier set by the fraction of governing habitat functions impaired (see §5.1). |
 | **Disruption** | context-specific | Temporary interference with habitat function (e.g. construction-window turbidity, noise, barrier to passage) without altering the physical habitat. Severity assigned with the duration in §6; rationale documented per project. |
 
+**Severity is assigned by magnitude, not by the category label.** `Severity` is the *fraction of
+function lost* and `Duration` (§6) is *how long it is lost* — two independent terms. The
+Alteration/Disruption label must therefore carry **no independent numerical weight**: it guides the
+plausible severity *range* and the recovery treatment (§6), but it does not set the number. This
+matters at the boundary — an impact such as a multi-year water extraction can be labelled either
+"long disruption" or "temporary alteration," and if the label were allowed to move both severity and
+duration the same physical impact could swing an order of magnitude (see `docs/methods-edge-cases.md`
+Case 2). The assessor sets severity from the fraction of function lost (justified against the PoE
+crosswalk, `docs/severity-mapping.md`) and duration from the impact's actual persistence — so the
+result is invariant to which category name is chosen.
+
 ### 5.1 Alteration tiers
 
 Alteration severity is assigned by counting how many of the reach's governing habitat
@@ -295,13 +306,25 @@ accrues.
   begins, then a declining fraction to baseline), not the calendar time to full recovery.
   v1.0 supports a simple linear-recovery option; non-linear trajectories are deferred to
   v1.1. The same recovery logic applies, with opposite sign, to the maturation of offset
-  works (§7).
+  works (§7). The scalar `Severity × Duration` is a convenience for constant-severity impacts;
+  the general, load-bearing form is the integral **`∫ severity(t) dt`** (`ServiceLossYears`).
+  **Partial recovery** — where a reach recovers to a residual impairment and no further — is a
+  recovering component *plus* a permanent residual carried to the in-perpetuity horizon; the two
+  compose in one impact (worked in `docs/methods-edge-cases.md` Case 3). Under the 3 % companion
+  (below) the discount is applied **inside** the integral, `∫ severity(t) e^{−rt} dt`, so near-term
+  impairment weighs more.
 - **Discounting.** Every result is reported two ways (D5, §10): a **0 % headline** figure in HU·yr
-  (undiscounted, kept finite by the horizon conventions above) and an always-on **3 % discounted
-  companion** in DSAYs, following the HEA / U.S. NRDA convention. The discounted figure prevents
-  delayed or uncertain offset gains from being over-credited against immediate losses (§7); the
-  0 % headline keeps the loss legible without a rate assumption. The discount rate is a versioned
-  library default (3 %), overridable per project where DFO specifies a rate.
+  (undiscounted) and an always-on **3 % discounted companion** in DSAYs, following the HEA / U.S.
+  NRDA convention. **Both figures use the same 100-year analysis horizon** (not perpetuity for the
+  discounted one), so the only thing that differs between them is the rate — and loss and gain use
+  that one shared horizon and rate, so the net balance never mixes bases (§7, and Case 5 of
+  `docs/methods-edge-cases.md`). At 3 % the 100-year horizon already captures ~95 % of the perpetuity
+  value, so the truncation costs almost nothing while keeping the two figures comparable. **Caveat:**
+  for in-perpetuity impacts the 0 % headline is *horizon-fragile* — it scales linearly with the
+  horizon (a 200-year horizon doubles it), whereas the 3 % figure is stable beyond ~100 years; the
+  0 % figure must always be read with its horizon stated. The discounted figure also prevents delayed
+  or uncertain offset gains from being over-credited against immediate losses (§7). The discount rate
+  is a versioned library default (3 %), overridable per project where DFO specifies a rate.
 
 `Area × Quality` forms a habitat unit (§2); `Duration` integrates it over time, so the
 product is a cumulative **habitat-unit-year (HU·yr)**, as the §2.1 dimensional analysis

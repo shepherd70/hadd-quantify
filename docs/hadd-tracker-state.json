@@ -49,7 +49,7 @@
   },
   "t13": {
     "status": "complete",
-    "notes": "Defined in methods.md §6: design-life-bounded impacts use the project design life; in-perpetuity impacts (destruction / non-recovering alteration) use a version-stamped 100-year horizon (D4), overridable per project. Paired with D5 discounting (0% headline + 3% NRDA companion) so the in-perpetuity figure is finite and comparable."
+    "notes": "Defined in methods.md §6: design-life-bounded impacts use the project design life; in-perpetuity impacts (destruction / non-recovering alteration) use a version-stamped 100-year horizon (D4), overridable per project. Paired with D5 discounting (0% headline + 3% NRDA companion). Edge-case register (methods-edge-cases.md Case 1) closed a gap: the 3% companion uses the SAME 100-yr horizon (not perpetuity) so only the rate differs; 0% in-perpetuity figure flagged horizon-fragile."
   },
   "t14": {
     "status": "complete",
@@ -57,7 +57,7 @@
   },
   "t15": {
     "status": "complete",
-    "notes": "Defined in methods.md §6: recovery trajectory = area under the recovery curve (not calendar time to full recovery). v1.0 supports linear recovery; non-linear deferred to v1.1. Same logic applies in reverse to offset maturation (§7)."
+    "notes": "Defined in methods.md §6: recovery trajectory = area under the recovery curve (not calendar time to full recovery). v1.0 supports linear recovery; non-linear deferred to v1.1. Same logic applies in reverse to offset maturation (§7). Edge-case register (methods-edge-cases.md Case 3) clarified the general form is the integral ∫severity(t)dt, that PARTIAL recovery = recovering component + permanent residual carried to the 100-yr horizon (one impact, both temporary and permanent), and that the 3% discount applies inside the integral."
   },
   "t16": {
     "status": "complete",
@@ -141,7 +141,7 @@
   },
   "t36": {
     "status": "not-started",
-    "notes": ""
+    "notes": "Design input from methods-edge-cases.md: the engine must implement the general integral form ServiceLossYears = ∫severity(t)dt (Case 3), with the 3% discount applied INSIDE the integral, and a shared 100-yr horizon across the 0%/3% figures and across loss vs gain (Case 1). Range-based uncertainty propagates through that integral."
   },
   "t37": {
     "status": "not-started",
@@ -157,7 +157,7 @@
   },
   "t40": {
     "status": "not-started",
-    "notes": ""
+    "notes": "Scenario seeded by methods-edge-cases.md Case 3: include a PARTIAL-recovery variant (recover to a residual impairment, not full) alongside full-recovery — worked expected value 8,400 HU·yr for the reference case. Tests the integral form + residual-to-horizon composition, not just a scalar duration."
   },
   "t41": {
     "status": "not-started",
@@ -165,11 +165,11 @@
   },
   "t42": {
     "status": "not-started",
-    "notes": ""
+    "notes": "Scenario seeded by methods-edge-cases.md Case 4: type-changing offset (run -> side-channel) must give ΔQuality = type_base×condition post − baseline = +0.30 for the reference case. Include a guard asserting a within-type (condition-only) score would wrongly yield a negative uplift — locks in the D1 absolute cross-type requirement."
   },
   "t43": {
     "status": "not-started",
-    "notes": ""
+    "notes": "Scenario seeded by methods-edge-cases.md Case 5: a DELAYED offset that passes net-positive at 0% but fails at 3% (reference: 31,500 HU·yr undiscounted vs ~14,877 DSAY at 3%). Assert net balance + offset ratio are computed on a consistent 0%-or-3% basis and 'loss recovered' caps at 100% (confirms audit MIN-1)."
   },
   "t44": {
     "status": "not-started",
