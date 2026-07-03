@@ -33,7 +33,7 @@
   },
   "t09": {
     "status": "in-progress",
-    "notes": "Provenance/citation table drafted: docs/quality-lookup-candidates.md §5 (schema + seed rows for B7 HEP/HSI primary, B3/B5/B6 supporting, B1/B2 background). Table/page cells stay TBD until M2 numeric extraction."
+    "notes": "Provenance now wired into the library: hq_coefficient_sources register (S1-S11 + A3/A4) plus per-object provenance_grade (sourced / source-informed) and source columns, built by data-raw/build_coefficients.R. Rationale/grades in docs/coefficient-sourcing-proposal.md (MAJ-2). Page-level cells + numeric extraction from the cited PDFs remain the lock task (t26)."
   },
   "t10": {
     "status": "complete",
@@ -69,11 +69,11 @@
   },
   "t18": {
     "status": "in-progress",
-    "notes": "Quality-scoring lookup tables BUILT as versioned data objects: hq_quality_tiers (condition) + hq_habitat_base (D1 type base values) via data-raw/build_coefficients.R. Values are ratified provisional defaults, provenance_status='provisional-uncited' (MAJ-2). Remaining: cite/derive the values (esp. the D1 habitat-type base-value table) and the FHAP (t21) / HSI (t23) tables."
+    "notes": "Quality-scoring lookup tables BUILT as versioned data objects: hq_quality_tiers (condition) + hq_habitat_base (D1 type base values) via data-raw/build_coefficients.R. Values are ratified provisional defaults, now graded source-informed and cited (S1/S2/S8/S6/S5/S10) per docs/coefficient-sourcing-proposal.md (MAJ-2). Remaining: EXTRACT the numeric bands from the cited sources at lock (t26) and build the FHAP (t21) / HSI (t23) tables."
   },
   "t19": {
     "status": "complete",
-    "notes": "provenance_status column added to every coefficient object; provenance-table schema + seed rows in docs/quality-lookup-candidates.md §5. Actual citations remain TBD (MAJ-2 / t18)."
+    "notes": "Citation/provenance wired in: every coefficient object carries provenance_grade (sourced / source-informed) + source columns resolving to the hq_coefficient_sources register (S1-S11, A3/A4). Replaces the blanket provisional-uncited. See docs/coefficient-sourcing-proposal.md."
   },
   "t20": {
     "status": "complete",
