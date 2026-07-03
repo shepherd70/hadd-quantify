@@ -307,18 +307,21 @@ accrues.
   v1.0 supports a simple linear-recovery option; non-linear trajectories are deferred to
   v1.1. The same recovery logic applies, with opposite sign, to the maturation of offset
   works (§7). The scalar `Severity × Duration` is a convenience for constant-severity impacts;
-  the general, load-bearing form is the integral **`∫ severity(t) dt`** (`ServiceLossYears`).
-  **Partial recovery** — where a reach recovers to a residual impairment and no further — is a
-  recovering component *plus* a permanent residual carried to the in-perpetuity horizon; the two
+  the general, load-bearing form is the **annual-step service sum** `ServiceLossYears =
+  Σ_t severity(t)` (the discrete evaluation, at annual time steps, of the area under the recovery
+  curve). **Partial recovery** — where a reach recovers to a residual impairment and no further — is
+  a recovering component *plus* a permanent residual carried to the in-perpetuity horizon; the two
   compose in one impact (worked in `docs/methods-edge-cases.md` Case 3). Under the 3 % companion
-  (below) the discount is applied **inside** the integral, `∫ severity(t) e^{−rt} dt`, so near-term
+  (below) each year's service loss is discounted, `Σ_t severity(t)(1 + r)^{−t}`, so near-term
   impairment weighs more.
 - **Discounting.** Every result is reported two ways (D5, §10): a **0 % headline** figure in HU·yr
   (undiscounted) and an always-on **3 % discounted companion** in DSAYs, following the HEA / U.S.
-  NRDA convention. **Both figures use the same 100-year analysis horizon** (not perpetuity for the
-  discounted one), so the only thing that differs between them is the rate — and loss and gain use
-  that one shared horizon and rate, so the net balance never mixes bases (§7, and Case 5 of
-  `docs/methods-edge-cases.md`). At 3 % the 100-year horizon already captures ~95 % of the perpetuity
+  NRDA convention. Discounting is **discrete annual (end-of-year)** — service is evaluated at annual
+  time steps and summed as `Σ_t service(t)(1 + r)^{−t}` — following HEA / NRDA practice; the tool uses
+  one such convention throughout so results are reproducible. **Both figures use the same 100-year
+  analysis horizon** (not perpetuity for the discounted one), so the only thing that differs between
+  them is the rate — and loss and gain use that one shared horizon and rate, so the net balance never
+  mixes bases (§7, and Case 5 of `docs/methods-edge-cases.md`). At 3 % the 100-year horizon already captures ~95 % of the perpetuity
   value, so the truncation costs almost nothing while keeping the two figures comparable. **Caveat:**
   for in-perpetuity impacts the 0 % headline is *horizon-fragile* — it scales linearly with the
   horizon (a 200-year horizon doubles it), whereas the 3 % figure is stable beyond ~100 years; the

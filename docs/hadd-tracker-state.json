@@ -141,7 +141,7 @@
   },
   "t36": {
     "status": "not-started",
-    "notes": "Design input from methods-edge-cases.md: the engine must implement the general integral form ServiceLossYears = ∫severity(t)dt (Case 3), with the 3% discount applied INSIDE the integral, and a shared 100-yr horizon across the 0%/3% figures and across loss vs gain (Case 1). Range-based uncertainty propagates through that integral."
+    "notes": "Design input from methods-edge-cases.md: the engine must implement the annual-step service sum ServiceLossYears = Σ_t severity(t) with DISCRETE-ANNUAL end-of-year discounting Σ_t severity(t)(1+r)^-t (r=3%; HEA/NRDA), and a shared 100-yr horizon across the 0%/3% figures and across loss vs gain (Cases 1, 3). Carry the offset realization factor as a RANGE (not a point) and propagate delivery uncertainty alongside coefficient uncertainty (Case 5)."
   },
   "t37": {
     "status": "not-started",
@@ -157,7 +157,7 @@
   },
   "t40": {
     "status": "not-started",
-    "notes": "Scenario seeded by methods-edge-cases.md Case 3: include a PARTIAL-recovery variant (recover to a residual impairment, not full) alongside full-recovery — worked expected value 8,400 HU·yr for the reference case. Tests the integral form + residual-to-horizon composition, not just a scalar duration."
+    "notes": "Scenario seeded by methods-edge-cases.md Case 3: include a PARTIAL-recovery variant (recover to a residual impairment, not full) alongside full-recovery — worked expected value 8,280 HU·yr (0%) / 3,766 DSAY (3% discrete-annual) for the reference case. Tests the annual-step sum + residual-to-horizon composition, not just a scalar duration."
   },
   "t41": {
     "status": "not-started",

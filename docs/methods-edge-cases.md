@@ -77,15 +77,17 @@ but asymptoting at a **permanent 0.10 residual** (never fully recovers). This im
 *simultaneously* temporary and in-perpetuity. Decompose `severity(t)`:
 
 - Permanent floor: `0.10` held over the 100-yr horizon → `0.10 × 100 = 10.0` severity·yr.
-- Recovering triangle above the floor: `0.40 → 0` over 20 yr → `0.5 × 0.40 × 20 = 4.0` severity·yr.
-- **ServiceLossYears = ∫ severity(t) dt = 14.0** severity·yr.
-- `HU·yr = 1000 × 0.60 × 14.0 = 8,400 HU·yr` (0 % headline).
+- Recovering component above the floor: `0.40 → 0` over 20 yr, evaluated at **annual time steps**
+  (the tool's convention — see Validation notes) → `Σ₁²⁰ 0.40(1 − t/20) = 3.8` severity·yr (the
+  continuous triangle `0.5 × 0.40 × 20 = 4.0` is the idealisation it approximates).
+- **ServiceLossYears = Σ severity(t) = 13.8** severity·yr.
+- `HU·yr = 1000 × 0.60 × 13.8 = 8,280 HU·yr` (0 % headline); at 3 % discrete-annual → **3,766 DSAY**.
 
 **Finding.** The scalar `Severity × Duration` form is only a **special case**; the load-bearing form
-is the integral `Area × Quality × ∫ severity(t) dt`. A partial-recovery impact **cannot** be captured
-by a single `(Severity, Duration)` pair — it is a recovering component **plus** a permanent residual
-carried to the horizon. The 3 % companion must apply the discount **inside** the integral,
-`∫ severity(t) e^{−rt} dt`, weighting near-term impairment more.
+is the annual-step service sum `Area × Quality × Σ_t severity(t)`. A partial-recovery impact
+**cannot** be captured by a single `(Severity, Duration)` pair — it is a recovering component **plus**
+a permanent residual carried to the horizon. The 3 % companion discounts each year's service loss,
+`Σ_t severity(t)(1 + r)^{−t}`, weighting near-term impairment more.
 
 **Disposition — FIX + TEST.** §6 recovery bullet now states the general integral form and the
 partial-recovery (residual-to-horizon) decomposition explicitly. The engine (t30/t36) must implement
@@ -128,9 +130,10 @@ within-type wrong-sign trap as a guard.
 - **Realization S → 0** (offset fails): gain `= 1400 × 0.50 × 0 × 45 = 0`. Correct — no credit, no
   division, no negative. **CONFIRM.**
 - **S = 1, undiscounted:** `1400 × 0.50 × 1.0 × 45 = 31,500 HU·yr` (matches §7).
-- **S = 1, 3 % discounted, gain accrues years 5–50:** `1400 × 0.50 × ∫₅⁵⁰ e^{−0.03t} dt =
-  700 × (e^{−0.15} − e^{−1.5})/0.03 = 700 × 21.25 ≈ 14,877 DSAY` — **under half** the undiscounted
-  figure, because the gain is both delayed and stretched.
+- **S = 1, 3 % discounted, gain accrues years 6–50** (5-yr maturation lag), discrete-annual:
+  `1400 × 0.50 × Σ₆⁵⁰ (1.03)⁻ᵗ = 700 × 21.15 ≈ 14,805 DSAY` — **under half** the undiscounted figure,
+  because the gain is both delayed and stretched. (The continuous approximation gives 14,877, a 0.5 %
+  difference — see Validation notes on the discounting convention.)
 
 **Finding.** A delayed offset can **pass undiscounted and fail discounted**. If a loss is immediate
 (undiscounted ≈ discounted) but its offset is delayed, the offset ratio must be quoted on a **like
@@ -142,6 +145,29 @@ must be computed **both-0 % or both-3 %**, reported as a pair, and "loss recover
 the 0 % and 3 % bases; the MIN-1 workbook fix is confirmed as required.
 
 ---
+
+## Validation notes (independent stats-review pass)
+
+An independent statistical review (fisheries / environmental) reproduced the arithmetic and confirmed
+the five dispositions, and refined four conventions:
+
+1. **Discounting convention — discrete annual, end-of-year (HEA / NRDA standard).** Service is
+   evaluated at annual time steps and discounted as `Σ_t service(t) (1 + r)^{−t}`, r = 3 %, applied
+   consistently across all cases. (Earlier drafts mixed a continuous `∫ e^{−rt} dt` approximation into
+   Cases 3 and 5; the difference is < 1 %, but a regulatory tool needs one stated convention.)
+   `methods.md` §6 states it.
+2. **Linear recovery is non-conservative.** The v1.0 linear-recovery default credits recovery earlier
+   than a typical lag-then-recover trajectory, so it can *under*-estimate service loss. Acceptable as
+   a stated v1.0 simplification, but the M5 sweep (t61–t63) must include recovery-shape sensitivity
+   and DFO-facing output should flag the bias direction.
+3. **D1 elevated the habitat-type base-value table to critical path.** Folding type value into
+   `Quality` is correct (Case 4), but it makes the still-uncited `type_base` table load-bearing for
+   *offset* correctness, not just loss magnitude — raising its MAJ-2 sourcing priority in M2 (t18)
+   above the other multipliers.
+4. **Offset realization factor is a point estimate.** Delivery uncertainty (realization) and time
+   preference (discounting) are distinct adjustments; the realization factor should be carried as a
+   **range** and propagated (t36), not a single multiplier, so offset-delivery risk shows up in the
+   reported uncertainty.
 
 ## Summary of dispositions
 
