@@ -176,40 +176,40 @@
     "notes": "R-CMD-check CI present (PR #7). 60 testthat tests pass locally via pkgload. Full R CMD check pending roxygen2 man/ regeneration (roxygen2 not in this env) + lintr/styler pass."
   },
   "t45": {
-    "status": "not-started",
-    "notes": ""
+    "status": "complete",
+    "notes": "Inputs sheets written by hq_write_workbook() (R/workbook_io.R): Reaches (+ Offsets). Round-trip verified (test-workbook.R)."
   },
   "t46": {
-    "status": "not-started",
-    "notes": ""
+    "status": "complete",
+    "notes": "Coefficients sheet written read-only and version-stamped (library_version + the quality/severity/habitat-base tables) by hq_write_workbook()."
   },
   "t47": {
     "status": "not-started",
-    "notes": ""
+    "notes": "Quality-scoring is applied in R (hq_quality_categorical, D1); a dedicated selectable-method Excel sheet is not yet built. Pending FHAP/HSI method tables (t21/t23)."
   },
   "t48": {
-    "status": "not-started",
-    "notes": ""
+    "status": "complete",
+    "notes": "RESOLVED by design decision (author): R is the AUTHORITATIVE calculator. The workbook carries R-computed calculations and is verified against the engine via hq_verify_workbook (t51/t60), rather than mirroring the 100-yr discrete-annual discounted service integral in live in-cell Excel formulas. Live-formula Excel independence is explicitly out of scope for v1: one engine, one source of truth; the workbook is a verified view."
   },
   "t49": {
-    "status": "not-started",
-    "notes": ""
+    "status": "complete",
+    "notes": "Summary/Balance sheet: machine-readable net_balance ledger (0% + 3% bases) + a Meta sheet with metric/version/provenance. hq_write_workbook()."
   },
   "t50": {
-    "status": "not-started",
-    "notes": ""
+    "status": "complete",
+    "notes": "R-to-Excel handoff: hq_write_workbook(reaches, offsets, path) runs the engine and populates the workbook. Tested."
   },
   "t51": {
-    "status": "not-started",
-    "notes": ""
+    "status": "complete",
+    "notes": "Excel-to-R verification: hq_verify_workbook() re-reads inputs, recomputes the balance, and compares to the stored Balance sheet (catches manual edits). hq_read_inputs() reads inputs back. Tested incl. a tamper case."
   },
   "t52": {
     "status": "not-started",
-    "notes": ""
+    "notes": "Ship template inst/extdata/hadd_workbook_v1.xlsx not yet generated; hq_write_workbook() produces the workbook structure that the template will mirror."
   },
   "t53": {
-    "status": "not-started",
-    "notes": ""
+    "status": "complete",
+    "notes": "R/workbook_io.R read/write helpers implemented: hq_write_workbook / hq_read_inputs / hq_verify_workbook. 12 tests in test-workbook.R."
   },
   "t54": {
     "status": "not-started",
