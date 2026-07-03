@@ -9,6 +9,13 @@ in lockstep with the package version.
 ## [Unreleased]
 
 ### Added
+- **MAJ-2 coefficient citations.** The library now carries a graded provenance
+  (`provenance_grade` = *sourced* / *source-informed*) and `source` citations resolving to a new
+  `hq_coefficient_sources` register — Minns 1997 (DFO productivity/SI weighting), USFWS HEP/HSI,
+  NOAA HEA (severity = service loss), the Stream Functions Pyramid (Harman et al. 2012), FHAP
+  (Johnston & Slaney 1996), Bisson et al. 1982, Nickelson et al. 1992, and others — replacing the
+  blanket `provisional-uncited`. Rationale and grades in `docs/coefficient-sourcing-proposal.md`.
+  Numeric value extraction from the cited sources remains the library-lock task (t26).
 - **M2 coefficient library (provisional v1.0).** Versioned, reproducibly-built data objects
   (`data-raw/build_coefficients.R` → `data/*.rda`, `inst/extdata/*.csv`): categorical condition
   tiers (D3), habitat-type base values (D1), severity tiers (D2), the Pathways-of-Effects → severity

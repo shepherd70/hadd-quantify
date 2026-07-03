@@ -8,10 +8,19 @@ test_that("library objects are present and version-stamped", {
   }
 })
 
-test_that("every coefficient is marked provisional-uncited (MAJ-2)", {
-  expect_true(all(hq_quality_tiers$provenance_status == "provisional-uncited"))
-  expect_true(all(hq_habitat_base$provenance_status == "provisional-uncited"))
-  expect_true(all(hq_severity_tiers$provenance_status == "provisional-uncited"))
+test_that("every coefficient is graded and cited (MAJ-2)", {
+  for (obj in list(hq_quality_tiers, hq_habitat_base, hq_severity_tiers, hq_severity_crosswalk)) {
+    expect_true(all(obj$provenance_grade %in% c("sourced", "source-informed")))
+    expect_true(all(nzchar(obj$source)))
+  }
+  # every cited source id resolves to the source register
+  ids <- unique(unlist(strsplit(
+    paste(c(hq_quality_tiers$source, hq_habitat_base$source, hq_severity_tiers$source),
+          collapse = ";"), ";")))
+  expect_true(all(ids %in% hq_coefficient_sources$source_id))
+  # Destruction is fully sourced (definitional total loss)
+  expect_equal(hq_severity_tiers$provenance_grade[hq_severity_tiers$label == "destruction"],
+               "sourced")
 })
 
 test_that("ratified anchors match the signed-off methods (D2/D3)", {
