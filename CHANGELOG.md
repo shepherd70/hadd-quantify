@@ -8,6 +8,21 @@ in lockstep with the package version.
 
 ## [Unreleased]
 
+### Added
+- **M2 coefficient library (provisional v1.0).** Versioned, reproducibly-built data objects
+  (`data-raw/build_coefficients.R` → `data/*.rda`, `inst/extdata/*.csv`): categorical condition
+  tiers (D3), habitat-type base values (D1), severity tiers (D2), the Pathways-of-Effects → severity
+  crosswalk, and the analysis conventions (D4/D5). Every value carries
+  `provenance_status = "provisional-uncited"` (audit MAJ-2) and a `library_version` stamp
+  (`0.1.0-provisional`); `hq_library_manifest` records the version-of-record.
+- **M3 calculation engine.** `calc_hadd()`, `calc_offset_lift()`, and `net_balance()` implement the
+  metric with the annual-step service integral (`hq_service_years()`), discrete-annual 0% / 3% dual
+  reporting, the 100-year in-perpetuity horizon, partial-recovery composition, and absolute
+  cross-type `Quality` (`hq_quality()` / `hq_quality_categorical()`). `net_balance()` caps
+  `loss_recovered` at 100% (resolves audit MIN-1).
+- **Unit-test suite (60 tests, all passing).** Covers the metric edge-case oracles (Cases 1/3/4/5)
+  and tasks t37–t43 via `testthat`.
+
 ### Changed
 - **Metric unit changed to habitat-unit-years (HU·yr)** on the HEP/HEA basis. Equation is
   now `Area × Quality × Severity × Duration` (the absolute productivity rate is removed).

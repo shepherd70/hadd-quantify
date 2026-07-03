@@ -2,4 +2,7 @@
 
 export(calc_hadd)
 export(calc_offset_lift)
+export(hq_quality)
+export(hq_quality_categorical)
+export(hq_service_years)
 export(net_balance)

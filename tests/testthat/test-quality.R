@@ -1,0 +1,23 @@
+# Quality as absolute cross-type value (D1) + type-changing offset (Case 4)
+
+test_that("Quality = type_base x condition (D1)", {
+  expect_equal(hq_quality(0.5, 0.8), 0.40)
+  expect_equal(hq_quality(1.0, 0.7), 0.70)
+  expect_error(hq_quality(1.2, 0.5))   # out of range
+})
+
+test_that("type-changing offset stays correctly signed under D1 (Case 4)", {
+  q_base <- hq_quality(0.5, 0.8)   # run, good condition
+  q_post <- hq_quality(1.0, 0.7)   # side-channel, establishing
+  expect_equal(q_post - q_base, 0.30)      # correct positive uplift
+  # the failure mode D1 prevents: a within-type (condition-only) score would go negative
+  expect_lt(0.7 - 0.8, 0)
+})
+
+test_that("categorical quality uses the versioned library tables", {
+  expect_equal(hq_quality_categorical("High", "side_channel"), 1.00)   # 1.00 x 1.00
+  run_base <- hq_habitat_base$base_value[hq_habitat_base$habitat_type == "run"]
+  expect_equal(hq_quality_categorical("Moderate", "run"), run_base * 0.65)
+  expect_error(hq_quality_categorical("High", "lagoon"))       # unknown habitat
+  expect_error(hq_quality_categorical("Pristine", "run"))      # unknown tier
+})

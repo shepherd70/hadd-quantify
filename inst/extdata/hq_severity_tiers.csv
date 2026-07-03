@@ -1,0 +1,6 @@
+"category","label","severity","basis","provenance_status"
+"Destruction","destruction",1,"habitat value eliminated for the duration","provisional-uncited"
+"Alteration","severe",0.75,"most functions impaired; reach not destroyed","provisional-uncited"
+"Alteration","moderate",0.5,"about half of functions impaired","provisional-uncited"
+"Alteration","minor",0.25,"a minor subset of functions impaired","provisional-uncited"
+"Disruption","context",NA,"context-specific; assign by magnitude via crosswalk","provisional-uncited"
