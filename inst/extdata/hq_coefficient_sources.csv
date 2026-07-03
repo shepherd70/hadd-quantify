@@ -1,0 +1,14 @@
+"source_id","citation","role","stringsAsFactors"
+"S1","Johnston, N.T. & Slaney, P.A. 1996. Fish Habitat Assessment Procedures. Watershed Restoration Tech. Circular No. 8. BC Min. Environment, Lands and Parks.","FHAP condition-rating method",FALSE
+"S2","U.S. Fish & Wildlife Service. 1980. Habitat Evaluation Procedures (HEP). ESM 102 (current policy 870 FW 1). HU = HSI x area.","HEP/HSI metric basis (HU = HSI x area)",FALSE
+"S3","McMahon, T.E. 1983. Habitat Suitability Index Models: Coho Salmon. USFWS FWS/OBS-82/10.49.","coho HSI curves",FALSE
+"S4","Raleigh, R.F., Miller, W.J. & Nelson, P.C. 1986. HSI Models and Instream Flow Suitability Curves: Chinook Salmon. USFWS Biological Report 82(10.122).","chinook HSI curves",FALSE
+"S5","Bisson, P.A. et al. 1982. A system of naming habitat types in small streams. In Armantrout (ed.), Acquisition and Utilization of Aquatic Habitat Inventory Information, pp. 62-73. Western Division AFS.","lotic mesohabitat classification",FALSE
+"S6","Nickelson, T.E., Rodgers, J.D., Johnson, S.L. & Solazzi, M.F. 1992. Seasonal changes in habitat use by juvenile coho salmon. Can. J. Fish. Aquat. Sci. 49:783-789.","mesohabitat-use ordering (rearing)",FALSE
+"S7","Hankin, D.G. & Reeves, G.H. 1988. Estimating total fish abundance and total habitat area in small streams. Can. J. Fish. Aquat. Sci. 45:834-844.","abundance-by-habitat survey framework",FALSE
+"S8","Minns, C.K. 1997. Quantifying 'no net loss' of productivity of fish habitats. Can. J. Fish. Aquat. Sci. 54:2463-2473.","DFO productivity/SI weighting (Defensible Methods)",FALSE
+"S9","NOAA Damage Assessment and Restoration Program. 1995. Habitat Equivalency Analysis: An Overview.","service-loss basis for Severity",FALSE
+"S10","Harman, W. et al. 2012. A Function-Based Framework for Stream Assessment and Restoration Projects. US EPA 843-K-12-006 (Stream Functions Pyramid / SQT).","0-1 condition index & functional-loss bands",FALSE
+"S11","DFO CSAS. Review of the applicability of Habitat Suitability Index (HSI) models (waves-vagues 363803).","DFO HSI support",FALSE
+"A3","DFO. Pathways of Effects framework (activity -> stressor -> effect).","impact category logic",FALSE
+"A4","DFO. 2019. Policy for Applying Measures to Offset Harmful Impacts to Fish and Fish Habitat.","offsetting policy",FALSE

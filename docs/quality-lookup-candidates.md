@@ -87,6 +87,12 @@ suitability curves for (HSI).
 
 ## 5. Provenance table (t09) — schema + seed
 
+> **Now wired into the library.** Every coefficient object carries `provenance_grade`
+> (*sourced* / *source-informed*) and a `source` citation resolving to `hq_coefficient_sources`
+> (built by `data-raw/build_coefficients.R`); see `docs/coefficient-sourcing-proposal.md` for the
+> grades and the [S1]–[S11] citations. Numeric value extraction from those sources is the lock task
+> (t26). The schema below is the per-lookup trail that extraction fills in.
+
 Schema for the per-lookup provenance trail (one row per source-to-lookup link in the locked library):
 
 | Source | Full citation | Supplies | Table/fig/page | Method | Region | Year | Native units | Uncertainty basis | Status |
