@@ -65,6 +65,12 @@ secrets/
 data-raw/build/
 data-raw/scratch/
 
+# data-raw/ is ignored by the global gitignore; re-include the reproducible
+# build scripts (R) while still keeping raw spatial data and outputs out of git.
+!data-raw/
+data-raw/*
+!data-raw/*.R
+
 # Excel temp / lockfiles
 ~$*.xlsx
 ~$*.xls

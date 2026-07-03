@@ -1,0 +1,7 @@
+"key","value","note"
+"horizon_years","100","in-perpetuity analysis horizon (D4)"
+"headline_rate","0","undiscounted headline rate (D5)"
+"discount_rate","0.03","discrete-annual end-of-year discount rate (D5)"
+"recovery_model","linear","v1.0 recovery trajectory shape"
+"metric_unit","HU.yr","cumulative loss/gain unit (0% headline)"
+"discount_unit","DSAY","discounted companion unit (3%)"
