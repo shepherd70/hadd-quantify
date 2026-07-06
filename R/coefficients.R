@@ -1,9 +1,14 @@
-#' Versioned v1.0 coefficient library (provisional)
+#' Versioned v1.0 coefficient library (calibrated)
 #'
 #' The shipped, version-stamped coefficient objects, rebuilt reproducibly by
-#' `data-raw/build_coefficients.R`. **All values are ratified provisional
-#' defaults (methods.md D1–D5) not yet traceable to a published source** — every
-#' object carries `provenance_status = "provisional-uncited"` (audit MAJ-2).
+#' `data-raw/build_coefficients.R` and locked as v1.0 (`1.0.0-calibrated`, t26).
+#' Each value carries a `provenance_grade` + `source` resolving to
+#' [hq_coefficient_sources]: **`sourced`** (scale/endpoint/ordering stated
+#' directly by a cited source — HEP optimum = 1.0, HEA total service loss = 1.0,
+#' the 0.50 mid-severity anchor, the Bisson type set, the Nickelson ordering),
+#' **`calibrated`** (a defensible value on a cited 0–1 scale/ordering; the exact
+#' number is unpublished and M5-sensitivity-bracketed), and **`provisional`**
+#' (value not yet tied to a source). See `docs/coefficient-sourcing-proposal.md`.
 #' Each object also carries a `library_version` attribute.
 #'
 #' @format Tibbles:
@@ -23,9 +28,9 @@
 #'     `citation` for every published source the coefficients draw on.}
 #'   \item{hq_library_manifest}{Version-of-record manifest (t26).}
 #' }
-#' @source Ratified provisional defaults; see `docs/methods.md`,
-#'   `docs/quality-categorical-tiers.md`, `docs/severity-mapping.md`,
-#'   `docs/quality-lookup-candidates.md`.
+#' @source Calibrated v1.0 defaults graded against [hq_coefficient_sources]; see
+#'   `docs/coefficient-sourcing-proposal.md`, `docs/methods.md`,
+#'   `docs/quality-categorical-tiers.md`, `docs/severity-mapping.md`.
 #' @name hq_library
 #' @keywords datasets
 NULL

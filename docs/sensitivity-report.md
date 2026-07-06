@@ -26,8 +26,8 @@ case also passes an **Excel ≡ R** parity check (t60) and validates to a hand-c
 |---|--:|--:|--:|--:|
 | Small alteration | −1,625 | −1,040 / −2,340 | −1,250 | −1,625 |
 | Large destruction | −500,000 | −320,000 / −500,000\* | −500,000 | −500,000 |
-| Multi-reach mixed | −10,880 | −6,963 / −15,667 | −7,355 | −11,209 |
-| Temporary + partial recovery | −8,960 | −6,776 / −11,340 | −8,960 | −8,960 |
+| Multi-reach mixed | −10,842.5 | −6,939 / −15,613 | −7,317.5 | −11,179 |
+| Temporary + partial recovery | −5,760 | −4,356 / −7,290 | −5,760 | −5,760 |
 | Net-positive (loss+offset) | +26,000 | +62,000 / +26,000\* | +26,000 | +26,000 |
 
 \* clamps at 1.0 — destruction (severity 1.0) and reference habitat in High condition (quality 1.0)
@@ -45,7 +45,7 @@ already at its 1.0 ceiling and can only fall.
 
 **Figure 2 — Anchor-choice sensitivity (D3 quality vs. D2 severity variant).** The change in the net
 result from swapping the ratified anchors for their documented variants. The quality anchor (D3) moves
-mid-condition-dominated cases materially (up to +32%); the severity anchor (D2) barely moves anything
+mid-condition-dominated cases materially (up to +33%); the severity anchor (D2) barely moves anything
 (~3%). Cases with no mid-condition or alteration reaches do not move.
 
 ![Anchor-choice sensitivity](figures/fig-anchor-choice.png)
@@ -66,11 +66,11 @@ coefficient values.
    and only move *downward* under coefficient uncertainty. Confidence is highest exactly where the
    impact is most severe.
 3. **The quality-anchor choice (D3) matters for partial alteration.** On the multi-reach case the
-   variant anchors move the net from −10,880 to −7,355 (~32%) — because the steeper 0.50/0.20/0.05
+   variant anchors move the net from −10,842.5 to −7,317.5 (~33%) — because the steeper 0.50/0.20/0.05
    scale discounts Moderate/Low reaches harder. Where a project is dominated by mid-condition habitat,
    the D3 choice is material and should be reported.
 4. **The severity-anchor choice (D2) is minor.** 0.75/0.50/0.25 vs. 0.80/0.50/0.20 moves the multi-reach
-   net by only ~3% (−10,880 vs −11,209). The alteration-tier spacing is a low-stakes calibration.
+   net by only ~3% (−10,842.5 vs −11,179). The alteration-tier spacing is a low-stakes calibration.
 5. **The net-positive conclusion is robust.** The offset case stays net-positive across the full ±20%
    coefficient range and both anchor variants (surplus +26,000 to +62,000 HU·yr) — the no-net-loss
    finding does not hinge on the provisional values.

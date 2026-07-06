@@ -6,9 +6,10 @@ review (`docs/literature-review.md`); the §2 units question is resolved (§2.1,
 D1–D5 are resolved and applied (see §10). The M2 quality-scoring and severity lookups are seeded in
 `docs/quality-categorical-tiers.md`, `docs/severity-mapping.md`, and
 `docs/quality-lookup-candidates.md`. The categorical-tier and alteration-severity anchors (§4.2,
-§5.1) remain **provisional and uncited** (audit MAJ-2) pending citation in M2 and the M5 sensitivity
-sweep — a sourcing task, not an open methods question. Any DFO-facing output that depends on them
-must carry that caveat (§9).
+§5.1) are **graded and locked** in the v1.0 library (`1.0.0-calibrated`; MAJ-2 resolved): their 0–1
+scales, endpoints and orderings are sourced, and the intermediate values are documented
+**calibrations** bracketed by the M5 sensitivity sweeps (see `docs/coefficient-sourcing-proposal.md`).
+Any DFO-facing output should still carry the calibration caveat (§9).
 
 This document is the standardization rationale for the HADD quantification tool. It is the
 artifact that travels with project submissions to DFO so that a regulator can audit:
@@ -214,11 +215,12 @@ that combines with the reach's **habitat-type base value** to give `Quality = ty
 — so a High-condition marginal type still scores below a High-condition prime type. The full
 crosswalk (condition criteria, the type base-value table, and the aggregation rule) is seeded in
 `docs/quality-categorical-tiers.md`. The tier→value mapping and the type base-values are part of the
-versioned library (§8). **The 1.00 / 0.65 / 0.35 / 0.10 condition anchors are ratified as the v1.0
-provisional defaults (D3, §10); they are not yet traceable to a published DFO/CSAS or agency source
-(audit MAJ-2) and are pending citation in M2 and a sensitivity check in M5** — where the tighter
-1.0 / 0.50 / 0.20 / 0.05 alternative is a documented sensitivity variant. Until cited, any result
-that depends on them is provisional and must carry that caveat in a DFO-facing submission (see §9).
+versioned library (§8). **The 1.00 / 0.65 / 0.35 / 0.10 condition anchors are locked in the v1.0
+library (D3, §10): High = 1.00 is sourced (HEP optimum) and the lower tiers are calibrated on the HEP
+0–1 scale mapped to the FHAP Poor/Fair/Good tiers (MAJ-2 resolved; see
+`docs/coefficient-sourcing-proposal.md`)** — the tighter 1.0 / 0.50 / 0.20 / 0.05 alternative is a
+documented M5 sensitivity variant. The calibrated tiers are not published values, so any result that
+depends on them should carry that caveat in a DFO-facing submission (see §9).
 
 ### 4.3 Composite HSI (Habitat Suitability Index)
 
@@ -272,10 +274,11 @@ impairs:
 
 The assessor records which functions were judged impaired and why, guided by the Pathways-of-Effects
 → severity crosswalk seeded in `docs/severity-mapping.md`, which pins common activities to a category
-and severity by table lookup rather than free judgement. **The 0.75 / 0.50 / 0.25 anchors are
-ratified as the v1.0 provisional defaults (D2, §10); like the §4.2 tiers they are not yet
-citation-backed (audit MAJ-2), pending citation in M2 and exercise in the M5 sensitivity sweep** —
-where the 0.80 / 0.50 / 0.20 alternative is a documented sensitivity variant.
+and severity by table lookup rather than free judgement. **The 0.75 / 0.50 / 0.25 anchors are locked
+in the v1.0 library (D2, §10): destruction = 1.0 and moderate = 0.50 are sourced (HEA service loss /
+SQT at-risk centre) and severe 0.75 / minor 0.25 are calibrated representative points within the SQT
+bands (MAJ-2 resolved; see `docs/coefficient-sourcing-proposal.md`)** — the 0.80 / 0.50 / 0.20
+alternative is a documented M5 sensitivity variant.
 
 ### 5.2 Disruption
 
@@ -396,11 +399,14 @@ Standardization depends on a single, locked source of lookups and conventions:
 
 ## 9. Limitations
 
-- **Provisional, uncited multipliers at v1.0.** The categorical-tier quality values (§4.2) and the
-  alteration-severity tiers (§5.1) are placeholder defaults not yet traceable to a published
-  DFO/CSAS or agency source; they are scheduled for derivation and sensitivity testing in M2/M5.
-  Until then, any figure that depends on them is provisional and should carry that caveat in a
-  DFO-facing submission.
+- **Calibrated multipliers at v1.0.** The condition-tier quality values (§4.2) and the
+  alteration-severity tiers (§5.1) are locked in the v1.0 library on a **calibrated** basis: their
+  0–1 scales, endpoints and orderings are traceable to published sources (HEP, HEA, the Stream
+  Functions / SQT framework, Bisson, Nickelson), but the specific intermediate values are calibrations
+  on those, not published numbers (see `docs/coefficient-sourcing-proposal.md`). The M5 sensitivity
+  sweeps quantify the resulting spread; any figure that depends on them should carry the calibration
+  caveat in a DFO-facing submission. `groundwater_channel` and `spawning_gravels` are flagged
+  provisional (no value basis yet).
 - **Synthetic-only validation at v1.0.** The tool is validated against synthetic test cases
   (M5) and one internal pilot (M6), not a broad field-validation program. Results are
   internally consistent and defensible in their assumptions, but habitat-unit-year estimates
@@ -426,21 +432,21 @@ Standardization depends on a single, locked source of lookups and conventions:
 The internal review of this document (tracker **t17**) is **complete**. The 2026-06 Code & Methods
 Audit (`docs/hadd-quantify-audit-2026-06.md`) reviewed the doc and its remediation landed in PR #6;
 audit findings MAJ-1 (offset parametrisation, §7), MAJ-3 (stale productivity framing), and MAJ-4
-(citation status) are addressed, and MAJ-2 (uncited multipliers) is carried into M2. The five
+(citation status) are addressed, and MAJ-2 (uncited multipliers) is **resolved** — the v1.0 library is
+locked (`1.0.0-calibrated`, t26) with each value graded sourced / calibrated / provisional (see
+`docs/coefficient-sourcing-proposal.md`) and the M5 sweeps recording the spread. The five
 methodological decisions below were reconciled against the alternative worked out on the closed
-PR #5 branch and are **resolved as follows**; each is applied in the sections cited. The affected
-multipliers remain *provisional-and-uncited* (MAJ-2) until M2 attaches citations and M5 stress-tests
-them — that is a sourcing task, not an open methods question.
+PR #5 branch and are **resolved as follows**; each is applied in the sections cited.
 
 | # | Decision | Resolution | Rationale |
 |---|---|---|---|
 | **D1** | Metric structure | **4-term** `Area × Quality × Severity × Duration`; **`Quality` redefined as an absolute cross-type value** carrying habitat-type value × condition (§2, §4). No separate `P_rel` term. | Keeps the recognized HEP form (HU = Area × HSI) and avoids reopening the audit-flagged productivity framing, while closing the gap where a within-type categorical score would value all habitat types alike. PR #5's `P_rel` is retained *conceptually inside* `Quality`, not as a fifth factor. |
-| **D2** | Alteration severity anchors | **0.75 / 0.50 / 0.25** ratified as v1.0 provisional default (§5.1). | State of record; ecologically defensible even spacing. The 0.80 / 0.50 / 0.20 set is a documented M5 sensitivity variant, not discarded. |
-| **D3** | Categorical quality tiers | **1.00 / 0.65 / 0.35 / 0.10** ratified as v1.0 provisional default (§4.2). | State of record. The tighter 1.0 / 0.50 / 0.20 / 0.05 set is a documented M5 sensitivity variant. |
+| **D2** | Alteration severity anchors | **0.75 / 0.50 / 0.25** locked as v1.0 (§5.1); destruction = 1.0 and moderate = 0.50 sourced, severe / minor calibrated. | State of record; ecologically defensible even spacing. The 0.80 / 0.50 / 0.20 set is a documented M5 sensitivity variant, not discarded. |
+| **D3** | Categorical quality tiers | **1.00 / 0.65 / 0.35 / 0.10** locked as v1.0 (§4.2); High = 1.0 sourced (HEP), lower tiers calibrated. | State of record. The tighter 1.0 / 0.50 / 0.20 / 0.05 set is a documented M5 sensitivity variant. |
 | **D4** | Permanent-impact duration | **Adopt a version-stamped 100-year in-perpetuity horizon** for non-recovering loss; keep design life for design-life-bounded loss (§6). | `main`'s prior "DFO default where undefined" left in-perpetuity loss uncomputable. A concrete, finite, overridable horizon makes it defensible and keeps the 0 % figure bounded. |
 | **D5** | Discounting | **Adopt 0 % headline + always-on 3 % (HEA/NRDA) discounted companion** (§6, §7). | `main` set no rate. Dual reporting is HEA-standard, keeps the loss legible without a rate assumption, and prevents over-crediting delayed offset gains. |
 
 With D1–D5 resolved and applied, this document is signed off as **review-complete (v0.1)** and t17 is
-closed. The remaining substantive open item is MAJ-2: attaching citations/derivations to the
-ratified multipliers in M2 (t18/t19) and recording the M5 sensitivity spread (t61–t63), including the
-D2/D3 alternative anchor sets.
+closed. MAJ-2 is now **resolved**: the v1.0 library is locked (`1.0.0-calibrated`, t26) with each value
+graded sourced / calibrated / provisional (t18/t19; `docs/coefficient-sourcing-proposal.md`) and the M5
+sensitivity spread recorded (t61–t63), including the D2/D3 alternative anchor sets.

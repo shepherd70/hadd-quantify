@@ -18,19 +18,19 @@ test_that("large destruction (t55): 5000 x 1.0 x 1.0 x 100 = 500,000 HU.yr", {
   expect_equal(attr(out, "total_hu_yr"), 500000)
 })
 
-test_that("multi-reach mixed (t56): per-reach sum = 10,880 HU.yr", {
+test_that("multi-reach mixed (t56): per-reach sum = 10,842.5 HU.yr", {
   out <- calc_hadd(cases$multi_reach_mixed$reaches)
-  r1 <- 200 * 0.70 * 0.25 * 3            # riffle/High, minor, temporary 3y
+  r1 <- 200 * 0.45 * 0.25 * 3            # riffle/High (0.45), minor, temporary 3y
   r2 <- 800 * (0.85 * 0.65) * 0.50 * 25  # scour_pool/Moderate, moderate, design 25y
   r3 <- 400 * (0.50 * 0.35) * 0.75 * 100 # run/Low, severe, permanent
-  expect_equal(attr(out, "total_hu_yr"), r1 + r2 + r3)   # 10,880
+  expect_equal(attr(out, "total_hu_yr"), r1 + r2 + r3)   # 10,842.5
 })
 
-test_that("temporary disruption with partial recovery (t57): 8,960 HU.yr", {
+test_that("temporary disruption with partial recovery (t57): 5,760 HU.yr", {
   out <- calc_hadd(cases$temporary_disruption_recovery$reaches)
-  # riffle/High (0.70); severity 0.50 -> 0.10 over 15 y, residual 0.10 to 100 y
+  # riffle/High (0.45); severity 0.50 -> 0.10 over 15 y, residual 0.10 to 100 y
   # service = 10.0 (floor) + 2.8 (triangle) = 12.8
-  expect_equal(attr(out, "total_hu_yr"), 1000 * 0.70 * 12.8)
+  expect_equal(attr(out, "total_hu_yr"), 1000 * 0.45 * 12.8)
 })
 
 test_that("offset-only uplift (t58): 2000 x 0.6 x 0.9 x 50 = 54,000 HU.yr", {
