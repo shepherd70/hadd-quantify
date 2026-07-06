@@ -6,9 +6,9 @@
 #' is the form that keeps type-changing offsets correctly signed
 #' (docs/methods-edge-cases.md Case 4).
 #'
-#' @param type_base Habitat-type base value in [0, 1] (reference type = 1.0).
-#' @param condition Reach condition in [0, 1] (reference condition = 1.0).
-#' @return Quality in [0, 1].
+#' @param type_base Habitat-type base value in `[0, 1]` (reference type = 1.0).
+#' @param condition Reach condition in `[0, 1]` (reference condition = 1.0).
+#' @return Quality in `[0, 1]`.
 #' @export
 #' @examples
 #' hq_quality(0.5, 0.8)   # a good-condition run: 0.40
@@ -29,7 +29,7 @@ hq_quality <- function(type_base, condition) {
 #' @param habitat_type One of the `habitat_type` values in [hq_habitat_base].
 #' @param tiers Condition-tier table (defaults to the shipped [hq_quality_tiers]).
 #' @param base Habitat-type base-value table (defaults to [hq_habitat_base]).
-#' @return Quality in [0, 1] (`base_value x condition_value`).
+#' @return Quality in `[0, 1]` (`base_value x condition_value`).
 #' @export
 hq_quality_categorical <- function(tier, habitat_type,
                                    tiers = hq_quality_tiers,

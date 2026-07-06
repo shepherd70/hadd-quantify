@@ -38,9 +38,15 @@ in lockstep with the package version.
   `hq_verify_workbook()` recomputes the balance in R and checks it against the stored sheet (Excel ≡ R,
   catches manual edits). *Calculations are R-computed and written; live in-cell Excel formula parity is
   a follow-up (t48).*
-- **Unit-test suite (94 tests, all passing).** Covers the metric edge-case oracles (Cases 1/3/4/5),
-  tasks t37–t43, the GIS preprocessing flow (t33–t35), and the M4 workbook round-trip/parity
-  (t50/t51/t53) via `testthat`.
+- **M5 validation & sensitivity.** `hq_example_cases()` provides the six synthetic use-envelope cases
+  (t54–t59), each validated to a hand-calculated total and to Excel ≡ R (t60). `hq_sweep_coefficients()`,
+  `hq_sweep_quality()`, and `hq_sweep_severity()` (`R/sensitivity.R`) quantify how far results move under
+  ±20% coefficient uncertainty and the D2/D3 anchor variants (t61–t63); findings are written up in
+  `docs/sensitivity-report.md` (t64) — coefficient uncertainty dominates (up to ~80% swing), and the
+  net-positive conclusion is robust.
+- **Unit-test suite (130 tests, all passing).** Covers the metric edge-case oracles (Cases 1/3/4/5),
+  tasks t37–t43, the GIS preprocessing flow (t33–t35), the M4 workbook round-trip/parity
+  (t50/t51/t53), and the M5 validation cases + sensitivity sweeps (t54–t63) via `testthat`.
 
 ### Changed
 - **Metric unit changed to habitat-unit-years (HU·yr)** on the HEP/HEA basis. Equation is

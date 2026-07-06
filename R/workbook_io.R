@@ -1,5 +1,5 @@
 # Design (author decision): R is the AUTHORITATIVE calculator. The workbook is a
-# *verified view* of the engine's results, not a parallel calculator — Excel == R is
+# *verified view* of the engine's results, not a parallel calculator - Excel == R is
 # enforced by hq_verify_workbook(), not by live in-cell formulas. One engine, one
 # source of truth (DFO-defensibility). Live-formula Excel independence is out of scope
 # for v1.
@@ -22,7 +22,8 @@ hq_write_workbook <- function(reaches, offsets = NULL, path, conventions = hq_co
   gain <- if (!is.null(offsets)) calc_offset_lift(offsets, conventions) else NULL
   gain_for_bal <- if (!is.null(gain)) gain else tibble::tibble(gain_hu_yr = 0, gain_dsay = 0)
   balance <- net_balance(loss, gain_for_bal)
-  ver <- attr(conventions, "library_version") %||% "unversioned"
+  ver <- attr(conventions, "library_version")
+  if (is.null(ver)) ver <- "unversioned"
 
   wb <- openxlsx::createWorkbook()
 
@@ -30,7 +31,7 @@ hq_write_workbook <- function(reaches, offsets = NULL, path, conventions = hq_co
   openxlsx::writeData(wb, "Meta", data.frame(
     field = c("tool", "metric", "coefficient_library_version", "provenance"),
     value = c("haddquantify", "habitat-unit-years (HU.yr); 3% companion in DSAYs",
-              ver, "provisional v1.0 — see docs/coefficient-sourcing-proposal.md")))
+              ver, "provisional v1.0 - see docs/coefficient-sourcing-proposal.md")))
 
   openxlsx::addWorksheet(wb, "Reaches")
   openxlsx::writeData(wb, "Reaches", as.data.frame(reaches))
