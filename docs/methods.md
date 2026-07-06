@@ -236,6 +236,17 @@ Every workbook and every engine output records which method produced each `Quali
 The M5 sensitivity report runs identical inputs through all three methods to quantify the
 spread attributable to method choice.
 
+### 4.5 Remote-sensing classification (proposed — M8, out of scope for v1.0)
+
+A fourth quality-input method is planned for a future milestone (M8): deriving each reach's
+`habitat_type` and condition `tier` from remote-sensing data (satellite / UAV optical + LiDAR) with a
+machine-learning classifier, in place of — or alongside — a field survey. It feeds the **same
+categorical machinery as §4.2** (`Quality = type_base × condition`), so it introduces no new engine
+term, and it is subject to the same version-stamping, graded provenance, and accuracy / uncertainty
+reporting as the coefficient library. It is **specified in
+`docs/remote-sensing-habitat-classification-plan.md` and is out of scope for v1.0** — the three
+methods above remain the supported set. See tracker milestone M8 (t73–t79).
+
 ## 5. Severity multipliers
 
 `Severity` is a dimensionless multiplier in (0, 1] that expresses how much of a reach's
