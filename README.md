@@ -53,7 +53,7 @@ hadd-quantify/
 
 ## Status
 
-**Phase: Implementation.** M1 (methods), M2 (coefficient library, locked v1.0), and M5 (validation & sensitivity) are complete; M3 (calculation engine) and M4 (Excel workbook) are largely complete — range-based uncertainty propagation and a shippable workbook template remain open — with M6 (documentation & pilot) and M7 (release) still pending. v1.0 target is 22 weeks (thorough validation timeline). See `MILESTONES.md` for the schedule and `PLAN.md` for the full development plan.
+**Phase: Implementation.** M1 (methods), M2 (coefficient library, locked v1.0), and M5 (validation & sensitivity) are complete; M3 (calculation engine) and M4 (Excel workbook) are largely complete — range-based uncertainty propagation and the selectable quality-scoring sheet (t47) remain open — with M6 (documentation & pilot) and M7 (release) still pending. v1.0 target is 22 weeks (thorough validation timeline). See `MILESTONES.md` for the schedule and `PLAN.md` for the full development plan.
 
 ## Authoring
 
