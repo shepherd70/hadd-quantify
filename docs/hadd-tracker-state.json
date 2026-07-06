@@ -28,12 +28,12 @@
     "notes": "Reviewed + cited in docs/literature-review.md (B1, B2). Randall & Minns 2000; Randall 2002."
   },
   "t08": {
-    "status": "in-progress",
-    "notes": "Candidate quality-lookup list drafted on main: docs/quality-lookup-candidates.md (scope, 10-species default set, life stages, lotic mesohabitat types, method-by-method build targets). D1 RESOLVED: 4-term model, Quality absolute cross-type, no P_rel — so the P/B productivity work is background only, and a habitat-type base-value table (Quality = type_base x condition) is now an M2 build target. Numeric values + citations are M2 (t18/t21/t23)."
+    "status": "complete",
+    "notes": "Candidate quality-lookup list complete: docs/quality-lookup-candidates.md (scope, 10-species set, life stages, lotic mesohabitat types, method-by-method targets). D1 base-value table (Quality = type_base x condition) built and LOCKED at t26 (ordering sourced, magnitudes calibrated). FHAP (t21) / HSI (t23) alternative methods deferred to v1.1."
   },
   "t09": {
-    "status": "in-progress",
-    "notes": "Provenance now wired into the library: hq_coefficient_sources register (S1-S11 + A3/A4) plus per-object provenance_grade (sourced / source-informed) and source columns, built by data-raw/build_coefficients.R. Rationale/grades in docs/coefficient-sourcing-proposal.md (MAJ-2). Page-level cells + numeric extraction from the cited PDFs remain the lock task (t26)."
+    "status": "complete",
+    "notes": "Provenance fully wired + locked at t26: hq_coefficient_sources register (S1-S11 + A3/A4) plus per-value provenance_grade (sourced / calibrated / provisional) + source columns, built by data-raw/build_coefficients.R. Grades/rationale in docs/coefficient-sourcing-proposal.md (MAJ-2 RESOLVED). Lock research found the sources fix scales/endpoints/orderings, not the intermediate values, so those are graded calibrated (not extractable)."
   },
   "t10": {
     "status": "complete",
@@ -68,12 +68,12 @@
     "notes": "COMPLETE — methods v0.1 signed off as review-complete (methods.md §10). Five decisions resolved + applied: D1 metric structure = 4-term, Quality redefined as absolute cross-type value (P_rel folded into Quality, not a 5th term); D2 alteration anchors 0.75/0.50/0.25 ratified (0.80/0.50/0.20 = M5 variant); D3 quality tiers 1.00/0.65/0.35/0.10 ratified (1.0/0.50/0.20/0.05 = M5 variant); D4 adopt 100-yr in-perpetuity horizon (§6); D5 adopt 0% headline + 3% NRDA discount companion (§6/§7). Audit MAJ-1/3/4 addressed. Sole remaining open item is MAJ-2 (attach citations to the ratified multipliers) — an M2 sourcing task (t18/t19), not an open methods question."
   },
   "t18": {
-    "status": "in-progress",
-    "notes": "Quality-scoring lookup tables BUILT as versioned data objects: hq_quality_tiers (condition) + hq_habitat_base (D1 type base values) via data-raw/build_coefficients.R. Values are ratified provisional defaults, now graded source-informed and cited (S1/S2/S8/S6/S5/S10) per docs/coefficient-sourcing-proposal.md (MAJ-2). Remaining: EXTRACT the numeric bands from the cited sources at lock (t26) and build the FHAP (t21) / HSI (t23) tables."
+    "status": "complete",
+    "notes": "Quality-scoring categorical tables LOCKED v1.0 (1.0.0-calibrated, t26): hq_quality_tiers (condition; High sourced / lower calibrated) + hq_habitat_base (D1 base values; ordering sourced / magnitudes calibrated) via data-raw/build_coefficients.R. Lock research showed the numeric bands are not extractable from the cited sources; riffle corrected 0.70->0.45 to match the Nickelson ordering. FHAP (t21) / HSI (t23) alternative methods deferred to v1.1."
   },
   "t19": {
     "status": "complete",
-    "notes": "Citation/provenance wired in: every coefficient object carries provenance_grade (sourced / source-informed) + source columns resolving to the hq_coefficient_sources register (S1-S11, A3/A4). Replaces the blanket provisional-uncited. See docs/coefficient-sourcing-proposal.md."
+    "notes": "Citation/provenance wired in: every coefficient object carries provenance_grade (sourced / calibrated / provisional) + source columns resolving to the hq_coefficient_sources register (S1-S11, A3/A4). Replaces the blanket provisional-uncited. See docs/coefficient-sourcing-proposal.md."
   },
   "t20": {
     "status": "complete",
@@ -84,24 +84,24 @@
     "notes": "FHAP method not built — needs the BC RIC/RISC FHAP scoring-grid source to build the composite-rating -> [0,1] condition crosswalk (× habitat base value, D1). Placement defined in quality-lookup-candidates.md §3."
   },
   "t22": {
-    "status": "in-progress",
-    "notes": "Categorical condition tiers built + version-stamped as hq_quality_tiers (1.00/0.65/0.35/0.10, D3); combined with hq_habitat_base per D1 (Quality = type_base × condition) via hq_quality_categorical(). Provisional-uncited pending citation (M2) + M5 sensitivity."
+    "status": "complete",
+    "notes": "Categorical condition tiers built, version-stamped, and LOCKED (1.00/0.65/0.35/0.10, D3) as hq_quality_tiers; combined with hq_habitat_base per D1 (Quality = type_base × condition) via hq_quality_categorical(). Graded at t26: High = 1.0 sourced (HEP optimum), lower tiers calibrated on the HEP scale + FHAP tiers; M5-bracketed."
   },
   "t23": {
     "status": "not-started",
     "notes": "HSI curves not built — need published BC/Pacific species × life-stage × variable suitability curves. Under D1 the HSI captures habitat-type value directly (no separate base value)."
   },
   "t24": {
-    "status": "not-started",
-    "notes": "Severity ranges seeded (hq_severity_crosswalk severity_low/high) as sensitivity inputs; the actual internal sensitivity check is M5 (t61-t63)."
+    "status": "complete",
+    "notes": "Internal sensitivity check on the most uncertain coefficients DONE in M5 (t61-t63): the sweeps bracket the calibrated values; coefficient uncertainty dominates (~80% swing). The calibrated/provisional grades (t26) mark which coefficients carry the uncertainty."
   },
   "t25": {
-    "status": "not-started",
-    "notes": "hq_severity_crosswalk already carries low/high ranges flagging the ranged coefficients; formal range-flag pass to accompany the cited values (M2)."
+    "status": "complete",
+    "notes": "Range/flag pass DONE at t26: hq_severity_crosswalk carries low/high ranges, and every value is graded sourced / calibrated / provisional so the coefficients that warrant a documented range (the calibrated set + the provisional groundwater_channel/spawning_gravels) are machine-flagged. See docs/coefficient-sourcing-proposal.md."
   },
   "t26": {
-    "status": "in-progress",
-    "notes": "Version-stamping IMPLEMENTED: every object carries a library_version attr; hq_library_manifest records the version-of-record ('0.1.0-provisional'). Rebuild is reproducible (t27). Cannot LOCK v1.0 until the values are cited (MAJ-2)."
+    "status": "complete",
+    "notes": "LOCKED v1.0 as '1.0.0-calibrated' (hq_library_manifest). Every value graded sourced (scales/endpoints/orderings) / calibrated (intermediate values, M5-bracketed) / provisional (groundwater_channel, spawning_gravels). Lock research (July 2026) read the cited sources directly and found the numbers are not published/extractable, so values are documented calibrations, not extracted. riffle corrected 0.70->0.45 (Nickelson ordering). Reproducible via data-raw/build_coefficients.R; rationale in docs/coefficient-sourcing-proposal.md. MAJ-2 resolved."
   },
   "t27": {
     "status": "complete",
@@ -137,7 +137,7 @@
   },
   "t35": {
     "status": "complete",
-    "notes": "Attribute carry-through: hq_build_reaches() maps unit attributes to the calc_hadd() schema and derives quality via hq_quality_categorical (D1 type_base x condition) when tier+habitat_type present; hq_reaches_from_sf() chains intersect+build. End-to-end sf -> calc_hadd verified (total 185,156.25 HU.yr case) in test-gis.R."
+    "notes": "Attribute carry-through: hq_build_reaches() maps unit attributes to the calc_hadd() schema and derives quality via hq_quality_categorical (D1 type_base x condition) when tier+habitat_type present; hq_reaches_from_sf() chains intersect+build. End-to-end sf -> calc_hadd verified (total 122,656.25 HU.yr case) in test-gis.R."
   },
   "t36": {
     "status": "in-progress",
@@ -221,11 +221,11 @@
   },
   "t56": {
     "status": "complete",
-    "notes": "Synthetic case: multi-reach mixed impact (3 reaches, temporary/design-life/permanent) = 10,880 HU.yr (per-reach sum). Validated."
+    "notes": "Synthetic case: multi-reach mixed impact (3 reaches, temporary/design-life/permanent) = 10,842.5 HU.yr (per-reach sum; riffle base 0.45 after the t26 lock correction). Validated."
   },
   "t57": {
     "status": "complete",
-    "notes": "Synthetic case: temporary disruption with PARTIAL recovery (riffle/High, 0.50->0.10 over 15y, residual to horizon) = 8,960 HU.yr. Validated."
+    "notes": "Synthetic case: temporary disruption with PARTIAL recovery (riffle/High 0.45, 0.50->0.10 over 15y, residual to horizon) = 5,760 HU.yr. Validated."
   },
   "t58": {
     "status": "complete",

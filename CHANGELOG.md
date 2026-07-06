@@ -9,13 +9,22 @@ in lockstep with the package version.
 ## [Unreleased]
 
 ### Added
+- **M2 coefficient library locked — v1.0 (`1.0.0-calibrated`, t26).** The lock research read the cited
+  sources directly and found they fix the 0–1 scales, endpoints and orderings but **not** the specific
+  intermediate values (no per-tier or per-habitat weight table is published). Each value is therefore
+  graded **`sourced`** (scales/endpoints/orderings — HEP optimum = 1.0, HEA/SQT total loss = 1.0, the
+  0.50 mid-severity anchor, the Bisson type set, the Nickelson ordering), **`calibrated`** (intermediate
+  values, bracketed by the M5 sweeps), or **`provisional`** (`groundwater_channel`, `spawning_gravels`
+  — no value basis yet). One ordering error was corrected: `riffle` base value **0.70 → 0.45**, since
+  Nickelson (1992) ranks riffle below run/glide. `hq_library_manifest` records the version-of-record;
+  rationale in `docs/coefficient-sourcing-proposal.md`. Resolves audit **MAJ-2**.
 - **MAJ-2 coefficient citations.** The library now carries a graded provenance
-  (`provenance_grade` = *sourced* / *source-informed*) and `source` citations resolving to a new
+  (`provenance_grade` = *sourced* / *calibrated* / *provisional*) and `source` citations resolving to a new
   `hq_coefficient_sources` register — Minns 1997 (DFO productivity/SI weighting), USFWS HEP/HSI,
   NOAA HEA (severity = service loss), the Stream Functions Pyramid (Harman et al. 2012), FHAP
   (Johnston & Slaney 1996), Bisson et al. 1982, Nickelson et al. 1992, and others — replacing the
   blanket `provisional-uncited`. Rationale and grades in `docs/coefficient-sourcing-proposal.md`.
-  Numeric value extraction from the cited sources remains the library-lock task (t26).
+  The values were locked and graded at t26 (see the library-lock entry above).
 - **M2 coefficient library (provisional v1.0).** Versioned, reproducibly-built data objects
   (`data-raw/build_coefficients.R` → `data/*.rda`, `inst/extdata/*.csv`): categorical condition
   tiers (D3), habitat-type base values (D1), severity tiers (D2), the Pathways-of-Effects → severity
