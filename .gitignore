@@ -75,3 +75,7 @@ data-raw/*
 ~$*.xlsx
 ~$*.xls
 *.xlk
+
+# Generated report renders — rebuild from the source .md with pandoc (see the
+# report's Reproducibility section). Kept out of git per the pre-commit guard.
+docs/*.docx

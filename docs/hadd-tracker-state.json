@@ -252,8 +252,8 @@
     "notes": "Sensitivity sweep: hq_sweep_severity() re-resolves severity under D2 base vs variant anchors. Finding: minor effect (~3%). Tested."
   },
   "t64": {
-    "status": "in-progress",
-    "notes": "Defensibility & Sensitivity Report drafted: docs/sensitivity-report.md (method, results table across the sweeps, 5 findings incl. 'coefficient uncertainty dominates -> prioritise M2 lock', 'net-positive conclusion is robust'). Remaining for t64: plots/figures (ggplot2 not yet a dependency) and a Word render."
+    "status": "complete",
+    "notes": "Defensibility & Sensitivity Report COMPLETE: docs/sensitivity-report.md (method, results table across the sweeps, 5 findings incl. 'coefficient uncertainty dominates -> prioritise M2 lock', 'net-positive conclusion is robust'), now with three base-R figures (docs/figures/, reproducible via docs/figures/make_sensitivity_figures.R; no ggplot2 dependency added) and a Word render (docs/sensitivity-report.docx via pandoc). Table extended with the temporary-recovery case for figure parity. M5 fully closed."
   },
   "t65": {
     "status": "not-started",
