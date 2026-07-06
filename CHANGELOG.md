@@ -9,6 +9,19 @@ in lockstep with the package version.
 ## [Unreleased]
 
 ### Added
+- **M8 Phase 5 — remote-sensing classification wired into the engine (t78).** New `R/rs_classify.R`
+  makes the remote-sensing classifier a fourth, selectable quality method (methods.md §4.5) without a
+  new engine term. `hq_reaches_from_rs()` (the RS analogue of `hq_reaches_from_sf()`) validates a
+  classified habitat-unit `sf` layer with the same CRS discipline as `R/gis.R` and the same label
+  discipline as `hq_quality_categorical()`, then flows it into `calc_hadd()`; `hq_quality_remote_sensing()`
+  resolves quality from either a categorical `tier` or a continuous `condition ∈ [0, 1]`
+  (`Quality = type_base × condition`, D1). Every output is stamped `quality_method = "remote_sensing"`
+  and the `classifier_version` of record from a new version-of-record manifest
+  (`hq_classifier_manifest()` → `inst/extdata/hq_classifier_manifest.csv`, rebuilt by
+  `data-raw/build_classifier_manifest.R`), mirroring the coefficient-library discipline. The classifier
+  itself remains a **provisional** synthetic-data prototype (accuracy/uncertainty Phases 3–4 open), so
+  the method is not part of the locked v1.0 supported set. `.gitignore` extended for RS/LiDAR/model
+  artifacts (`.las/.laz/.img/.jp2/.nc/.vrt/.rds/.onnx`). Tests in `tests/testthat/test-rs-classify.R`.
 - **M2 coefficient library locked — v1.0 (`1.0.0-calibrated`, t26).** The lock research read the cited
   sources directly and found they fix the 0–1 scales, endpoints and orderings but **not** the specific
   intermediate values (no per-tier or per-habitat weight table is published). Each value is therefore

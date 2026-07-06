@@ -308,8 +308,8 @@
     "notes": "M8 Phase 4 (accuracy & uncertainty): stratified reference sample, area-adjusted accuracy + CIs (Olofsson 2014), quantity/allocation disagreement (Pontius 2011), spatial-block CV, area-of-applicability."
   },
   "t78": {
-    "status": "not-started",
-    "notes": "M8 Phase 5 (engine integration): sf layer -> hq_reaches_from_sf(); methods.md 4.5 selectable RS method (addresses t47); classifier_version stamp + manifest + sources; base-R map figure + workbook block; extend .gitignore; tests."
+    "status": "in-progress",
+    "notes": "M8 Phase 5 (engine integration) core DONE: R/rs_classify.R wires the RS classified sf layer into the engine via hq_reaches_from_rs() (RS analogue of hq_reaches_from_sf(), same CRS + label discipline); hq_quality_remote_sensing() resolves categorical tier OR continuous condition (Quality = type_base x condition); every output stamped quality_method='remote_sensing' + classifier_version from hq_classifier_manifest() (inst/extdata/hq_classifier_manifest.csv, built by data-raw/build_classifier_manifest.R, grade=provisional); methods.md 4.5 rewritten (addresses t47); .gitignore extended for .las/.laz/.img/.jp2/.nc/.vrt/.rds/.onnx; tests/testthat/test-rs-classify.R (26 assertions, all pass). REMAINING before t78 close: base-R habitat-map figure (docs/figures/make_habitat_map.R) + version-stamped workbook Meta/Coefficients block; and the classifier stays provisional until Phases 3-4 (t76/t77) accuracy on real imagery."
   },
   "t79": {
     "status": "not-started",

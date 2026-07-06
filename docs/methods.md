@@ -236,16 +236,33 @@ Every workbook and every engine output records which method produced each `Quali
 The M5 sensitivity report runs identical inputs through all three methods to quantify the
 spread attributable to method choice.
 
-### 4.5 Remote-sensing classification (proposed — M8, out of scope for v1.0)
+### 4.5 Remote-sensing classification (M8 — integration wired; classifier still provisional)
 
-A fourth quality-input method is planned for a future milestone (M8): deriving each reach's
-`habitat_type` and condition `tier` from remote-sensing data (satellite / UAV optical + LiDAR) with a
-machine-learning classifier, in place of — or alongside — a field survey. It feeds the **same
-categorical machinery as §4.2** (`Quality = type_base × condition`), so it introduces no new engine
-term, and it is subject to the same version-stamping, graded provenance, and accuracy / uncertainty
-reporting as the coefficient library. It is **specified in
-`docs/remote-sensing-habitat-classification-plan.md` and is out of scope for v1.0** — the three
-methods above remain the supported set. See tracker milestone M8 (t73–t79).
+A fourth quality-input method derives each reach's `habitat_type` and condition `tier` from
+remote-sensing data (satellite / UAV optical + LiDAR) with a machine-learning classifier, in place of
+— or alongside — a field survey. It feeds the **same categorical machinery as §4.2**
+(`Quality = type_base × condition`), so it introduces no new engine term, and it is subject to the same
+version-stamping, graded provenance, and accuracy / uncertainty reporting as the coefficient library.
+
+**What is implemented (M8 Phase 5, t78).** The integration seam is built in `R/rs_classify.R`. A
+classified habitat-unit `sf` layer flows into the existing engine via `hq_reaches_from_rs()` (the
+remote-sensing analogue of `hq_reaches_from_sf()`), which validates the layer with the **same CRS
+discipline as `R/gis.R`** (missing / geographic CRS rejected) and the **same label discipline as
+`hq_quality_categorical()`** (every `habitat_type` must be a locked library class, every `tier` a known
+condition tier). Quality is resolved either from the categorical `tier` or, in the **continuous
+variant**, from a per-object `condition ∈ [0, 1]` via `hq_quality_remote_sensing()`. Every output is
+stamped `quality_method = "remote_sensing"` and carries the `classifier_version` of record from
+`hq_classifier_manifest()` (`inst/extdata/hq_classifier_manifest.csv`), mirroring the coefficient-library
+version-of-record.
+
+**What is still open.** The **classifier itself** is a prototype trained on *synthetic* data
+(`data-raw/prototype_m8_phase1_classify.R`; manifest grade **`provisional`**), and the Olofsson (2014)
+area-adjusted accuracy, Pontius (2011) quantity/allocation, and spatial-block cross-validation on real
+imagery (Phases 3–4, t76–t77) are **not yet done**. Accordingly the remote-sensing method is **not part
+of the locked v1.0 supported set** — the three field-based methods above remain the supported choices
+for a DFO submission, and any result derived from the classifier must carry the provisional caveat
+(§9). Full specification: `docs/remote-sensing-habitat-classification-plan.md`; tracker milestone M8
+(t73–t79).
 
 ## 5. Severity multipliers
 

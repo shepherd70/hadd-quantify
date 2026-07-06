@@ -66,13 +66,13 @@ hq_library_manifest
 }
 \description{
 The shipped, version-stamped coefficient objects, rebuilt reproducibly by
-\code{data-raw/build_coefficients.R} and locked as v1.0 (\code{1.0.0-calibrated},
-t26). Each value carries a \code{provenance_grade} + \code{source} resolving to
-\link{hq_coefficient_sources}: \strong{sourced} (scale/endpoint/ordering stated
-directly by a cited source — HEP optimum = 1.0, HEA total service loss = 1.0, the
-0.50 mid-severity anchor, the Bisson type set, the Nickelson ordering),
-\strong{calibrated} (a defensible value on a cited 0–1 scale/ordering; the exact
-number is unpublished and M5-sensitivity-bracketed), and \strong{provisional}
+\code{data-raw/build_coefficients.R} and locked as v1.0 (\verb{1.0.0-calibrated}, t26).
+Each value carries a \code{provenance_grade} + \code{source} resolving to
+\link{hq_coefficient_sources}: \strong{\code{sourced}} (scale/endpoint/ordering stated
+directly by a cited source — HEP optimum = 1.0, HEA total service loss = 1.0,
+the 0.50 mid-severity anchor, the Bisson type set, the Nickelson ordering),
+\strong{\code{calibrated}} (a defensible value on a cited 0–1 scale/ordering; the exact
+number is unpublished and M5-sensitivity-bracketed), and \strong{\code{provisional}}
 (value not yet tied to a source). See \code{docs/coefficient-sourcing-proposal.md}.
 Each object also carries a \code{library_version} attribute.
 }

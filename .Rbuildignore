@@ -8,6 +8,7 @@
 ^MILESTONES\.md$
 ^README\.Rmd$
 ^PLAN\.md$
+^try-rs\.R$
 ^CHANGELOG\.md$
 ^data-raw$
 ^docs$

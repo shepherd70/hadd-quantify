@@ -53,6 +53,17 @@ secrets/
 *.tif
 *.tiff
 
+# Remote-sensing / LiDAR / model artifacts (M8) — primary imagery, point clouds
+# and trained models stay in data-raw/, out of git (plan §8).
+*.las
+*.laz
+*.img
+*.jp2
+*.nc
+*.vrt
+*.rds
+*.onnx
+
 # GIS scratch
 *.shp.xml
 *.qgz~
