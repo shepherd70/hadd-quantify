@@ -4,20 +4,23 @@
 #   Rscript data-raw/build_coefficients.R
 # Writes data/*.rda (package data) and inst/extdata/*.csv (auditable mirrors).
 #
-# PROVENANCE (MAJ-2). Values are ratified provisional defaults from docs/methods.md
-# (D1-D5). Per the sourcing proposal (docs/coefficient-sourcing-proposal.md) each
-# coefficient carries a provenance_grade + source citation (see hq_coefficient_sources):
-#   sourced         - a published source states the framework/scale/value directly.
-#   source-informed - the framework and 0-1 basis are cited; the specific tier VALUE
-#                     is a calibration pending numeric extraction from that source at
-#                     the library lock (t26). Stress-tested in M5.
+# PROVENANCE (MAJ-2 / t26 lock). Coefficients are graded against the cited sources
+# (docs/coefficient-sourcing-proposal.md; register: hq_coefficient_sources). The M2
+# lock research established that the published sources fix the SCALES, ENDPOINTS and
+# ORDERINGS, but not the specific intermediate VALUES, so the grades are:
+#   sourced     - the value/endpoint/scale/ordering is stated directly by a source
+#                 (HEP optimum = 1.0; HEA/SQT total service loss = 1.0; the 0.50
+#                 mid-severity anchor; the Bisson type set; the Nickelson ordering).
+#   calibrated  - a defensible value placed on a cited 0-1 scale/ordering; the exact
+#                 number is not published (M5-sensitivity-bracketed, not extractable).
+#   provisional - value not yet tied to a source (placeholder pending a citation).
 # No coefficient is bare professional judgement ("convention").
 
 suppressWarnings(suppressMessages({
   library(tibble)
 }))
 
-LIBRARY_VERSION <- "0.1.0-provisional"
+LIBRARY_VERSION <- "1.0.0-calibrated"
 
 stamp <- function(x) {
   attr(x, "library_version") <- LIBRARY_VERSION
@@ -69,6 +72,10 @@ hq_conventions <- stamp(tibble(
 ))
 
 ## --- Categorical condition tiers (t22; methods.md §4.2, D3) ------------------
+# High = 1.0 is the HEP optimum (sourced). The lower anchors are calibrated on the
+# HEP 0-1 suitability scale + FHAP's categorical Poor/Fair/Good tiers + the SQT
+# condition bands (functioning 0.70-1.00 / at-risk 0.30-0.69 / not-functioning
+# 0.00-0.29); the exact 0.65/0.35/0.10 values are not published (M5-bracketed).
 hq_quality_tiers <- stamp(tibble(
   tier            = c("High", "Moderate", "Low", "Negligible"),
   condition_value = c(1.00,   0.65,       0.35,  0.10),
@@ -76,30 +83,46 @@ hq_quality_tiers <- stamp(tibble(
                       "functional but measurably degraded",
                       "substantially degraded; most attributes impaired",
                       "severely degraded; minimal residual function"),
-  provenance_grade = "source-informed",
-  source = "S1;S2;S10"
+  provenance_grade = c("sourced", "calibrated", "calibrated", "calibrated"),
+  source = c("S2", "S1;S2;S10", "S1;S2;S10", "S1;S2;S10")
 ))
 
 ## --- Habitat-type base values (t18; D1 — Quality = type_base x condition) ----
-# Provisional relative values, reference type (side_channel) = 1.0. Ordering
-# grounded in S8 (Minns productivity weighting) + S6 (coho use) + S5; the numeric
-# base values are set from S8 SI/productivity weights at lock (t26).
+# Reference type (side_channel) = 1.0. The relative ORDERING is sourced (S5 Bisson
+# type set; S6 Nickelson rearing-use densities + prime/fair/poor ranking; S8 Minns
+# method); the exact 0-1 magnitudes are a calibration on that ordering — no per-type
+# weight table is published (Minns 1997 defines the area x suitability method, not
+# values).
+# t26 correction: riffle 0.70 -> 0.45. Nickelson (1992) ranks riffle the lowest
+# rearing type except rapids (glide/run > riffle), so riffle now sits below run/glide
+# (0.50) and above rapid_cascade (0.35), consistent with the sourced ordering.
+# groundwater_channel and spawning_gravels are graded provisional: the former has no
+# S5/S6/S8 basis for its value (needs a thermal-refugia citation); the latter scores
+# spawning value on a different life-history axis (eggs/m2), carried on the rearing
+# scale as a v1.0 modelling simplification.
 hq_habitat_base <- stamp(tibble(
   habitat_type = c("side_channel", "groundwater_channel", "scour_pool",
                    "beaver_pond", "plunge_pool", "spawning_gravels",
                    "riffle", "backwater", "dammed_pool",
                    "run", "glide", "rapid_cascade"),
   base_value   = c(1.00, 0.90, 0.85, 0.80, 0.75, 0.75,
-                   0.70, 0.70, 0.60, 0.50, 0.50, 0.35),
+                   0.45, 0.70, 0.60, 0.50, 0.50, 0.35),
   reference    = c(TRUE, rep(FALSE, 11)),
-  provenance_grade = "source-informed",
-  source = "S8;S6;S5"
+  provenance_grade = c("calibrated", "provisional", "calibrated", "calibrated",
+                       "calibrated", "provisional", "calibrated", "calibrated",
+                       "calibrated", "calibrated", "calibrated", "calibrated"),
+  source = c("S8;S6;S5", "S6", "S8;S6;S5", "S8;S6;S5",
+             "S8;S6;S5", "S5;S6", "S8;S6;S5", "S8;S6;S5",
+             "S8;S6;S5", "S8;S6;S5", "S8;S6;S5", "S8;S6;S5")
 ))
 
 ## --- Severity tiers (t22; methods.md §5, D2) ---------------------------------
-# Destruction = 1.0 is sourced (total service loss, S9); alteration/disruption
-# tiers are source-informed pending extraction of functional-loss bands (S10) and
-# service-loss examples (S9).
+# Severity = fraction of habitat service/function lost (HEA S9; SQT S10). Sourced:
+# destruction = 1.0 (total service loss, S9; SQT Tier 6 "removal of all aquatic
+# functions") and moderate = 0.50 (HEA's worked injury value, and the centre of the
+# SQT 0.30-0.69 at-risk band). severe 0.75 and minor 0.25 are calibrated
+# representative points — read as retained condition (0.25 / 0.75) they fall
+# one-per-category in the SQT bands; the empirical category edges are 0.30 / 0.70.
 hq_severity_tiers <- stamp(tibble(
   category = c("Destruction", "Alteration", "Alteration", "Alteration", "Disruption"),
   label    = c("destruction", "severe", "moderate", "minor", "context"),
@@ -109,12 +132,15 @@ hq_severity_tiers <- stamp(tibble(
                "about half of functions impaired",
                "a minor subset of functions impaired",
                "context-specific; assign by magnitude via crosswalk"),
-  provenance_grade = c("sourced", "source-informed", "source-informed",
-                       "source-informed", "source-informed"),
+  provenance_grade = c("sourced", "calibrated", "sourced",
+                       "calibrated", "calibrated"),
   source = c("S9;A3", "S9;S10;A3", "S9;S10;A3", "S9;S10;A3", "S9;S10;A3")
 ))
 
 ## --- PoE -> severity crosswalk (t12/t24; docs/severity-mapping.md) -----------
+# Infill (destruction) = 1.0 is sourced (total service loss, S9). The remaining
+# activity rows are calibrated: severity placed on the S9/S10 loss scale via the
+# Pathways-of-Effects category logic (A3); per-activity values are not published.
 .xwalk_cat <- c("Destruction", "Alteration", "Alteration", "Alteration",
                 "Alteration", "Disruption", "Disruption", "Disruption",
                 "Disruption", "Disruption", "Disruption", "Disruption")
@@ -138,7 +164,7 @@ hq_severity_crosswalk <- stamp(tibble(
                        "barrier persistence", "barrier persistence",
                        "pulse window", "thermal-regime persistence",
                        "loading period", "event window"),
-  provenance_grade = ifelse(.xwalk_cat == "Destruction", "sourced", "source-informed"),
+  provenance_grade = ifelse(.xwalk_cat == "Destruction", "sourced", "calibrated"),
   source = ifelse(.xwalk_cat == "Destruction", "S9;A3", "S9;S10;A3;A4")
 ))
 
@@ -155,10 +181,10 @@ for (nm in objs) {
   utils::write.csv(obj, file.path("inst/extdata", paste0(nm, ".csv")), row.names = FALSE)
 }
 
-# Version manifest (t26).
+# Version manifest (t26 lock).
 hq_library_manifest <- tibble(
   library_version = LIBRARY_VERSION,
-  status          = "provisional; coefficients graded sourced / source-informed (MAJ-2)",
+  status          = "locked v1.0 (t26); graded sourced / calibrated / provisional - scales, endpoints and orderings are sourced, intermediate values are calibrations on those (M5-bracketed)",
   methods_ref     = "docs/methods.md D1-D5; docs/coefficient-sourcing-proposal.md",
   objects         = paste(objs, collapse = "; ")
 )

@@ -32,16 +32,16 @@ test_that("build_reaches derives quality and yields an engine-ready table (t35)"
   reaches <- hq_reaches_from_sf(footprint, units_sf)
   expect_s3_class(reaches, "tbl_df")
   expect_false("geometry" %in% names(reaches))
-  # quality = base_value x condition (D1): riffle/High = 0.70 x 1.00; run/Moderate = 0.50 x 0.65
-  expect_equal(reaches$quality[reaches$unit_id == "A"], 0.70)
+  # quality = base_value x condition (D1): riffle/High = 0.45 x 1.00; run/Moderate = 0.50 x 0.65
+  expect_equal(reaches$quality[reaches$unit_id == "A"], 0.45)
   expect_equal(reaches$quality[reaches$unit_id == "B"], 0.50 * 0.65)
   # feeds calc_hadd end-to-end:
-  #   A permanent  2500 x 0.70  x 1.0 x 100        = 175,000
+  #   A permanent  2500 x 0.45  x 1.0 x 100        = 112,500
   #   B design 25y 2500 x 0.325 x 0.5 x 25         =  10,156.25
   out <- calc_hadd(reaches)
   expect_equal(nrow(out), 2)
   expect_true(all(out$hu_yr >= 0))
-  expect_equal(attr(out, "total_hu_yr"), 2500 * 0.70 * 100 + 2500 * (0.50 * 0.65) * 0.5 * 25)
+  expect_equal(attr(out, "total_hu_yr"), 2500 * 0.45 * 100 + 2500 * (0.50 * 0.65) * 0.5 * 25)
 })
 
 test_that("slivers below min_area_m2 are dropped", {

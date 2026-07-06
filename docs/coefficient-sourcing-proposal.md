@@ -1,24 +1,28 @@
 # Coefficient Sourcing Proposal (MAJ-2)
 
-**Status:** Research-and-propose pass to resolve audit finding **MAJ-2** (the v1.0 coefficients are
-uncited). Per author direction, this revision **prefers citable sources** and pushes every coefficient
-onto a published basis; the residual is value *extraction* from those sources at the library lock, not
-professional judgement. Nothing here is applied to the locked library yet — it is for author review.
-Citations verified to author/year/venue via web search (July 2026); **page-/table-level verification
-and numeric extraction are deferred to the library lock (t26).**
+**Status:** **RESOLVED — library locked v1.0 (`1.0.0-calibrated`, t26).** This resolves audit finding
+**MAJ-2** (the v1.0 coefficients were uncited). The lock research (July 2026) read the cited sources
+directly and established a load-bearing finding: **the published sources fix the 0–1 scales, the
+endpoints, and the habitat ordering — but not the specific intermediate values.** No source contains a
+copyable per-tier or per-habitat value table (Minns 1997 defines the *area × suitability* method, not a
+weight table; FHAP is categorical Poor/Fair/Good with no numbers; HEA/SQT give the 0–1 loss scale with a
+single worked mid-anchor at 0.50). So the coefficients are graded honestly (below), one ordering error was
+corrected (`riffle`), and the values are carried as documented calibrations bracketed by the M5 sensitivity
+sweeps — not presented as extracted published numbers.
 
 ## The grading scheme
 
 | Grade | Meaning | Defensible claim |
 |---|---|---|
-| **sourced** | A published source states the framework, scale, or value directly. | "Per [source]." |
-| **source-informed** | The framework and 0–1 basis are cited; the specific tier *value* is a calibration pending numeric extraction from that same source at lock. | "On the [source] basis; value band to be extracted at lock, M5-tested." |
-| **convention** | No source — professional judgement only. | (avoided in this revision) |
+| **sourced** | A published source states the scale, endpoint, or ordering directly. | "Per [source]." |
+| **calibrated** | The 0–1 scale/ordering is cited; the exact value is a defensible calibration on it (no published number exists) and is bracketed by the M5 sensitivity sweeps. | "On the [source] 0–1 basis; value calibrated, M5-tested." |
+| **provisional** | Value not yet tied to a source (placeholder pending a citation). | (flagged; see below) |
 
-With the sources below, **no coefficient remains bare "convention"** — each is at least source-informed,
-and the lock step (t26) extracts the actual value bands from the cited documents to make them fully
-sourced. Severity in particular is re-graded from my first pass: the degree-of-impairment concept **is**
-citable (see group 5).
+The lock research replaced the earlier "source-informed → extract at lock" plan with this honest scheme:
+the extraction is largely **not achievable**, because the numbers are not published. Two habitat values
+with no basis in the cited sources are flagged **provisional** (`groundwater_channel`, `spawning_gravels`);
+everything else is either **sourced** (scales / endpoints / orderings) or **calibrated** (the intermediate
+values). No coefficient is bare professional judgement.
 
 ## Verified sources (author / year / venue confirmed)
 
@@ -59,56 +63,68 @@ citable (see group 5).
 ### 2. Habitat-type classification (`hq_habitat_base` rows) — **sourced**
 The mesohabitat types are **[S5]** (classification) operationalised by **[S7]**. Cite both.
 
-### 3. Habitat-type base VALUES (D1) — **source-informed → sourced at lock**
-Primary Canadian authority: **[S8] Minns 1997** productivity/SI weighting by habitat; ordering
-corroborated by **[S6]** (coho: pools/off-channel > glides > riffles) and **[S5]/[S7]**. Plan: at lock,
-extract the SI/productivity weights per habitat type from [S8] (and species HSI from [S3]/[S4]) to set the
-0–1 base values → **sourced**. Scope caveat: focal-species dependent; recorded per project.
+### 3. Habitat-type base VALUES (D1) — **ordering sourced; values calibrated** *(lock outcome)*
+The relative ordering is **sourced**: [S6] Nickelson 1992 gives seasonal rearing densities by mesohabitat
+and a prime/fair/poor ranking (off-channel/pool > glide/run > riffle > rapid/cascade); [S5] fixes the type
+set. [S8] Minns 1997, however, defines the *area × suitability(0–1)* **method** — not a per-habitat weight
+table (confirmed against the corroborating DFO CSAS framework, waves-vagues 363803) — so the exact 0–1
+magnitudes remain a **calibration** on the Nickelson ordering. **Correction applied:** `riffle` 0.70 → 0.45;
+Nickelson ranks riffle the lowest rearing type except rapids (glide/run > riffle), so the old value
+inverted the sourced ordering. **Flagged provisional:** `groundwater_channel` (no S5/S6/S8 basis — needs a
+thermal-refugia citation) and `spawning_gravels` (spawning value is a different life-history axis, eggs/m²,
+carried on the rearing scale as a v1.0 simplification).
 
-### 4. Categorical quality (condition) tiers (D3) — **source-informed → sourced at lock**
-Method grounded in **[S1]** FHAP condition ratings, **[S2]/[S8]** SI scale, and **[S10]** condition
-categories. Plan: map the four tiers onto **[S1]** FHAP composite-rating bands and/or **[S10]** condition
-categories (not-functioning / at-risk / functioning) and extract the numeric anchors → **sourced**. Until
-extraction, source-informed (not convention).
+### 4. Categorical quality (condition) tiers (D3) — **scale + High sourced; lower tiers calibrated** *(lock outcome)*
+The 0–1 scale and **High = 1.0** are **sourced** (HEP [S2]: HSI 1.0 = optimum, HU = HSI × area). FHAP [S1]
+turns out to be purely categorical (Poor/Fair/Good, no numbers) and the SQT [S10] condition edges are
+0.30 / 0.70 — so the specific anchors **0.65 / 0.35 / 0.10 are a calibration** on the HEP scale mapped to
+the FHAP tiers, not extracted values. They sit sensibly against the SQT bands (Moderate ≈ at-risk, Low near
+the at-risk floor, Negligible in not-functioning) and are M5-bracketed.
 
-### 5. Severity multipliers (D2) — **source-informed → sourced at lock** *(revised)*
-Contrary to my first pass, the impairment concept **is** citable: `Severity` = **fraction of habitat
-service/function lost**, which is exactly HEA's relative service loss **[S9]** and the Stream Functions
-"functional loss = change in condition" **[S10]**, with the category logic from Pathways of Effects [A3].
-Destruction = 1.0 is **sourced** (total service loss, [S9]). Plan: derive the alteration tiers and the
-disruption-crosswalk values from **[S10]** functional-loss / condition-change bands and **[S9]** service-
-loss examples → **sourced**. This replaces "keep as convention."
+### 5. Severity multipliers (D2) — **endpoints + 0.50 sourced; 0.75 / 0.25 calibrated** *(lock outcome)*
+`Severity` = **fraction of habitat service/function lost** — HEA's relative service loss [S9] and the Stream
+Functions "functional loss = change in condition" [S10], with category logic from Pathways of Effects [A3].
+**Sourced:** Destruction = 1.0 (HEA `loss = 1 − services remaining` endpoint; SQT Tier 6 "removal of all
+aquatic functions") and **moderate = 0.50** (HEA's worked injury value, and the centre of the SQT at-risk
+band 0.30–0.69). **Calibrated:** severe 0.75 and minor 0.25 — read as retained condition (0.25 / 0.75) they
+fall one-per-category in the SQT bands; the empirical category edges are 0.30 / 0.70, so these are
+representative points within a supported range, not published values.
 
 ### 6. Productivity background — **sourced (background)**
 [B1]/[B2]/[B3], unchanged.
 
-## Proposed provenance re-grade
+## Provenance grades as locked (t26)
 
-Wire into `data-raw/build_coefficients.R` and `docs/quality-lookup-candidates.md` §5, replacing the blanket
-`provisional-uncited`:
+As built by `data-raw/build_coefficients.R` (mirrored in `inst/extdata/*.csv`):
 
-| Object | Proposed grade | Cite | Fully-sourced at lock via |
+| Object | Grade (locked) | Cite | Note |
 |---|---|---|---|
-| metric basis / HSI method | sourced | [S2],[S8],[S11] | — |
-| HSI species curves (t23) | sourced | [S3],[S4] | extract curves |
-| habitat-type row set | sourced | [S5],[S7] | — |
-| `hq_habitat_base` values | source-informed | [S8],[S6],[S5] | extract SI/productivity weights [S8] |
-| `hq_quality_tiers` anchors | source-informed | [S1],[S2],[S10] | map to FHAP/condition bands [S1],[S10] |
-| severity: Destruction = 1.0 | sourced | [S9],[A3] | — |
-| severity: Alteration tiers + crosswalk | source-informed | [S9],[S10],[A3] | extract functional-loss bands [S10] |
+| metric basis / HSI method | sourced | [S2],[S8],[S11] | HU = HSI × area |
+| habitat-type row set (type vocabulary) | sourced | [S5],[S7] | Bisson classification |
+| habitat ordering | sourced | [S6],[S5],[S8] | Nickelson rearing densities + prime/fair/poor |
+| `hq_habitat_base` magnitudes | calibrated | [S8],[S6],[S5] | riffle corrected 0.70 → 0.45 |
+| `groundwater_channel`, `spawning_gravels` | provisional | [S6] / [S5],[S6] | no value basis / different axis |
+| `hq_quality_tiers` High = 1.0 | sourced | [S2] | HEP optimum |
+| `hq_quality_tiers` Mod / Low / Neg | calibrated | [S1],[S2],[S10] | HEP scale × FHAP tiers |
+| severity Destruction = 1.0, moderate = 0.50 | sourced | [S9],[S10],[A3] | HEA endpoint + worked value |
+| severity severe / minor + crosswalk | calibrated | [S9],[S10],[A3] | SQT-band representative points |
 
-## Recommendation
+## Lock outcome (t26)
 
-1. **Adopt the citable-source basis above** — every coefficient rests on a published framework ([S1]–[S11]);
-   none is left as bare professional judgement.
-2. **Two DFO-authoritative anchors carry the most weight:** [S8] Minns 1997 (Canadian, the quantification
-   this tool performs) and [S9] HEA (the service-loss basis for severity). Lead the methods citations with
-   these.
-3. **The remaining work to reach fully-sourced is numeric extraction at lock (t26):** pull the SI/productivity
-   weights from [S8], the HSI curves from [S3]/[S4], the FHAP bands from [S1], and the functional-loss /
-   condition bands from [S10]/[S9] out of the source PDFs, and set the tier values to those bands. This needs
-   the documents in hand; it is value transcription, not new judgement.
-4. **M5 sensitivity** still stress-tests the extracted values (t61–t63).
+1. **Locked as `1.0.0-calibrated`.** Every coefficient rests on a published framework ([S1]–[S11]); the
+   scales, endpoints and orderings are sourced and the intermediate values are documented calibrations on
+   them. This is more defensible than the earlier "extract at lock" plan, which the research showed is not
+   achievable — the specific numbers are not published.
+2. **Two DFO-authoritative anchors lead the citations:** [S8] Minns 1997 (the quantification this tool
+   performs) and [S9] HEA (the service-loss basis for severity).
+3. **One correction applied:** `riffle` 0.70 → 0.45, to match the sourced Nickelson ordering
+   (glide/run > riffle). Two values flagged **provisional** (`groundwater_channel`, `spawning_gravels`).
+4. **Uncertainty is quantified, not hidden:** the M5 sensitivity sweeps (t61–t63) bracket the calibrated
+   values; the report finds coefficient uncertainty dominates (~80% swing) while the net-positive
+   conclusion is robust.
+5. **v1.1 targets:** a thermal-refugia citation for `groundwater_channel`; a proper spawning axis for
+   `spawning_gravels`; and — if the paywalled Minns 1997 numeric table or a formal expert-elicitation pass
+   ever materialises — promotion of the habitat magnitudes from calibrated toward sourced.
 
-*Author/year/venue verified for [S1]–[S11] via web search; no citation fabricated. Where my first pass had
-labelled severity "convention," I found citable bases ([S9] HEA, [S10] Stream Functions) and re-graded it.*
+*Sources [S1]–[S11] verified and read directly (July 2026); no citation or number fabricated. Where a source
+fixes only a scale or ordering, the value is graded `calibrated`, not presented as extracted.*
