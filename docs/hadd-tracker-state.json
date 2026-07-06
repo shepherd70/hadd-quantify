@@ -288,8 +288,8 @@
     "notes": ""
   },
   "t73": {
-    "status": "not-started",
-    "notes": "M8 Phase 0 (scoping): AOI/target classes, data-availability matrix (LidarBC/UAV/green-LiDAR), training-data inventory (FHAP/RISC/TEM), regulatory metadata. Proposed in docs/remote-sensing-habitat-classification-plan.md; out of scope for v1.0."
+    "status": "in-progress",
+    "notes": "M8 Phase 0 scoping note DRAFTED: docs/remote-sensing-phase0-scoping.md (AOI + regional context, target class scheme from the locked library, data-availability matrix, acquisition-tier go/no-go, training-data inventory, regulatory/metadata requirements, decision register D0-1..D0-7). Awaiting project-team inputs (confirmed AOI footprint GIS, T2 budget decision, existing FHAP/RISC/TEM survey inventory, class-subset preference) to close the register before Phase 1 (t74)."
   },
   "t74": {
     "status": "not-started",
