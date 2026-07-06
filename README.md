@@ -42,7 +42,7 @@ hadd-quantify/
 ├── data-raw/          # Source spreadsheets and scripts that build /data
 ├── inst/extdata/      # Excel workbook template and example inputs
 ├── tests/testthat/    # Unit and synthetic-case tests
-├── vignettes/         # Worked examples
+├── vignettes/         # Worked examples (planned, M6)
 ├── docs/              # Methods document, user guide, milestone schedule
 ├── man/               # Generated function docs
 ├── DESCRIPTION
@@ -53,7 +53,7 @@ hadd-quantify/
 
 ## Status
 
-**Phase: Planning / Scoping.** v1.0 target is 22 weeks (thorough validation timeline). See `MILESTONES.md` for the schedule and `PLAN.md` for the full development plan.
+**Phase: Implementation.** M1 (methods), M2 (coefficient library, locked v1.0), and M5 (validation & sensitivity) are complete; M3 (calculation engine) and M4 (Excel workbook) are largely complete — range-based uncertainty propagation and the selectable quality-scoring sheet (t47) remain open — with M6 (documentation & pilot) and M7 (release) still pending. v1.0 target is 22 weeks (thorough validation timeline). See `MILESTONES.md` for the schedule and `PLAN.md` for the full development plan.
 
 ## Authoring
 
