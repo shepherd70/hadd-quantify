@@ -2,19 +2,23 @@
 % Please edit documentation in R/calc_hadd.R
 \name{net_balance}
 \alias{net_balance}
-\title{Compute the net balance of loss and gain (placeholder)}
+\title{Net balance of loss and gain}
 \usage{
 net_balance(loss, gain)
 }
 \arguments{
-\item{loss}{Output of \code{calc_hadd()}.}
+\item{loss}{Output of \code{\link[=calc_hadd]{calc_hadd()}}.}
 
-\item{gain}{Output of \code{calc_offset_lift()}.}
+\item{gain}{Output of \code{\link[=calc_offset_lift]{calc_offset_lift()}}.}
 }
 \value{
-A tibble summarising total loss, total gain, and net balance (gain − loss) in
-habitat-unit-years (HU·yr).
+A two-row tibble (0\% headline; 3\% discounted) with \code{total_loss},
+\code{total_gain}, \code{net}, \code{offset_ratio}, \code{loss_recovered}, and \code{no_net_loss}.
 }
 \description{
-Compute the net balance of loss and gain (placeholder)
+Combines \code{\link[=calc_hadd]{calc_hadd()}} loss and \code{\link[=calc_offset_lift]{calc_offset_lift()}} gain into a no-net-loss
+ledger, reported on both bases (methods.md §7). The offset ratio and the
+"loss recovered" fraction (capped at 100\%, per audit finding MIN-1) are
+computed on a \strong{consistent} basis within each row, so a delayed offset that
+passes at 0\% can correctly fail at 3\% (docs/methods-edge-cases.md Case 5).
 }

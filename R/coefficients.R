@@ -19,6 +19,8 @@
 #'   \item{hq_severity_crosswalk}{Pathways-of-Effects → severity lookup: 12 loss
 #'     activities with `severity_default`/`severity_low`/`severity_high` and a
 #'     `duration_basis`.}
+#'   \item{hq_coefficient_sources}{Citation register (MAJ-2): `source_id` →
+#'     `citation` for every published source the coefficients draw on.}
 #'   \item{hq_library_manifest}{Version-of-record manifest (t26).}
 #' }
 #' @source Ratified provisional defaults; see `docs/methods.md`,
@@ -42,6 +44,9 @@ NULL
 
 #' @rdname hq_library
 "hq_severity_crosswalk"
+
+#' @rdname hq_library
+"hq_coefficient_sources"
 
 #' @rdname hq_library
 "hq_library_manifest"

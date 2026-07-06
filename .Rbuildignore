@@ -7,3 +7,9 @@
 ^LICENSE\.md$
 ^MILESTONES\.md$
 ^README\.Rmd$
+^PLAN\.md$
+^CHANGELOG\.md$
+^data-raw$
+^docs$
+^fish-habitat-offset-HADD-bibliography\.md$
+^research-prompt_fish-habitat-offsets-HADD\.md$

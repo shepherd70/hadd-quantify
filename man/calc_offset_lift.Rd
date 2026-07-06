@@ -2,17 +2,24 @@
 % Please edit documentation in R/calc_hadd.R
 \name{calc_offset_lift}
 \alias{calc_offset_lift}
-\title{Calculate offset uplift in habitat-unit-years (placeholder)}
+\title{Calculate offset uplift in habitat-unit-years}
 \usage{
-calc_offset_lift(reaches)
+calc_offset_lift(offsets, conventions = hq_conventions)
 }
 \arguments{
-\item{reaches}{A data frame with one row per impacted reach. Required
-columns (final names TBD): \code{area_m2}, \code{quality}, \code{severity}, \code{duration_yr}.}
+\item{offsets}{A data frame with one row per offset and columns: \code{area_m2},
+\code{delta_quality} (uplift, 0–1), \code{realization} (0–1 delivery factor),
+\code{persistence_yr}, and optionally \code{maturation_yr}, \code{impact_type}
+(\code{"temporary"} default, or \code{"permanent"}), \code{offset_id}.}
+
+\item{conventions}{Versioned library conventions (defaults to \link{hq_conventions}).}
 }
 \value{
-A tibble with per-reach and total offset uplift in habitat-unit-years (HU·yr).
+A tibble with per-offset \code{gain_hu_yr} (0\%) and \code{gain_dsay} (3\%); totals
+attached as attributes \code{total_hu_yr} / \code{total_dsay}.
 }
 \description{
-Calculate offset uplift in habitat-unit-years (placeholder)
+The same integral as \code{\link[=calc_hadd]{calc_hadd()}} applied with positive sign (methods.md §7):
+\code{Quality} carries the uplift (\code{delta_quality}), \code{severity} is the realization
+factor, and the gain accrues after a maturation lag.
 }

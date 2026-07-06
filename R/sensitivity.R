@@ -27,7 +27,7 @@ hq_severity_value <- function(label, tiers = hq_severity_tiers) {
 #' Sensitivity sweep — scale the loss coefficients by ±pct
 #'
 #' M5 sweep (t61): multiplies the reach `severity` (and, by default, `quality`)
-#' by `1 - pct`, `1`, and `1 + pct` (clamped to [0, 1]) and reports the resulting
+#' by `1 - pct`, `1`, and `1 + pct` (clamped to `[0, 1]`) and reports the resulting
 #' net balance, showing how far the result moves under coefficient uncertainty.
 #'
 #' @param reaches Reaches table for [calc_hadd()].

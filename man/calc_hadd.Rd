@@ -2,19 +2,26 @@
 % Please edit documentation in R/calc_hadd.R
 \name{calc_hadd}
 \alias{calc_hadd}
-\title{Calculate HADD impact in habitat-unit-years (placeholder)}
+\title{Calculate HADD impact in habitat-unit-years}
 \usage{
-calc_hadd(reaches)
+calc_hadd(reaches, conventions = hq_conventions)
 }
 \arguments{
-\item{reaches}{A data frame with one row per impacted reach. Required
-columns (final names TBD): \code{area_m2}, \code{quality}, \code{severity}, \code{duration_yr}.}
+\item{reaches}{A data frame with one row per impacted reach and columns:
+\code{area_m2}, \code{quality} (0–1, absolute cross-type; see \code{\link[=hq_quality]{hq_quality()}}),
+\code{severity} (0–1), \code{impact_type} (see \code{\link[=hq_service_years]{hq_service_years()}}), and — as needed —
+\code{duration_yr}, \code{residual_severity}, \code{recovery_yr}, \code{reach_id}.}
+
+\item{conventions}{Versioned library conventions (defaults to \link{hq_conventions}).}
 }
 \value{
-A tibble with per-reach and total HADD in habitat-unit-years (HU·yr).
+A tibble with per-reach \code{service_yr}, \code{service_yr_disc}, \code{hu_yr} (0\%)
+and \code{dsay} (3\%); totals are attached as attributes \code{total_hu_yr} /
+\code{total_dsay}.
 }
 \description{
-Skeleton for the core HADD calculation. Implementation lands in M3.
-Metric: HU·yr = Area_m2 * quality * severity * duration_yr, summed over reaches
-(HEP/HEA basis; see docs/methods.md s2).
+Sums \verb{Area x Quality x ServiceYears} over impacted reaches, reporting both the
+0\% headline (HU.yr) and the 3\% discrete-annual discounted companion (DSAY),
+per methods.md §2/§6 (decisions D4/D5). \code{ServiceYears} is the annual-step,
+optionally discounted, severity integral (see \code{\link[=hq_service_years]{hq_service_years()}}).
 }

@@ -15,14 +15,10 @@ Roxygen: list(markdown = TRUE)
 Depends:
     R (>= 4.1.0)
 Imports:
-    dplyr,
-    tidyr,
-    readr,
-    purrr,
-    sf,
     openxlsx,
-    rlang,
-    tibble
+    sf,
+    tibble,
+    units
 Suggests:
     testthat (>= 3.0.0),
     knitr,
