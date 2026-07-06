@@ -370,7 +370,7 @@
   <header class="app">
     <div>
       <h1>HADD Quantification — Build Tracker</h1>
-      <div class="sub">72 tasks across 7 milestones · regulator: DFO · scope: freshwater lotic, v1.0</div>
+      <div class="sub">79 tasks across 8 milestones · regulator: DFO · scope: freshwater lotic, v1.0</div>
     </div>
     <div class="save-bar">
       <span class="dot" id="saveDot" title="Save status"></span>
@@ -418,6 +418,7 @@ const MILESTONES = [
   { code: "M5", title: "Validation & Sensitivity", weeks: "Weeks 14–16" },
   { code: "M6", title: "Documentation & Pilot",    weeks: "Weeks 17–20" },
   { code: "M7", title: "Release & Versioning",     weeks: "Weeks 21–22" },
+  { code: "M8", title: "Remote-Sensing Habitat Classification", weeks: "Post-v1.0" },
 ];
 
 const AREAS = [
@@ -518,6 +519,15 @@ const TASKS = [
   { id: "t70", ms: "M7", area: "Release & Versioning", title: "Tag v1.0.0 in git (workbook + R + library versioned together)" },
   { id: "t71", ms: "M7", area: "Release & Versioning", title: "CHANGELOG.md + version-of-record convention documented" },
   { id: "t72", ms: "M7", area: "Release & Versioning", title: "v1.1 backlog issue list (lentic, regional coeffs, offset refinement, Shiny)" },
+
+  // ----- M8 — Remote-Sensing Habitat Classification (73–79, post-v1.0) -----
+  { id: "t73", ms: "M8", area: "Remote Sensing", title: "Phase 0 — scoping: AOI/classes, data-availability matrix (LidarBC/UAV), training-data inventory" },
+  { id: "t74", ms: "M8", area: "Remote Sensing", title: "Phase 1 — data & preprocessing: T1 datacube (S-2/Landsat/ICESat-2/LidarBC), atmos/cloud/geo/mosaic/normalize, water mask" },
+  { id: "t75", ms: "M8", area: "Remote Sensing", title: "Phase 2 — feature engineering + OBIA (indices, GLCM texture, LiDAR structural, SNIC segmentation)" },
+  { id: "t76", ms: "M8", area: "Remote Sensing", title: "Phase 3 — classification: two-stage OBIA + Random Forest (type -> condition tier), per-object probabilities" },
+  { id: "t77", ms: "M8", area: "Remote Sensing", title: "Phase 4 — accuracy & uncertainty: stratified sample, area-adjusted accuracy + CIs, Pontius disagreement, spatial-block CV" },
+  { id: "t78", ms: "M8", area: "Remote Sensing", title: "Phase 5 — engine integration: sf -> hq_reaches_from_sf(); methods.md 4.5 selectable method (t47); version-stamp + tests" },
+  { id: "t79", ms: "M8", area: "Remote Sensing", title: "Phase 6 — change detection & monitoring (v1.1): reclassification, LiDAR DoD, offset/recovery tracking, optional dashboard" },
 ];
 
 const STATUS_ORDER = ["not-started", "in-progress", "complete", "blocked"];

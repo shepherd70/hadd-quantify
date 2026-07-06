@@ -286,5 +286,33 @@
   "t72": {
     "status": "not-started",
     "notes": ""
+  },
+  "t73": {
+    "status": "not-started",
+    "notes": "M8 Phase 0 (scoping): AOI/target classes, data-availability matrix (LidarBC/UAV/green-LiDAR), training-data inventory (FHAP/RISC/TEM), regulatory metadata. Proposed in docs/remote-sensing-habitat-classification-plan.md; out of scope for v1.0."
+  },
+  "t74": {
+    "status": "not-started",
+    "notes": "M8 Phase 1 (data & preprocessing): assemble T1 datacube (Sentinel-2/Landsat/ICESat-2/LidarBC) in EPSG:3005; atmospheric/cloud/geometric correction, mosaicking, normalization, water/channel mask."
+  },
+  "t75": {
+    "status": "not-started",
+    "notes": "M8 Phase 2 (features + OBIA): spectral indices, GLCM texture, LiDAR structural + hydraulic proxies, thermal; SNIC/multiresolution segmentation into candidate habitat-unit objects."
+  },
+  "t76": {
+    "status": "not-started",
+    "notes": "M8 Phase 3 (classification): two-stage OBIA + Random Forest (mesohabitat type -> condition tier), per-object class probabilities. Recommended defensible method over deep learning."
+  },
+  "t77": {
+    "status": "not-started",
+    "notes": "M8 Phase 4 (accuracy & uncertainty): stratified reference sample, area-adjusted accuracy + CIs (Olofsson 2014), quantity/allocation disagreement (Pontius 2011), spatial-block CV, area-of-applicability."
+  },
+  "t78": {
+    "status": "not-started",
+    "notes": "M8 Phase 5 (engine integration): sf layer -> hq_reaches_from_sf(); methods.md 4.5 selectable RS method (addresses t47); classifier_version stamp + manifest + sources; base-R map figure + workbook block; extend .gitignore; tests."
+  },
+  "t79": {
+    "status": "not-started",
+    "notes": "M8 Phase 6 (change detection & monitoring, v1.1): baseline + periodic reclassification, LiDAR DEM-of-difference, offset/recovery tracking wired to engine terms; optional leaflet/tmap or Shiny dashboard."
   }
 }
