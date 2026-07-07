@@ -9,6 +9,15 @@ in lockstep with the package version.
 ## [Unreleased]
 
 ### Added
+- **Selectable quality-scoring method (t47).** `hq_resolve_quality(reaches, method)` picks one
+  project-level method — `categorical` / `fhap` / `hsi` / `remote_sensing` (not mixed within an
+  assessment, `methods.md` §4) — and resolves the `quality` column from that method's input columns
+  (`tier` + `habitat_type`; `fhap_rating` + `habitat_type`; the geometric mean of `si_*` columns; or an
+  upstream RS `quality`), stamping a `quality_method` attribute. `hq_write_workbook()` gained a
+  `quality_method` argument (auto-detected from that attribute): it records the method on the Meta sheet
+  and writes a read-only **Quality Scoring** sheet documenting how each reach's `quality` was derived,
+  leaving the point `Balance` sheet (and `hq_verify_workbook()`) unaffected. Closes the M4 "Quality
+  Scoring (selectable method)" deliverable.
 - **HSI quality method (t23, v1.1).** Completes the three-method set (`methods.md` §4.3):
   `hq_si_curve(value, x, si)` reads a published suitability-index curve at a measured variable value
   by clamped linear interpolation of its breakpoints, and `hq_quality_hsi(si, weights)` returns the

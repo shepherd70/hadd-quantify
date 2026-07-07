@@ -23,10 +23,16 @@
 #'   `Uncertainty` sheet: an [hq_calc_interval()] result, or `TRUE` to compute it from
 #'   `reaches`/`offsets`. The point `Balance` sheet is unchanged (so
 #'   [hq_verify_workbook()] still applies).
+#' @param quality_method Optional name of the quality-scoring method of record
+#'   (`categorical` / `fhap` / `hsi` / `remote_sensing`; see [hq_resolve_quality()]).
+#'   Defaults to `attr(reaches, "quality_method")`. When set it is recorded on the Meta
+#'   sheet and a read-only **Quality Scoring** sheet documents how each reach's `quality`
+#'   was derived (methods.md §4.4).
 #' @return `path`, invisibly.
 #' @export
 hq_write_workbook <- function(reaches, offsets = NULL, path, conventions = hq_conventions,
-                              provenance = NULL, interval = NULL) {
+                              provenance = NULL, interval = NULL,
+                              quality_method = attr(reaches, "quality_method")) {
   loss <- calc_hadd(reaches, conventions)
   gain <- if (!is.null(offsets)) calc_offset_lift(offsets, conventions) else NULL
   gain_for_bal <- if (!is.null(gain)) gain else tibble::tibble(gain_hu_yr = 0, gain_dsay = 0)
@@ -44,6 +50,9 @@ hq_write_workbook <- function(reaches, offsets = NULL, path, conventions = hq_co
     value = c("haddquantify", "habitat-unit-years (HU.yr); 3% companion in DSAYs",
               ver, "provisional v1.0 - see docs/coefficient-sourcing-proposal.md"),
     stringsAsFactors = FALSE)
+  if (!is.null(quality_method)) {
+    meta <- rbind(meta, data.frame(field = "quality_method", value = as.character(quality_method)))
+  }
   if (!is.null(provenance)) meta <- rbind(meta, .hq_provenance_df(provenance))
   openxlsx::addWorksheet(wb, "Meta")
   openxlsx::writeData(wb, "Meta", meta)
@@ -63,6 +72,16 @@ hq_write_workbook <- function(reaches, offsets = NULL, path, conventions = hq_co
     `Severity tiers` = as.data.frame(hq_severity_tiers),
     `Habitat-type base values` = as.data.frame(hq_habitat_base)))
 
+  if (!is.null(quality_method)) {
+    openxlsx::addWorksheet(wb, "Quality Scoring")
+    .write_blocks(wb, "Quality Scoring",
+                  stats::setNames(list(.hq_quality_scoring_df(reaches, quality_method)),
+                                  sprintf(paste0("Quality method of record: %s - Quality resolved in R ",
+                                                 "(hq_resolve_quality); held constant across the project ",
+                                                 "(methods.md 4). This sheet documents the derivation."),
+                                          quality_method)))
+  }
+
   openxlsx::addWorksheet(wb, "Results")
   .write_blocks(wb, "Results", c(
     list(`Per-reach loss` = as.data.frame(loss)),
@@ -80,6 +99,25 @@ hq_write_workbook <- function(reaches, offsets = NULL, path, conventions = hq_co
 
   openxlsx::saveWorkbook(wb, path, overwrite = TRUE)
   invisible(path)
+}
+
+# Per-reach quality-derivation table for the Quality Scoring sheet: reach id + the
+# method's input columns that are present + the resolved quality.
+.hq_quality_scoring_df <- function(reaches, method) {
+  reaches <- as.data.frame(reaches, stringsAsFactors = FALSE)
+  n <- nrow(reaches)
+  rid <- if ("reach_id" %in% names(reaches)) reaches$reach_id else paste0("reach_", seq_len(n))
+  in_cols <- switch(method,
+    categorical    = c("tier", "habitat_type"),
+    fhap           = c("fhap_rating", "habitat_type"),
+    hsi            = grep("^si_", names(reaches), value = TRUE),
+    remote_sensing = c("habitat_type", "tier", "class_prob"),
+    character(0))
+  in_cols <- intersect(in_cols, names(reaches))
+  out <- data.frame(reach_id = rid, stringsAsFactors = FALSE)
+  if (length(in_cols)) out <- cbind(out, reaches[, in_cols, drop = FALSE])
+  out$quality <- if (!is.null(reaches$quality)) reaches$quality else NA_real_
+  out
 }
 
 # Normalise a provenance argument (named vector or field/value data frame) to a

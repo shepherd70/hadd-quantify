@@ -104,3 +104,24 @@ test_that("interval = TRUE adds an Uncertainty sheet without disturbing verify (
   hq_write_workbook(reaches, NULL, p, interval = iv)
   expect_true("Uncertainty" %in% openxlsx::getSheetNames(p))
 })
+
+test_that("selectable method adds a Quality Scoring sheet + records the method (t47)", {
+  reaches <- hq_resolve_quality(
+    data.frame(reach_id = c("R1", "R2"), area_m2 = c(1000, 500),
+               fhap_rating = c("Good", "Poor"), habitat_type = c("scour_pool", "run"),
+               severity = c(1, 0.5), impact_type = c("permanent", "permanent")),
+    "fhap")
+  p <- tempfile(fileext = ".xlsx")
+  hq_write_workbook(reaches, NULL, p)                   # quality_method auto-detected from attr
+  expect_true("Quality Scoring" %in% openxlsx::getSheetNames(p))
+  meta <- openxlsx::read.xlsx(p, sheet = "Meta")
+  expect_equal(meta$value[meta$field == "quality_method"], "fhap")
+  qs <- openxlsx::read.xlsx(p, sheet = "Quality Scoring", startRow = 2)
+  expect_true(all(c("reach_id", "fhap_rating", "habitat_type", "quality") %in% names(qs)))
+  expect_equal(qs$quality, c(0.85 * 1.00, 0.50 * 0.15))  # documented derivation
+  expect_true(hq_verify_workbook(p)$ok)                  # Balance sheet still verifies
+  # default (no method) writes no Quality Scoring sheet
+  hq_write_workbook(data.frame(area_m2 = 100, quality = 0.5, severity = 1,
+                               impact_type = "permanent"), NULL, p)
+  expect_false("Quality Scoring" %in% openxlsx::getSheetNames(p))
+})

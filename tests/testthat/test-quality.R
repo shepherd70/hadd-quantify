@@ -76,3 +76,29 @@ test_that("HSI quality feeds calc_hadd directly (no base-value multiply, D1)", {
   out <- calc_hadd(reach)
   expect_equal(attr(out, "total_hu_yr"), 1000 * q * 100)      # permanent, 100-yr horizon
 })
+
+test_that("hq_resolve_quality dispatches the project method and stamps it (t47)", {
+  cat1 <- hq_resolve_quality(data.frame(tier = "Moderate", habitat_type = "run"), "categorical")
+  expect_equal(cat1$quality, 0.50 * 0.65)
+  expect_identical(attr(cat1, "quality_method"), "categorical")
+
+  fh <- hq_resolve_quality(data.frame(fhap_rating = c("Good", "Poor"),
+                                      habitat_type = c("scour_pool", "run")), "fhap")
+  expect_equal(fh$quality, c(0.85 * 1.00, 0.50 * 0.15))
+
+  hs <- hq_resolve_quality(data.frame(si_depth = 0.8, si_velocity = 0.6, si_cover = 0.9), "hsi")
+  expect_equal(hs$quality, (0.8 * 0.6 * 0.9)^(1 / 3))         # geometric mean across si_* cols
+  # weighted hsi
+  hw <- hq_resolve_quality(data.frame(si_a = 0.5, si_b = 0.8), "hsi", weights = c(3, 1))
+  expect_equal(hw$quality, (0.5^3 * 0.8)^(1 / 4))
+
+  rs <- hq_resolve_quality(data.frame(quality = 0.42), "remote_sensing")
+  expect_equal(rs$quality, 0.42)                              # scored upstream -> passthrough
+})
+
+test_that("hq_resolve_quality errors clearly when a method's inputs are missing (t47)", {
+  expect_error(hq_resolve_quality(data.frame(habitat_type = "run"), "fhap"), "fhap.*fhap_rating")
+  expect_error(hq_resolve_quality(data.frame(tier = "High"), "categorical"), "habitat_type")
+  expect_error(hq_resolve_quality(data.frame(x = 1), "hsi"), "si_\\* columns")
+  expect_error(hq_resolve_quality(data.frame(x = 1), "nonsense"))   # match.arg
+})

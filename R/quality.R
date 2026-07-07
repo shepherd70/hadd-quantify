@@ -137,3 +137,62 @@ hq_quality_hsi <- function(si, weights = NULL) {
   }
   if (is.matrix(si)) apply(si, 1, gm) else gm(si)
 }
+
+#' Resolve reach Quality by the project's chosen scoring method
+#'
+#' The selectable-method layer (methods.md §4/§4.4, tracker t47): resolves the `quality`
+#' column for every reach using ONE project-level method — methods must not be mixed within
+#' an assessment (§4) — from that method's input columns, and records the choice as a
+#' `quality_method` attribute so it travels to the workbook (§4.4, [hq_write_workbook()]).
+#'
+#' @param reaches A reaches data frame carrying the method's inputs: `categorical` needs
+#'   `tier` + `habitat_type`; `fhap` needs `fhap_rating` + `habitat_type`; `hsi` needs one
+#'   or more `si_*` suitability-index columns (geometric mean across them); `remote_sensing`
+#'   is scored upstream (uses an existing `quality`, else `tier` + `habitat_type`).
+#' @param method One of `"categorical"`, `"fhap"`, `"hsi"`, `"remote_sensing"`.
+#' @param weights Optional positive per-variable weights for `hsi` (length = number of
+#'   `si_*` columns).
+#' @return `reaches` with a resolved `quality` column and a `quality_method` attribute.
+#' @seealso [hq_quality_categorical()], [hq_quality_fhap()], [hq_quality_hsi()],
+#'   [hq_write_workbook()]
+#' @export
+#' @examples
+#' r <- data.frame(habitat_type = "run", fhap_rating = "Fair")
+#' hq_resolve_quality(r, "fhap")$quality   # 0.50 x 0.50 = 0.25
+hq_resolve_quality <- function(reaches,
+                               method = c("categorical", "fhap", "hsi", "remote_sensing"),
+                               weights = NULL) {
+  method <- match.arg(method)
+  reaches <- as.data.frame(reaches, stringsAsFactors = FALSE)
+  need <- function(cols) {
+    miss <- setdiff(cols, names(reaches))
+    if (length(miss)) {
+      stop(sprintf("quality method '%s' needs column(s): %s",
+                   method, paste(miss, collapse = ", ")), call. = FALSE)
+    }
+  }
+  reaches$quality <- switch(method,
+    categorical = {
+      need(c("tier", "habitat_type"))
+      hq_quality_categorical(reaches$tier, reaches$habitat_type)
+    },
+    fhap = {
+      need(c("fhap_rating", "habitat_type"))
+      hq_quality_fhap(reaches$fhap_rating, reaches$habitat_type)
+    },
+    hsi = {
+      si_cols <- grep("^si_", names(reaches), value = TRUE)
+      if (!length(si_cols)) stop("quality method 'hsi' needs one or more si_* columns", call. = FALSE)
+      hq_quality_hsi(as.matrix(reaches[si_cols]), weights = weights)
+    },
+    remote_sensing = {
+      if (!is.null(reaches$quality)) reaches$quality
+      else {
+        need(c("tier", "habitat_type"))
+        hq_quality_categorical(reaches$tier, reaches$habitat_type)
+      }
+    }
+  )
+  attr(reaches, "quality_method") <- method
+  reaches
+}
