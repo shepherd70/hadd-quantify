@@ -1,0 +1,227 @@
+# Remote-sensing habitat classification -- engine-integration module (M8, Phase 5;
+# t76/t78, addresses t47). This is the *runtime contract* between a remotely-sensed,
+# machine-classified habitat-unit layer and the existing engine. It does three things:
+#
+#   1. hq_rs_validate_layer() -- the defensibility gate. A classified layer must clear
+#      the same bar as the coefficient library: a projected (metric) CRS, class labels
+#      drawn from the locked v1.0 vocabulary, and a classifier_version stamp.
+#   2. hq_reaches_from_rs()   -- the "method switch" (methods.md 4.5). Validates, then
+#      hands the layer to the existing GIS path (hq_reaches_from_sf -> calc_hadd),
+#      recording `remote_sensing` as the quality method and carrying the classifier
+#      version onto the result.
+#   3. hq_rs_accuracy()       -- the accuracy report (plan 6) that must ship WITH any
+#      map: confusion matrix + producer/user accuracy, Pontius & Millones (2011)
+#      disagreement instead of kappa, and Olofsson et al. (2014) area-adjusted area
+#      estimates with confidence intervals.
+#
+# The classifier itself (a two-stage OBIA + Random Forest) is *trained* in
+# data-raw/build_habitat_classifier.R -- mirroring how data-raw/build_coefficients.R
+# builds the locked library. The package consumes the versioned OUTPUT (a classified
+# sf layer + a manifest), it does not ship the estimator, keeping the public API lean
+# and the heavy/ML dependencies out of Imports (lean-deps ethos).
+
+#' Validate a remotely-sensed classified habitat-unit layer
+#'
+#' The defensibility gate a machine-classified layer must clear before the engine will
+#' trust it (M8, methods.md 4.5). It mirrors the CRS discipline of
+#' [hq_intersect_footprint()] -- a missing or geographic CRS is rejected so areas are
+#' never computed in degrees -- and adds the version-lock discipline of the coefficient
+#' library: the layer must carry a `classifier_version`, and any `habitat_type` / `tier`
+#' labels must come from the locked v1.0 vocabulary the engine understands.
+#'
+#' @param x An `sf` layer of classified habitat-unit polygons. Must carry either
+#'   `habitat_type` + `tier` (consumed by [hq_quality_categorical()]) or a numeric
+#'   `quality` column in `[0, 1]` (a continuous condition; methods.md 4.5).
+#' @param classifier_version Version stamp of the classifier that produced `x`; defaults
+#'   to `attr(x, "classifier_version")`. Required -- an unstamped layer is not auditable.
+#' @param require_probability If `TRUE` (default), warn when no per-object class
+#'   probability / confidence column (`class_prob` or `confidence`) is present; the plan
+#'   ships per-object uncertainty *with* the map (plan 6).
+#' @param base,tiers The locked habitat-type and condition-tier tables the labels are
+#'   checked against (default to the shipped [hq_habitat_base] / [hq_quality_tiers]).
+#' @return The validated layer `x`, invisibly, with `classifier_version` set as an
+#'   attribute. Throws on any failure.
+#' @seealso [hq_reaches_from_rs()], [hq_intersect_footprint()]
+#' @export
+hq_rs_validate_layer <- function(x,
+                                 classifier_version = attr(x, "classifier_version"),
+                                 require_probability = TRUE,
+                                 base = hq_habitat_base,
+                                 tiers = hq_quality_tiers) {
+  if (!inherits(x, "sf")) {
+    stop("classified layer must be an sf object", call. = FALSE)
+  }
+  if (is.na(sf::st_crs(x))) {
+    stop("classified layer has no CRS; set a projected (metric) CRS", call. = FALSE)
+  }
+  if (isTRUE(sf::st_is_longlat(x))) {
+    stop("classified layer is in geographic coordinates; project to a metric CRS first",
+         call. = FALSE)
+  }
+  if (is.null(classifier_version) || is.na(classifier_version) ||
+      !nzchar(as.character(classifier_version))) {
+    stop("classified layer has no classifier_version; a remotely-sensed layer must be ",
+         "version-stamped to be auditable (methods.md 4.5)", call. = FALSE)
+  }
+
+  cols <- names(x)
+  has_cat <- all(c("habitat_type", "tier") %in% cols)
+  has_q <- "quality" %in% cols
+  if (!has_cat && !has_q) {
+    stop("classified layer must carry `habitat_type` + `tier`, or a numeric `quality` ",
+         "column", call. = FALSE)
+  }
+  if (has_cat) {
+    bad_t <- setdiff(unique(x$habitat_type[!is.na(x$habitat_type)]), base$habitat_type)
+    if (length(bad_t)) {
+      stop("classified layer has habitat_type outside the locked v1.0 vocabulary: ",
+           paste(bad_t, collapse = ", "), call. = FALSE)
+    }
+    bad_c <- setdiff(unique(x$tier[!is.na(x$tier)]), tiers$tier)
+    if (length(bad_c)) {
+      stop("classified layer has tier outside the locked v1.0 vocabulary: ",
+           paste(bad_c, collapse = ", "), call. = FALSE)
+    }
+  }
+  if (has_q) {
+    q <- x$quality
+    if (!is.numeric(q) || any(q < 0 | q > 1, na.rm = TRUE)) {
+      stop("`quality` must be numeric in [0, 1]", call. = FALSE)
+    }
+  }
+  if (require_probability && !any(c("class_prob", "confidence") %in% cols)) {
+    warning("classified layer carries no per-object class probability/confidence ",
+            "column; the plan ships per-object uncertainty with the map (plan 6)",
+            call. = FALSE)
+  }
+
+  attr(x, "classifier_version") <- as.character(classifier_version)
+  invisible(x)
+}
+
+#' Build engine-ready reaches from a remotely-sensed classified layer
+#'
+#' The M8 "method switch" (methods.md 4.5; addresses tracker t47). Validates a
+#' machine-classified habitat-unit layer with [hq_rs_validate_layer()], intersects it
+#' with the impact footprint exactly like the field-survey path
+#' ([hq_reaches_from_sf()]), and records `remote_sensing` as the quality-scoring method
+#' (methods.md 4.4) alongside the `classifier_version` -- so which method and which model
+#' produced each `Quality` value travels with the result.
+#'
+#' @param footprint An `sf` object of the impact footprint (one or more polygons;
+#'   they are unioned before intersection).
+#' @param classified An `sf` layer of classified habitat-unit polygons (see
+#'   [hq_rs_validate_layer()] for the requirements) carrying the engine attributes
+#'   (`severity`, `impact_type`, ...) alongside the classified `habitat_type` + `tier`.
+#' @param min_area_m2 Drop intersection slivers below this area (default 1 m2).
+#' @param classifier_version Version stamp of the classifier; defaults to
+#'   `attr(classified, "classifier_version")`.
+#' @return A tibble of reaches ready for [calc_hadd()], with `quality_method`
+#'   (`"remote_sensing"`) and `classifier_version` recorded as attributes.
+#' @seealso [hq_reaches_from_sf()], [hq_rs_validate_layer()]
+#' @export
+hq_reaches_from_rs <- function(footprint, classified, min_area_m2 = 1,
+                               classifier_version = attr(classified, "classifier_version")) {
+  classified <- hq_rs_validate_layer(classified, classifier_version = classifier_version)
+  reaches <- hq_reaches_from_sf(footprint, classified, min_area_m2 = min_area_m2)
+  attr(reaches, "quality_method") <- "remote_sensing"
+  attr(reaches, "classifier_version") <- as.character(classifier_version)
+  reaches
+}
+
+#' Accuracy assessment for a classified habitat map
+#'
+#' Implements the plan's accuracy standard (plan 6) for a set of reference points:
+#' a confusion matrix with overall / producer's / user's accuracy, Pontius & Millones
+#' (2011) quantity and allocation disagreement (in place of kappa), and -- when
+#' per-class mapped areas are supplied -- the Olofsson et al. (2014) stratified,
+#' area-adjusted area estimates with standard errors and confidence intervals. This is
+#' the regulatory-grade accuracy report that ships *with* an RS-derived layer, and the
+#' area-adjusted estimate (not the raw pixel/object count) is the number that feeds the
+#' engine's `area_m2` with an explicit interval.
+#'
+#' The confusion matrix convention is rows = map (predicted), columns = reference
+#' (observed), matching Olofsson and Pontius.
+#'
+#' @param observed Reference (ground-truth) class labels.
+#' @param predicted Map (classifier) labels; same length as `observed`.
+#' @param classes Optional class ordering (default: sorted union of the labels).
+#' @param map_area Optional named numeric vector of total mapped area per class (any
+#'   unit). When supplied, area-adjusted estimates (Olofsson 2014) are returned; names
+#'   must cover every class.
+#' @param conf Confidence level for the area intervals (default 0.95).
+#' @return A list with `confusion`, `overall`, `producer`, `user`, and `disagreement`
+#'   (quantity / allocation / total). When `map_area` is given it also carries
+#'   `area_adjusted` (per-class estimated proportion, area, SE and CI half-width),
+#'   `overall_area_adjusted`, and `overall_area_adjusted_se`.
+#' @references Olofsson et al. (2014) Remote Sens. Environ. 148:42-57; Pontius &
+#'   Millones (2011) Int. J. Remote Sens. 32:4407-4429.
+#' @export
+hq_rs_accuracy <- function(observed, predicted, classes = NULL,
+                           map_area = NULL, conf = 0.95) {
+  observed <- as.character(observed)
+  predicted <- as.character(predicted)
+  if (length(observed) != length(predicted)) {
+    stop("observed and predicted must be the same length", call. = FALSE)
+  }
+  if (!length(observed)) stop("no reference points supplied", call. = FALSE)
+  if (is.null(classes)) classes <- sort(unique(c(observed, predicted)))
+
+  p <- factor(predicted, levels = classes)   # map
+  o <- factor(observed, levels = classes)     # reference
+  cm <- table(map = p, reference = o)
+  n <- sum(cm)
+  oa <- sum(diag(cm)) / n
+  ua <- diag(cm) / pmax(1, rowSums(cm))       # user's: correct / mapped-as
+  pa <- diag(cm) / pmax(1, colSums(cm))       # producer's: correct / reference
+
+  # Pontius & Millones (2011) on sample proportions (rows = map i, cols = ref j).
+  P <- cm / n
+  mi <- rowSums(P)                            # map proportion per category
+  rj <- colSums(P)                            # reference proportion per category
+  dii <- diag(P)
+  quantity <- sum(abs(mi - rj)) / 2
+  allocation <- sum(2 * pmin(mi - dii, rj - dii)) / 2
+
+  user <- as.numeric(ua); names(user) <- classes
+  producer <- as.numeric(pa); names(producer) <- classes
+  out <- list(
+    classes = classes, confusion = cm, n = as.integer(n),
+    overall = as.numeric(oa),
+    producer = producer, user = user,
+    disagreement = c(quantity = quantity, allocation = allocation,
+                     total = quantity + allocation))
+
+  if (!is.null(map_area)) {
+    if (is.null(names(map_area))) {
+      stop("map_area must be a named vector (names = classes)", call. = FALSE)
+    }
+    area <- as.numeric(map_area[classes])
+    if (anyNA(area)) {
+      stop("map_area is missing area for class(es): ",
+           paste(classes[is.na(area)], collapse = ", "), call. = FALSE)
+    }
+    a_tot <- sum(area)
+    w <- area / a_tot                          # stratum weights W_i
+    ni <- rowSums(cm)                           # sample size per map stratum
+    r <- sweep(cm, 1, pmax(1, ni), "/")         # n_ij / n_i.
+    phat <- sweep(r, 1, w, "*")                 # W_i * n_ij / n_i.  (Olofsson eq. 4)
+    oa_adj <- sum(diag(phat))
+    ui <- diag(cm) / pmax(1, ni)
+    var_oa <- sum(w^2 * ui * (1 - ui) / pmax(1, ni - 1))      # Olofsson eq. 5
+    pj <- colSums(phat)                                        # adj. reference proportion
+    var_pj <- colSums(sweep(r * (1 - r), 1, w^2 / pmax(1, ni - 1), "*"))  # Olofsson eq. 10
+    z <- stats::qnorm(1 - (1 - conf) / 2)
+    out$area_adjusted <- data.frame(
+      class = classes,
+      prop = as.numeric(pj),
+      prop_se = sqrt(as.numeric(var_pj)),
+      area = as.numeric(pj) * a_tot,
+      area_ci = z * sqrt(as.numeric(var_pj)) * a_tot,
+      row.names = NULL, stringsAsFactors = FALSE)
+    out$overall_area_adjusted <- as.numeric(oa_adj)
+    out$overall_area_adjusted_se <- sqrt(var_oa)
+    out$conf <- conf
+  }
+  out
+}

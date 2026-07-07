@@ -53,6 +53,18 @@ secrets/
 *.tif
 *.tiff
 
+# Remote-sensing rasters, point clouds, datacubes, and model artifacts (M8) —
+# stage in data-raw/, never commit. Small auditable outputs (manifest/sources CSVs)
+# are tracked; the imagery, LiDAR, fitted model, and classified layers are not.
+*.las
+*.laz
+*.img
+*.jp2
+*.nc
+*.vrt
+*.rds
+*.onnx
+
 # GIS scratch
 *.shp.xml
 *.qgz~

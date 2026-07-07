@@ -185,7 +185,7 @@
   },
   "t47": {
     "status": "not-started",
-    "notes": "Quality-scoring is applied in R (hq_quality_categorical, D1); a dedicated selectable-method Excel sheet is not yet built. Pending FHAP/HSI method tables (t21/t23)."
+    "notes": "Partly addressed in R: remote sensing is now a wired fourth quality method via hq_reaches_from_rs() (R/rs_classify.R, t78), which validates the layer and records quality_method='remote_sensing' + classifier_version. A dedicated selectable-method Excel SHEET is still not built; also pending FHAP/HSI method tables (t21/t23)."
   },
   "t48": {
     "status": "complete",
@@ -289,7 +289,7 @@
   },
   "t73": {
     "status": "in-progress",
-    "notes": "M8 Phase 0 scoping note DRAFTED: docs/remote-sensing-phase0-scoping.md (AOI + regional context, target class scheme from the locked library, data-availability matrix, acquisition-tier go/no-go, training-data inventory, regulatory/metadata requirements, decision register D0-1..D0-7). Awaiting project-team inputs (confirmed AOI footprint GIS, T2 budget decision, existing FHAP/RISC/TEM survey inventory, class-subset preference) to close the register before Phase 1 (t74)."
+    "notes": "M8 Phase 0 scoping note DRAFTED: docs/remote-sensing-phase0-scoping.md (AOI + regional context, target class scheme from the locked library, data-availability matrix, acquisition-tier go/no-go, training-data inventory, regulatory/metadata requirements, decision register D0-1..D0-7). Synthetic stand-ins for D0-1..D0-7 now built (data-raw/build_m8_testdata.R) and the classify->engine pipeline stood up on them (data-raw/build_habitat_classifier.R + R/rs_classify.R; t76/t77/t78), unblocking downstream prototyping. Real project-team inputs (confirmed AOI footprint GIS, T2 budget decision, existing FHAP/RISC/TEM survey inventory, class-subset preference) still needed to close the register on non-synthetic data before an operational Phase 1 (t74)."
   },
   "t74": {
     "status": "not-started",
@@ -300,16 +300,16 @@
     "notes": "M8 Phase 2 (features + OBIA): spectral indices, GLCM texture, LiDAR structural + hydraulic proxies, thermal; SNIC/multiresolution segmentation into candidate habitat-unit objects."
   },
   "t76": {
-    "status": "not-started",
-    "notes": "M8 Phase 3 (classification): two-stage OBIA + Random Forest (mesohabitat type -> condition tier), per-object class probabilities. Recommended defensible method over deep learning."
+    "status": "in-progress",
+    "notes": "M8 Phase 3 classifier PROTOTYPED on synthetic data: data-raw/build_habitat_classifier.R trains a two-stage (type -> tier) compact base-R Random Forest (bagged rpart + random subspaces; rpart under Suggests, production -> ranger) with per-object class probabilities, version-stamped 0.1.0-prototype-synthetic in inst/extdata/hq_classifier_manifest.csv (+ hq_classifier_sources.csv). Synthetic result: Stage-1 type 83% random-CV / 50% spatial-block (leakage signal); Stage-2 tier 83%. REAL OBIA segmentation on imagery + fielded labels still pending (needs Phase 0 D0-1..D0-7 real inputs)."
   },
   "t77": {
-    "status": "not-started",
-    "notes": "M8 Phase 4 (accuracy & uncertainty): stratified reference sample, area-adjusted accuracy + CIs (Olofsson 2014), quantity/allocation disagreement (Pontius 2011), spatial-block CV, area-of-applicability."
+    "status": "in-progress",
+    "notes": "M8 Phase 4 accuracy machinery IMPLEMENTED + tested: hq_rs_accuracy() (R/rs_classify.R) returns confusion + producer/user accuracy, Pontius & Millones (2011) quantity/allocation disagreement (invariant Q+A==1-OA unit-tested), and Olofsson et al. (2014) area-adjusted area proportions/areas with SE + CIs. Spatial-block CV pass wired in the build script. REMAINING: real stratified reference sample + area-of-applicability / extrapolation mask on a fielded model."
   },
   "t78": {
-    "status": "not-started",
-    "notes": "M8 Phase 5 (engine integration): sf layer -> hq_reaches_from_sf(); methods.md 4.5 selectable RS method (addresses t47); classifier_version stamp + manifest + sources; base-R map figure + workbook block; extend .gitignore; tests."
+    "status": "in-progress",
+    "notes": "M8 Phase 5 engine integration LANDED (branch feat/m8-phase5-rs-integration): R/rs_classify.R exports hq_rs_validate_layer() (CRS + locked-vocabulary + version-stamp gate, mirrors R/gis.R), hq_reaches_from_rs() (method switch: validate -> hq_reaches_from_sf -> calc_hadd, stamps quality_method='remote_sensing' + classifier_version), and hq_rs_accuracy(). methods.md 4.5 rewritten from stub to implemented path; 4.4 records the RS method (addresses t47 in R); 9 gains an RS-uncertainty limitation. Manifest + sources shipped; .gitignore extended for RS/LiDAR/model artifacts (.las/.laz/.img/.jp2/.nc/.vrt/.rds/.onnx); rpart + stats added to DESCRIPTION. 30 skip-guarded tests in test-rs-classify.R (170 total pass). STILL PENDING: base-R habitat-map figure + a version-stamped workbook Meta/Coefficients block."
   },
   "t79": {
     "status": "not-started",
