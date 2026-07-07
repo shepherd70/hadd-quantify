@@ -184,8 +184,8 @@
     "notes": "Coefficients sheet written read-only and version-stamped (library_version + the quality/severity/habitat-base tables) by hq_write_workbook()."
   },
   "t47": {
-    "status": "not-started",
-    "notes": "UNBLOCKED: all method engines now exist in R - categorical (hq_quality_categorical), FHAP (hq_quality_fhap, t21), HSI (hq_si_curve + hq_quality_hsi, t23), plus remote sensing (hq_reaches_from_rs, t78, which records quality_method='remote_sensing' + classifier_version). The one remaining piece is the dedicated selectable-method Excel SHEET (a Quality Scoring tab where the user picks the method and it resolves quality via the matching engine), plus recording the chosen method on every workbook output (methods.md 4.4)."
+    "status": "complete",
+    "notes": "COMPLETE. hq_resolve_quality(reaches, method) (R/quality.R) is the selectable-method dispatch: picks ONE project-level method (categorical/fhap/hsi/remote_sensing; not mixed within an assessment, methods.md 4) and resolves the quality column from that method's input columns (tier+habitat_type / fhap_rating+habitat_type / si_* geometric mean / upstream RS quality), stamping a quality_method attribute. hq_write_workbook() gained a quality_method arg (auto-detected from attr): it records the method on the Meta sheet and writes a read-only 'Quality Scoring' sheet documenting the per-reach derivation, without disturbing the point Balance sheet (hq_verify_workbook still passes). methods.md 4.4 updated. Tests in test-quality.R + test-workbook.R (276 total pass); R CMD check clean."
   },
   "t48": {
     "status": "complete",

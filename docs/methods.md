@@ -267,10 +267,15 @@ With this, all three §4 quality methods are built.
 ### 4.4 Recording the method
 
 Every workbook and every engine output records which method produced each `Quality` value.
-The M5 sensitivity report runs identical inputs through all three methods to quantify the
-spread attributable to method choice. The remote-sensing path (§4.5) additionally stamps
-`quality_method = "remote_sensing"` and the `classifier_version` onto the reaches
-(`hq_reaches_from_rs()`), so the model of record travels with the result.
+The method is selected **per project** with `hq_resolve_quality(reaches, method)` (tracker t47),
+which dispatches to the matching engine — `categorical` (§4.2), `fhap` (§4.1), `hsi` (§4.3), or
+`remote_sensing` (§4.5) — from that method's input columns, resolves the `quality` column, and
+stamps a `quality_method` attribute. `hq_write_workbook()` then records that method on the Meta
+sheet and writes a read-only **Quality Scoring** sheet documenting how each reach's `quality` was
+derived. The M5 sensitivity report runs identical inputs through the methods to quantify the spread
+attributable to method choice. The remote-sensing path (§4.5) additionally stamps the
+`classifier_version` onto the reaches (`hq_reaches_from_rs()`), so the model of record travels with
+the result.
 
 ### 4.5 Remote-sensing classification (M8 — integration path built; post-v1.0)
 

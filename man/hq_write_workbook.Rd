@@ -10,7 +10,8 @@ hq_write_workbook(
   path,
   conventions = hq_conventions,
   provenance = NULL,
-  interval = NULL
+  interval = NULL,
+  quality_method = attr(reaches, "quality_method")
 )
 }
 \arguments{
@@ -31,6 +32,12 @@ columns; appended to the version-stamped Meta sheet.}
 \code{Uncertainty} sheet: an \code{\link[=hq_calc_interval]{hq_calc_interval()}} result, or \code{TRUE} to compute it from
 \code{reaches}/\code{offsets}. The point \code{Balance} sheet is unchanged (so
 \code{\link[=hq_verify_workbook]{hq_verify_workbook()}} still applies).}
+
+\item{quality_method}{Optional name of the quality-scoring method of record
+(\code{categorical} / \code{fhap} / \code{hsi} / \code{remote_sensing}; see \code{\link[=hq_resolve_quality]{hq_resolve_quality()}}).
+Defaults to \code{attr(reaches, "quality_method")}. When set it is recorded on the Meta
+sheet and a read-only \strong{Quality Scoring} sheet documents how each reach's \code{quality}
+was derived (methods.md §4.4).}
 }
 \value{
 \code{path}, invisibly.
