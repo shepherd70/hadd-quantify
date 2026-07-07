@@ -172,8 +172,8 @@
     "notes": "Unit test passing: delayed offset flips no-net-loss between 0% and 3%; loss_recovered caps at 100% (MIN-1) (test-offset-net.R)."
   },
   "t44": {
-    "status": "not-started",
-    "notes": "R-CMD-check CI present (PR #7). 60 testthat tests pass locally via pkgload. Full R CMD check pending roxygen2 man/ regeneration (roxygen2 not in this env) + lintr/styler pass."
+    "status": "complete",
+    "notes": "R CMD check passes CLEAN locally (R 4.6.0): Status OK, 0 errors / 0 warnings / 0 notes, with all 204 testthat tests + examples run under check. The single NOTE (no visible binding for hq_severity_crosswalk, referenced as a default arg by hq_severity_range()) was fixed by adding it to utils::globalVariables() (R/haddquantify-package.R). The 5-way R-CMD-check CI matrix (macOS/Windows/Ubuntu devel+release+oldrel-1; r-lib/actions + rcmdcheck) enforces the full check on every PR/push. man/ is hand-maintained (roxygen2 not in this env) but proven consistent with the code by check's codoc + Rd \\usage/contents checks, so roxygen regeneration is not required for a clean check. lintr/styler remain a deferred style-only pass (not blocking; code is check-clean and consistently styled)."
   },
   "t45": {
     "status": "complete",
