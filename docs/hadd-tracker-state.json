@@ -88,8 +88,8 @@
     "notes": "Categorical condition tiers built, version-stamped, and LOCKED (1.00/0.65/0.35/0.10, D3) as hq_quality_tiers; combined with hq_habitat_base per D1 (Quality = type_base × condition) via hq_quality_categorical(). Graded at t26: High = 1.0 sourced (HEP optimum), lower tiers calibrated on the HEP scale + FHAP tiers; M5-bracketed."
   },
   "t23": {
-    "status": "not-started",
-    "notes": "HSI curves not built — need published BC/Pacific species × life-stage × variable suitability curves. Under D1 the HSI captures habitat-type value directly (no separate base value)."
+    "status": "complete",
+    "notes": "HSI method BUILT (v1.1). hq_si_curve(value, x, si) evaluates a published SI curve by clamped linear interpolation of its breakpoints (rule=2 tail behaviour); hq_quality_hsi(si, weights) returns the (optionally weighted) geometric mean of the per-variable SIs, used DIRECTLY as Quality (D1: the HSI captures habitat-type value, so no base-value multiply; a limiting factor SI=0 zeroes the composite, per HEP). Pure computation - NO coefficient object and NO library version bump (library stays 1.1.0-calibrated). The tool deliberately ships NO species curves (not extractable without fabrication); the project supplies its own published BC/Pacific curves as breakpoints, keeping it honest. R/quality.R; methods.md 4.3 filled in; 17 tests in test-quality.R (260 total pass); R CMD check clean. All three 4 quality methods (categorical/FHAP/HSI) now built."
   },
   "t24": {
     "status": "complete",
@@ -185,7 +185,7 @@
   },
   "t47": {
     "status": "not-started",
-    "notes": "Partly addressed in R: remote sensing is now a wired fourth quality method via hq_reaches_from_rs() (R/rs_classify.R, t78), which validates the layer and records quality_method='remote_sensing' + classifier_version. A dedicated selectable-method Excel SHEET is still not built; also pending FHAP/HSI method tables (t21/t23)."
+    "notes": "UNBLOCKED: all method engines now exist in R - categorical (hq_quality_categorical), FHAP (hq_quality_fhap, t21), HSI (hq_si_curve + hq_quality_hsi, t23), plus remote sensing (hq_reaches_from_rs, t78, which records quality_method='remote_sensing' + classifier_version). The one remaining piece is the dedicated selectable-method Excel SHEET (a Quality Scoring tab where the user picks the method and it resolves quality via the matching engine), plus recording the chosen method on every workbook output (methods.md 4.4)."
   },
   "t48": {
     "status": "complete",

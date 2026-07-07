@@ -253,6 +253,17 @@ HSI in [0, 1], used directly as `Quality`. This is the most data-intensive metho
 most defensible where the inputs exist, and it is the most direct expression of the HEP
 habitat-unit basis (§2).
 
+Implemented (**v1.1**, tracker t23) as `hq_si_curve()` + `hq_quality_hsi()`: `hq_si_curve(value,
+x, si)` reads a published SI curve at a measured variable value by linear interpolation of its
+breakpoints (clamped to the end SI outside the range, the standard tail behaviour), and
+`hq_quality_hsi()` takes the resulting per-variable SIs and returns the (optionally weighted)
+**geometric mean** — so a single limiting factor (`SI = 0`) zeroes the composite, per HEP. Under
+D1 the HSI captures habitat-type value directly, so — unlike the categorical (§4.2) and FHAP
+(§4.1) methods — there is **no** separate `type_base` multiply; the composite HSI **is** `Quality`.
+The tool deliberately ships **no species curves** (they are not extractable without fabrication);
+the project supplies its own published BC/Pacific curves as breakpoints, keeping the method honest.
+With this, all three §4 quality methods are built.
+
 ### 4.4 Recording the method
 
 Every workbook and every engine output records which method produced each `Quality` value.

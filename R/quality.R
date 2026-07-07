@@ -70,3 +70,70 @@ hq_quality_fhap <- function(rating, habitat_type,
   if (anyNA(bi)) stop("unknown habitat_type: ", paste(habitat_type[is.na(bi)], collapse = ", "), call. = FALSE)
   hq_quality(base$base_value[bi], ratings$condition_value[ri])
 }
+
+#' Suitability index from a published SI curve
+#'
+#' Evaluates a habitat suitability index (SI in `[0, 1]`) at a measured variable value by
+#' linear interpolation of a published curve's breakpoints (the USFWS HEP/HSI convention;
+#' methods.md §4.3). Values outside the curve's range are clamped to the nearest end SI —
+#' the standard SI-curve tail behaviour. The published curves themselves are supplied by
+#' the project (this tool does not ship species curves); pair the result with
+#' [hq_quality_hsi()].
+#'
+#' @param value Measured value(s) of the governing variable (e.g. depth, velocity).
+#' @param x Curve breakpoint values of the variable (strictly increasing).
+#' @param si Suitability index at each breakpoint, in `[0, 1]` (same length as `x`).
+#' @return SI in `[0, 1]` for each `value`.
+#' @seealso [hq_quality_hsi()]
+#' @export
+#' @examples
+#' # a triangular depth SI curve peaking at 0.4 m:
+#' hq_si_curve(c(0.1, 0.4, 1.0), x = c(0, 0.4, 1.2), si = c(0, 1, 0))
+hq_si_curve <- function(value, x, si) {
+  stopifnot(is.numeric(value), is.numeric(x), is.numeric(si),
+            length(x) == length(si), length(x) >= 2)
+  if (is.unsorted(x, strictly = TRUE)) {
+    stop("`x` breakpoints must be strictly increasing", call. = FALSE)
+  }
+  if (any(si < 0 | si > 1)) stop("`si` must be in [0, 1]", call. = FALSE)
+  stats::approx(x, si, xout = value, rule = 2)$y   # rule = 2 clamps to the end SI values
+}
+
+#' Quality from the composite HSI method
+#'
+#' The HSI quality-scoring method (methods.md §4.3): the composite Habitat Suitability
+#' Index — the geometric mean of the per-variable suitability indices — used **directly**
+#' as `Quality`. Under D1 the HSI already captures habitat-type value (a prime type scores
+#' high on the curves, a marginal type low), so there is no separate base-value multiply.
+#' The geometric mean makes any single limiting factor (`SI = 0`) zero the composite, per
+#' the HEP convention. Optionally weighted.
+#'
+#' @param si Per-variable suitability indices in `[0, 1]`: a numeric vector (one reach) or
+#'   a matrix with one row per reach and one column per governing variable.
+#' @param weights Optional positive per-variable weights (length = number of variables);
+#'   default equal (a plain geometric mean). A weighted geometric mean is a documented HSI
+#'   variant where some governing variables dominate suitability.
+#' @return Composite HSI in `[0, 1]` used as `Quality`: a scalar (vector `si`) or one value
+#'   per row (matrix `si`).
+#' @seealso [hq_si_curve()], [hq_quality_categorical()]
+#' @export
+#' @examples
+#' hq_quality_hsi(c(0.8, 0.6, 0.9))   # geometric mean ~ 0.756
+#' hq_quality_hsi(c(0.8, 0.0, 0.9))   # a limiting factor -> 0
+hq_quality_hsi <- function(si, weights = NULL) {
+  if (!is.null(weights)) {
+    stopifnot(is.numeric(weights), all(weights > 0))
+  }
+  gm <- function(v) {
+    v <- as.numeric(v)
+    if (!length(v)) stop("need at least one suitability index", call. = FALSE)
+    if (anyNA(v)) stop("suitability indices must not be NA", call. = FALSE)
+    if (any(v < 0 | v > 1)) stop("suitability indices must be in [0, 1]", call. = FALSE)
+    if (!is.null(weights) && length(weights) != length(v)) {
+      stop("`weights` length must match the number of variables", call. = FALSE)
+    }
+    if (any(v == 0)) return(0)                       # a limiting factor zeroes the composite
+    if (is.null(weights)) exp(mean(log(v))) else exp(sum(weights * log(v)) / sum(weights))
+  }
+  if (is.matrix(si)) apply(si, 1, gm) else gm(si)
+}
