@@ -436,8 +436,12 @@ Standardization depends on a single, locked source of lookups and conventions:
   Functions / SQT framework, Bisson, Nickelson), but the specific intermediate values are calibrations
   on those, not published numbers (see `docs/coefficient-sourcing-proposal.md`). The M5 sensitivity
   sweeps quantify the resulting spread; any figure that depends on them should carry the calibration
-  caveat in a DFO-facing submission. `groundwater_channel` and `spawning_gravels` are flagged
-  provisional (no value basis yet).
+  caveat in a DFO-facing submission. The documented coefficient ranges can now be propagated *per
+  project* into an HU·yr / net-balance **interval** (`hq_calc_interval()`, M3/t36): the severity
+  crosswalk's `[low, high]` band and the D3 quality anchors' base-vs-variant span are carried to the
+  result as a coefficient-uncertainty envelope, and `no_net_loss_robust` reports whether no-net-loss
+  survives the whole range. `groundwater_channel` and `spawning_gravels` are flagged provisional (no
+  value basis yet).
 - **Synthetic-only validation at v1.0.** The tool is validated against synthetic test cases
   (M5) and one internal pilot (M6), not a broad field-validation program. Results are
   internally consistent and defensible in their assumptions, but habitat-unit-year estimates
@@ -456,9 +460,10 @@ Standardization depends on a single, locked source of lookups and conventions:
   built and tested, but the classifier shipped to date is trained on synthetic data
   (`0.1.0-prototype-synthetic`); it must be refit and its accuracy assessed on field-verified labels
   before any operational use. Classification error is an *additional* uncertainty source on top of the
-  coefficient uncertainty above; it is to be propagated into the HU·yr result through the M3 range
-  machinery (tracker t36) — a condition-tier confidence interval becoming a quality range becoming an
-  HU·yr range — rather than a bolt-on. Note that the M5 finding stands: coefficient uncertainty already
+  coefficient uncertainty above; it plugs into the now-built M3 range machinery (`hq_calc_interval()`,
+  tracker t36) — a condition-tier confidence interval becoming a `quality_low`/`quality_high` range
+  becoming an HU·yr range — rather than a bolt-on. Note that the M5 finding stands: coefficient
+  uncertainty already
   dominates the result swing (~80%), so classification precision has bounded leverage on the final
   number.
 - **Habitat-services framing.** The metric measures habitat *value* (area × suitability ×
