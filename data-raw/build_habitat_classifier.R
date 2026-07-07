@@ -113,6 +113,11 @@ classified <- hu
 classified$habitat_type <- pt$class                 # predicted mesohabitat type (Stage 1)
 classified$tier <- pc$class                          # predicted condition tier (Stage 2)
 classified$class_prob <- round(pt$prob, 3)           # per-object type probability (plan 6)
+# Stage-2 tier probabilities -> a quality range (condition-tier CI -> quality range, plan 8):
+qb <- hq_rs_quality_bounds(pc$votes, classified$habitat_type)
+classified$quality      <- qb$quality                # argmax-tier point quality
+classified$quality_low  <- qb$quality_low            # plausible-tier envelope (feeds t36)
+classified$quality_high <- qb$quality_high
 attr(classified, "classifier_version") <- CLASSIFIER_VERSION
 
 ## ---- prove the classified layer flows through the engine -------------------
@@ -121,6 +126,19 @@ loss <- calc_hadd(reaches)
 gain <- calc_offset_lift(sf::st_drop_geometry(td$offsets))
 balance <- net_balance(loss, gain)
 type_recovered <- mean(classified$habitat_type == hu$habitat_type)
+
+# Classification uncertainty -> HU.yr interval (t36) and a DFO-ready workbook (t78):
+iv <- hq_calc_interval(reaches, sf::st_drop_geometry(td$offsets))
+wb_path <- file.path(DIR, "aoi_rs_workbook.xlsx")
+hq_write_workbook(
+  reaches, sf::st_drop_geometry(td$offsets), wb_path,
+  provenance = c(quality_method = "remote_sensing",
+                 classifier_version = CLASSIFIER_VERSION,
+                 habitat_map = "docs/figures/fig-habitat-map.png",
+                 stage1_type_oa_random_cv = sprintf("%.0f%%", 100 * acc_loo$overall),
+                 stage2_tier_oa_random_cv = sprintf("%.0f%%", 100 * acc_tier$overall),
+                 status = "SYNTHETIC prototype - illustrative, not a validated model"),
+  interval = iv)
 
 ## ---- sources register (RS/ML method citations) -----------------------------
 sources <- data.frame(
@@ -186,5 +204,9 @@ cat("  Round-trip through hq_reaches_from_rs -> calc_hadd -> net_balance:\n")
 print(as.data.frame(balance), row.names = FALSE)
 cat(sprintf("  quality_method stamped: %s | classifier_version: %s\n",
             attr(reaches, "quality_method"), attr(reaches, "classifier_version")))
+cat("  Classification uncertainty -> HU.yr interval (tier CI -> quality range -> t36):\n")
+print(iv)
+cat(sprintf("  DFO workbook (provenance + Uncertainty sheet): %s\n", wb_path))
 cat("\nWrote inst/extdata/hq_classifier_manifest.csv + hq_classifier_sources.csv (committed);\n")
-cat(sprintf("model + classified layer + accuracy tables -> %s/ (git-ignored).\n", DIR))
+cat(sprintf("model + classified layer + accuracy tables + workbook -> %s/ (git-ignored).\n", DIR))
+cat("Habitat map: Rscript docs/figures/make_habitat_map.R -> docs/figures/fig-habitat-map.png\n")

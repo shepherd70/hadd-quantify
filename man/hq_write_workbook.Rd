@@ -4,7 +4,14 @@
 \alias{hq_write_workbook}
 \title{Write a DFO-ready HADD workbook}
 \usage{
-hq_write_workbook(reaches, offsets = NULL, path, conventions = hq_conventions)
+hq_write_workbook(
+  reaches,
+  offsets = NULL,
+  path,
+  conventions = hq_conventions,
+  provenance = NULL,
+  interval = NULL
+)
 }
 \arguments{
 \item{reaches}{Reaches table for \code{\link[=calc_hadd]{calc_hadd()}}.}
@@ -14,6 +21,16 @@ hq_write_workbook(reaches, offsets = NULL, path, conventions = hq_conventions)
 \item{path}{Output \code{.xlsx} path.}
 
 \item{conventions}{Versioned library conventions (defaults to \link{hq_conventions}).}
+
+\item{provenance}{Optional extra Meta rows recording how the inputs were produced
+(e.g. \code{quality_method}, \code{classifier_version}, \code{map_version}, accuracy). A named
+character vector (\code{c(field = "value")}) or a data frame with \code{field} + \code{value}
+columns; appended to the version-stamped Meta sheet.}
+
+\item{interval}{Optional coefficient-uncertainty envelope to record on an added
+\code{Uncertainty} sheet: an \code{\link[=hq_calc_interval]{hq_calc_interval()}} result, or \code{TRUE} to compute it from
+\code{reaches}/\code{offsets}. The point \code{Balance} sheet is unchanged (so
+\code{\link[=hq_verify_workbook]{hq_verify_workbook()}} still applies).}
 }
 \value{
 \code{path}, invisibly.
