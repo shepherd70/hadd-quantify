@@ -259,6 +259,16 @@ intervals. The classifier itself (a two-stage OBIA + Random Forest) is trained o
 `data-raw/build_habitat_classifier.R` and version-stamped in
 `inst/extdata/hq_classifier_manifest.csv`, exactly as the coefficient library is built and locked.
 
+**Classification uncertainty → HU·yr interval.** The classifier's Stage-2 condition-tier
+probabilities are turned into a `quality` / `quality_low` / `quality_high` range by
+`hq_rs_quality_bounds()` (the point uses the most-probable tier; the range spans every plausible
+tier), which feeds the M3 range machinery `hq_calc_interval()` (§9, t36) — so an uncertain
+classification becomes an HU·yr interval and a `no_net_loss_robust` verdict rather than a single
+point. **Outputs** are v1.0-aligned: a base-R habitat-map figure
+(`Rscript docs/figures/make_habitat_map.R`) and a DFO-ready workbook whose Meta sheet records the
+`quality_method` + `classifier_version` (via `hq_write_workbook(provenance = …)`) and whose
+`Uncertainty` sheet carries the interval ledger (`interval = …`).
+
 **Scope and status.** The classifier shipped to date is a **synthetic prototype**
 (`0.1.0-prototype-synthetic`, n = 24 surrogate surveys) that exercises the pipeline end to end; it is
 **not a fielded model**, and remote sensing remains **out of scope for v1.0** — the three field methods

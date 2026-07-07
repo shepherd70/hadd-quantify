@@ -15,9 +15,18 @@
 #' @param offsets Optional offsets table for [calc_offset_lift()].
 #' @param path Output `.xlsx` path.
 #' @param conventions Versioned library conventions (defaults to [hq_conventions]).
+#' @param provenance Optional extra Meta rows recording how the inputs were produced
+#'   (e.g. `quality_method`, `classifier_version`, `map_version`, accuracy). A named
+#'   character vector (`c(field = "value")`) or a data frame with `field` + `value`
+#'   columns; appended to the version-stamped Meta sheet.
+#' @param interval Optional coefficient-uncertainty envelope to record on an added
+#'   `Uncertainty` sheet: an [hq_calc_interval()] result, or `TRUE` to compute it from
+#'   `reaches`/`offsets`. The point `Balance` sheet is unchanged (so
+#'   [hq_verify_workbook()] still applies).
 #' @return `path`, invisibly.
 #' @export
-hq_write_workbook <- function(reaches, offsets = NULL, path, conventions = hq_conventions) {
+hq_write_workbook <- function(reaches, offsets = NULL, path, conventions = hq_conventions,
+                              provenance = NULL, interval = NULL) {
   loss <- calc_hadd(reaches, conventions)
   gain <- if (!is.null(offsets)) calc_offset_lift(offsets, conventions) else NULL
   gain_for_bal <- if (!is.null(gain)) gain else tibble::tibble(gain_hu_yr = 0, gain_dsay = 0)
@@ -25,13 +34,19 @@ hq_write_workbook <- function(reaches, offsets = NULL, path, conventions = hq_co
   ver <- attr(conventions, "library_version")
   if (is.null(ver)) ver <- "unversioned"
 
+  iv <- if (isTRUE(interval)) hq_calc_interval(reaches, offsets, conventions)
+        else if (inherits(interval, "hq_interval")) interval else NULL
+
   wb <- openxlsx::createWorkbook()
 
-  openxlsx::addWorksheet(wb, "Meta")
-  openxlsx::writeData(wb, "Meta", data.frame(
+  meta <- data.frame(
     field = c("tool", "metric", "coefficient_library_version", "provenance"),
     value = c("haddquantify", "habitat-unit-years (HU.yr); 3% companion in DSAYs",
-              ver, "provisional v1.0 - see docs/coefficient-sourcing-proposal.md")))
+              ver, "provisional v1.0 - see docs/coefficient-sourcing-proposal.md"),
+    stringsAsFactors = FALSE)
+  if (!is.null(provenance)) meta <- rbind(meta, .hq_provenance_df(provenance))
+  openxlsx::addWorksheet(wb, "Meta")
+  openxlsx::writeData(wb, "Meta", meta)
 
   openxlsx::addWorksheet(wb, "Reaches")
   openxlsx::writeData(wb, "Reaches", as.data.frame(reaches))
@@ -55,8 +70,31 @@ hq_write_workbook <- function(reaches, offsets = NULL, path, conventions = hq_co
   openxlsx::addWorksheet(wb, "Balance")
   openxlsx::writeData(wb, "Balance", as.data.frame(balance))   # clean table at A1 (machine-readable)
 
+  if (!is.null(iv)) {
+    openxlsx::addWorksheet(wb, "Uncertainty")
+    .write_blocks(wb, "Uncertainty", list(
+      `Coefficient-uncertainty envelope (not a probabilistic CI) - see methods.md 9 / hq_calc_interval` =
+        as.data.frame(iv$balance)))
+  }
+
   openxlsx::saveWorkbook(wb, path, overwrite = TRUE)
   invisible(path)
+}
+
+# Normalise a provenance argument (named vector or field/value data frame) to a
+# two-column field/value data frame for the Meta sheet.
+.hq_provenance_df <- function(p) {
+  if (is.data.frame(p)) {
+    if (!all(c("field", "value") %in% names(p))) {
+      stop("provenance data frame needs `field` and `value` columns", call. = FALSE)
+    }
+    data.frame(field = as.character(p$field), value = as.character(p$value),
+               stringsAsFactors = FALSE)
+  } else if (!is.null(names(p)) && all(nzchar(names(p)))) {
+    data.frame(field = names(p), value = as.character(unname(p)), stringsAsFactors = FALSE)
+  } else {
+    stop("provenance must be a named vector or a field/value data frame", call. = FALSE)
+  }
 }
 
 # Write named data.frame blocks stacked down a sheet, each under a label row.

@@ -72,3 +72,35 @@ test_that("works with reaches only (no offsets)", {
   expect_false("Offsets" %in% openxlsx::getSheetNames(p))
   expect_true(hq_verify_workbook(p)$ok)
 })
+
+test_that("provenance rows are recorded on the Meta sheet (t78)", {
+  reaches <- data.frame(area_m2 = 1000, quality = 0.6, severity = 1, impact_type = "permanent")
+  p <- tempfile(fileext = ".xlsx")
+  hq_write_workbook(reaches, NULL, p, provenance = c(
+    quality_method = "remote_sensing", classifier_version = "0.1.0-prototype-synthetic"))
+  meta <- openxlsx::read.xlsx(p, sheet = "Meta")
+  expect_true("classifier_version" %in% meta$field)
+  expect_equal(meta$value[meta$field == "quality_method"], "remote_sensing")
+  expect_true(hq_verify_workbook(p)$ok)                 # Balance sheet still verifies
+  # a field/value data frame works too
+  hq_write_workbook(reaches, NULL, p,
+                    provenance = data.frame(field = "map_version", value = "v0.1"))
+  expect_true("map_version" %in% openxlsx::read.xlsx(p, sheet = "Meta")$field)
+  expect_error(.hq_provenance_df(data.frame(x = 1)), "field")
+  expect_error(.hq_provenance_df(c("no name")), "named vector")
+})
+
+test_that("interval = TRUE adds an Uncertainty sheet without disturbing verify (t78/t36)", {
+  reaches <- data.frame(area_m2 = 1000, quality = 0.5, severity = 0.5, impact_type = "permanent",
+                        severity_low = 0.4, severity_high = 0.7)
+  p <- tempfile(fileext = ".xlsx")
+  hq_write_workbook(reaches, NULL, p, interval = TRUE)
+  expect_true("Uncertainty" %in% openxlsx::getSheetNames(p))
+  unc <- openxlsx::read.xlsx(p, sheet = "Uncertainty", startRow = 2)
+  expect_true(all(c("net_low", "net_high", "no_net_loss_robust") %in% names(unc)))
+  expect_true(hq_verify_workbook(p)$ok)                 # point Balance sheet unaffected
+  # passing a prebuilt hq_interval object is equivalent
+  iv <- hq_calc_interval(reaches)
+  hq_write_workbook(reaches, NULL, p, interval = iv)
+  expect_true("Uncertainty" %in% openxlsx::getSheetNames(p))
+})

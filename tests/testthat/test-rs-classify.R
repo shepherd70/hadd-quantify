@@ -129,3 +129,40 @@ test_that("hq_reaches_from_rs refuses an unstamped layer", {
     hq_reaches_from_rs(footprint, classified_layer(classifier_version = NULL)),
     "classifier_version")
 })
+
+## ---- hq_rs_quality_bounds (condition-tier CI -> quality range) -------------
+
+test_that("tier probabilities map to a quality point + plausible-tier range", {
+  prob <- rbind(
+    confident_mod = c(High = 0.05, Moderate = 0.85, Low = 0.10, Negligible = 0.00),
+    mod_or_low    = c(High = 0.00, Moderate = 0.50, Low = 0.40, Negligible = 0.10),
+    high_or_mod   = c(High = 0.45, Moderate = 0.45, Low = 0.10, Negligible = 0.00))
+  qb <- hq_rs_quality_bounds(prob, habitat_type = c("run", "run", "run"), threshold = 0.15)
+  # run base = 0.50; anchors High 1.0 / Moderate 0.65 / Low 0.35
+  expect_equal(qb$quality, c(0.50 * 0.65, 0.50 * 0.65, 0.50 * 1.00))   # argmax tier
+  expect_equal(qb$quality_low, c(0.50 * 0.65, 0.50 * 0.35, 0.50 * 0.65)) # min plausible
+  expect_equal(qb$quality_high, c(0.50 * 0.65, 0.50 * 0.65, 0.50 * 1.00)) # max plausible
+  expect_true(all(qb$quality_low <= qb$quality & qb$quality <= qb$quality_high))
+})
+
+test_that("hq_rs_quality_bounds validates its inputs", {
+  ok <- matrix(c(0.2, 0.8), 1, dimnames = list(NULL, c("Moderate", "High")))
+  expect_error(hq_rs_quality_bounds(matrix(0.5, 1, 1), "run"), "column names")
+  bad <- matrix(0.5, 1, 2, dimnames = list(NULL, c("Moderate", "Pristine")))
+  expect_error(hq_rs_quality_bounds(bad, "run"), "vocabulary")
+  expect_error(hq_rs_quality_bounds(ok, c("run", "run")), "one row per")
+  expect_error(hq_rs_quality_bounds(ok, "lava_tube"), "unknown habitat_type")
+})
+
+test_that("quality bounds feed hq_calc_interval end to end", {
+  prob <- rbind(c(High = 0.0, Moderate = 0.5, Low = 0.4, Negligible = 0.1))
+  qb <- hq_rs_quality_bounds(prob, "run")
+  reach <- cbind(
+    data.frame(area_m2 = 1000, severity = 1, impact_type = "permanent"), qb)
+  iv <- hq_calc_interval(reach)
+  b <- iv$balance[1, ]
+  expect_equal(b$total_loss_base, 1000 * qb$quality * 100)
+  expect_equal(b$total_loss_low, 1000 * qb$quality_low * 100)      # Low-tier corner
+  expect_equal(b$total_loss_high, 1000 * qb$quality_high * 100)    # Moderate-tier corner
+  expect_true(b$total_loss_low < b$total_loss_high)                # uncertainty is carried
+})

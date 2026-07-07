@@ -225,3 +225,56 @@ hq_rs_accuracy <- function(observed, predicted, classes = NULL,
   }
   out
 }
+
+#' Quality range from classifier condition-tier probabilities
+#'
+#' Turns a two-stage classifier's Stage-2 condition-tier probabilities into a
+#' `quality` / `quality_low` / `quality_high` triple per object, so classification
+#' uncertainty flows into [hq_calc_interval()] (methods.md 4.5; the plan's "a condition-tier
+#' confidence interval becomes a quality range becomes an HU.yr range"). The point
+#' `quality` uses the most-probable (argmax) tier; the range spans every *plausible* tier
+#' (probability >= `threshold`, always including the argmax), each scored on the locked
+#' condition anchors x the habitat-type base value -- a conservative envelope, consistent
+#' with how [hq_calc_interval()] treats the documented coefficient ranges.
+#'
+#' @param prob A numeric matrix of tier probabilities: one row per object, one column per
+#'   tier, with column names drawn from [hq_quality_tiers]`$tier`. Rows need not sum to 1.
+#' @param habitat_type Habitat type per object (one of [hq_habitat_base]`$habitat_type`).
+#' @param threshold Minimum probability for a tier to count as plausible (default 0.15).
+#' @param base,tiers Locked habitat-base and condition-tier tables (defaults shipped).
+#' @return A data frame with `quality`, `quality_low`, `quality_high` (one row per object),
+#'   ready to bind onto a reaches table for [hq_calc_interval()].
+#' @seealso [hq_calc_interval()], [hq_quality_range()]
+#' @export
+hq_rs_quality_bounds <- function(prob, habitat_type, threshold = 0.15,
+                                 base = hq_habitat_base, tiers = hq_quality_tiers) {
+  prob <- as.matrix(prob)
+  if (is.null(colnames(prob))) stop("prob must have tier column names", call. = FALSE)
+  bad <- setdiff(colnames(prob), tiers$tier)
+  if (length(bad)) {
+    stop("prob has tier column(s) outside the locked vocabulary: ",
+         paste(bad, collapse = ", "), call. = FALSE)
+  }
+  if (nrow(prob) != length(habitat_type)) {
+    stop("prob must have one row per habitat_type", call. = FALSE)
+  }
+  bi <- match(habitat_type, base$habitat_type)
+  if (anyNA(bi)) {
+    stop("unknown habitat_type: ",
+         paste(unique(habitat_type[is.na(bi)]), collapse = ", "), call. = FALSE)
+  }
+  cond <- tiers$condition_value[match(colnames(prob), tiers$tier)]   # condition per column
+  bv <- base$base_value[bi]
+  n <- nrow(prob)
+  q <- ql <- qh <- numeric(n)
+  for (i in seq_len(n)) {
+    p <- prob[i, ]
+    amax <- which.max(p)
+    plaus <- which(p >= threshold)
+    if (!(amax %in% plaus)) plaus <- c(plaus, amax)
+    q[i] <- bv[i] * cond[amax]
+    ql[i] <- bv[i] * min(cond[plaus])
+    qh[i] <- bv[i] * max(cond[plaus])
+  }
+  data.frame(quality = q, quality_low = ql, quality_high = qh, row.names = NULL)
+}
