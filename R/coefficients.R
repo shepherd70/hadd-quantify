@@ -1,7 +1,9 @@
-#' Versioned v1.0 coefficient library (calibrated)
+#' Versioned coefficient library (calibrated)
 #'
 #' The shipped, version-stamped coefficient objects, rebuilt reproducibly by
-#' `data-raw/build_coefficients.R` and locked as v1.0 (`1.0.0-calibrated`, t26).
+#' `data-raw/build_coefficients.R`. The v1.0 values were locked at `1.0.0-calibrated`
+#' (t26); library `1.1.0-calibrated` adds the FHAP condition crosswalk
+#' ([hq_fhap_tiers], t21) without changing any v1.0 value.
 #' Each value carries a `provenance_grade` + `source` resolving to
 #' [hq_coefficient_sources]: **`sourced`** (scale/endpoint/ordering stated
 #' directly by a cited source — HEP optimum = 1.0, HEA total service loss = 1.0,
@@ -17,6 +19,8 @@
 #'     (0% headline, 3% companion, D5), recovery model, and reporting units.}
 #'   \item{hq_quality_tiers}{Categorical condition tiers (D3): `tier`,
 #'     `condition_value`, `meaning`.}
+#'   \item{hq_fhap_tiers}{BC FHAP condition crosswalk (§4.1, v1.1): `rating`
+#'     (Good/Fair/Poor), `condition_value`, `meaning`.}
 #'   \item{hq_habitat_base}{Habitat-type base values (D1): `habitat_type`,
 #'     `base_value` (reference type = 1.0), `reference`.}
 #'   \item{hq_severity_tiers}{Severity anchors (D2): `category`, `label`,
@@ -40,6 +44,9 @@ NULL
 
 #' @rdname hq_library
 "hq_quality_tiers"
+
+#' @rdname hq_library
+"hq_fhap_tiers"
 
 #' @rdname hq_library
 "hq_habitat_base"

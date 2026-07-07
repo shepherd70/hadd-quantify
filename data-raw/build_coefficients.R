@@ -1,4 +1,4 @@
-# Build the versioned v1.0 coefficient library (M2: t18/t19/t21/t22/t23/t26-t29).
+# Build the versioned coefficient library (M2: t18/t19/t22/t26-t29; v1.1 adds FHAP, t21).
 #
 # Reproducible rebuild of every shipped coefficient object. Run with:
 #   Rscript data-raw/build_coefficients.R
@@ -20,7 +20,7 @@ suppressWarnings(suppressMessages({
   library(tibble)
 }))
 
-LIBRARY_VERSION <- "1.0.0-calibrated"
+LIBRARY_VERSION <- "1.1.0-calibrated"   # v1.1: adds hq_fhap_tiers (t21); v1.0 values unchanged
 
 stamp <- function(x) {
   attr(x, "library_version") <- LIBRARY_VERSION
@@ -85,6 +85,29 @@ hq_quality_tiers <- stamp(tibble(
                       "severely degraded; minimal residual function"),
   provenance_grade = c("sourced", "calibrated", "calibrated", "calibrated"),
   source = c("S2", "S1;S2;S10", "S1;S2;S10", "S1;S2;S10")
+))
+
+## --- BC FHAP condition crosswalk (t21; methods.md §4.1) — v1.1 addition ------
+# The BC RISC FHAP (S1) is a field-survey procedure that returns a categorical
+# composite habitat rating (Good / Fair / Poor) with NO published 0-1 numbers
+# (docs/coefficient-sourcing-proposal.md). This crosswalk maps that composite rating
+# onto the same [0,1] condition scale the categorical method uses, so a project with
+# FHAP surveys scores Quality = habitat_base x fhap_condition (D1), directly comparable
+# to the categorical method. Grading mirrors hq_quality_tiers:
+#   Good = 1.0 is sourced (HEP optimum, S2; FHAP top/"functioning" class, S1);
+#   Fair 0.50 and Poor 0.15 are calibrated as the CENTRES of the SQT condition bands
+#   (at-risk 0.30-0.70 -> 0.50; not-functioning 0.00-0.30 -> 0.15; edges from S10),
+#   the exact values unpublished and M5-bracketed. Highest -> 1.0, lowest -> floor
+#   (methods.md §4.1). FHAP has no class below Poor; a worse reach uses the categorical
+#   method's Negligible tier.
+hq_fhap_tiers <- stamp(tibble(
+  rating          = c("Good", "Fair", "Poor"),
+  condition_value = c(1.00,   0.50,   0.15),
+  meaning         = c("functioning: at/near reference condition (FHAP top class; SQT 0.70-1.00)",
+                      "at-risk: measurably degraded but functional (SQT band 0.30-0.70)",
+                      "not-functioning: substantially degraded (FHAP floor; SQT 0.00-0.30)"),
+  provenance_grade = c("sourced", "calibrated", "calibrated"),
+  source = c("S1;S2", "S1;S2;S10", "S1;S2;S10")
 ))
 
 ## --- Habitat-type base values (t18; D1 — Quality = type_base x condition) ----
@@ -170,7 +193,7 @@ hq_severity_crosswalk <- stamp(tibble(
 
 ## --- Write artifacts --------------------------------------------------------
 objs <- c("hq_coefficient_sources", "hq_conventions", "hq_quality_tiers",
-          "hq_habitat_base", "hq_severity_tiers", "hq_severity_crosswalk")
+          "hq_fhap_tiers", "hq_habitat_base", "hq_severity_tiers", "hq_severity_crosswalk")
 
 dir.create("data", showWarnings = FALSE)
 dir.create("inst/extdata", showWarnings = FALSE, recursive = TRUE)
@@ -184,8 +207,8 @@ for (nm in objs) {
 # Version manifest (t26 lock).
 hq_library_manifest <- tibble(
   library_version = LIBRARY_VERSION,
-  status          = "locked v1.0 (t26); graded sourced / calibrated / provisional - scales, endpoints and orderings are sourced, intermediate values are calibrations on those (M5-bracketed)",
-  methods_ref     = "docs/methods.md D1-D5; docs/coefficient-sourcing-proposal.md",
+  status          = "v1.1.0: adds the FHAP condition crosswalk (hq_fhap_tiers, t21/methods.md 4.1) to the locked v1.0 coefficients, which are UNCHANGED. Graded sourced / calibrated / provisional - scales, endpoints and orderings are sourced, intermediate values are calibrations on those (M5-bracketed)",
+  methods_ref     = "docs/methods.md D1-D5, 4.1; docs/coefficient-sourcing-proposal.md",
   objects         = paste(objs, collapse = "; ")
 )
 utils::write.csv(hq_library_manifest, "inst/extdata/hq_library_manifest.csv", row.names = FALSE)

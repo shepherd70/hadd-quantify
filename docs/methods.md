@@ -9,7 +9,9 @@ D1–D5 are resolved and applied (see §10). The M2 quality-scoring and severity
 §5.1) are **graded and locked** in the v1.0 library (`1.0.0-calibrated`; MAJ-2 resolved): their 0–1
 scales, endpoints and orderings are sourced, and the intermediate values are documented
 **calibrations** bracketed by the M5 sensitivity sweeps (see `docs/coefficient-sourcing-proposal.md`).
-Any DFO-facing output should still carry the calibration caveat (§9).
+Any DFO-facing output should still carry the calibration caveat (§9). Library `1.1.0-calibrated`
+adds the FHAP condition crosswalk (§4.1, t21) on the same graded basis, leaving every v1.0 value
+unchanged.
 
 This document is the standardization rationale for the HADD quantification tool. It is the
 artifact that travels with project submissions to DFO so that a regulator can audit:
@@ -197,8 +199,27 @@ addition, not part of the v1.0 supported set.
 
 For projects with field habitat surveys, the BC Resources Inventory Committee FHAP scoring
 grid rates habitat attributes (cover, substrate, pool/riffle structure, bank stability,
-etc.). The tool maps the composite FHAP rating onto [0, 1] via a documented lookup
-(M2 deliverable). Highest rating → 1.0; lowest → the floor value in the lookup.
+etc.) and returns a categorical **composite habitat rating**. FHAP is purely categorical —
+Good / Fair / Poor, with no published 0–1 numbers (see `docs/coefficient-sourcing-proposal.md`).
+The tool maps that composite rating onto the same `[0, 1]` **condition** scale the categorical
+method uses and combines it with the habitat-type base value (D1): `Quality = base_value ×
+fhap_condition`. This is implemented as `hq_quality_fhap(rating, habitat_type)` and shipped in
+the versioned library as `hq_fhap_tiers` (**library v1.1**, tracker t21):
+
+| FHAP rating | Condition | SQT band (S10) | Grade |
+| --- | --- | --- | --- |
+| Good | 1.00 | functioning (0.70–1.00) | sourced (HEP optimum; FHAP top class) |
+| Fair | 0.50 | at-risk (0.30–0.70) | calibrated (band centre) |
+| Poor | 0.15 | not-functioning (0.00–0.30) | calibrated (band centre; FHAP floor) |
+
+Highest rating → 1.0; lowest → the floor (0.15). `Good = 1.00` is sourced (the HEP optimum, the
+same anchor as the categorical `High`); `Fair` and `Poor` are calibrated as the **centres of the
+Stream Quantification Tool condition bands** [S10], so the exact values are unpublished and
+M5-bracketed (carry the calibration caveat on any DFO-facing output; §9). FHAP has no class below
+Poor — a reach worse than not-functioning is scored with the categorical method's `Negligible`
+tier (§4.2). Because both methods resolve `Quality = base × condition` on one `[0, 1]` scale, a
+`Good` FHAP reach and a `High` categorical reach of the same type agree at the reference ceiling,
+keeping the two methods directly comparable (the method is recorded per project; §4.4).
 
 ### 4.2 Categorical tiers
 

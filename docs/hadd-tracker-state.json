@@ -80,8 +80,8 @@
     "notes": "R package skeleton in place: DESCRIPTION, NAMESPACE + man/ (PR #1, 8c9d36e), LICENSE, plus renv.lock + R-CMD-check CI (PR #7, 1411ec2). Initial scaffold 933979c."
   },
   "t21": {
-    "status": "not-started",
-    "notes": "FHAP method not built — needs the BC RIC/RISC FHAP scoring-grid source to build the composite-rating -> [0,1] condition crosswalk (× habitat base value, D1). Placement defined in quality-lookup-candidates.md §3."
+    "status": "complete",
+    "notes": "FHAP method BUILT (v1.1). hq_quality_fhap(rating, habitat_type) (R/quality.R) mirrors hq_quality_categorical: Quality = habitat_base x fhap_condition (D1). New versioned table hq_fhap_tiers (build_coefficients.R): FHAP Good/Fair/Poor -> 1.00/0.50/0.15, mapped to the SQT condition bands (functioning/at-risk/not-functioning); Good=1.0 sourced (HEP optimum, like categorical High), Fair/Poor calibrated (SQT band centres). Library minor-bumped 1.0.0 -> 1.1.0-calibrated (no v1.0 value changed; all objects re-stamped, workbook template rebuilt with an FHAP Coefficients block). Docs: methods.md 4.1 filled in, coefficient-sourcing-proposal.md 4b, CHANGELOG. Tests: test-quality.R + test-library.R (243 total pass); R CMD check clean. FHAP is now a comparable third method alongside categorical (partly advances t47; the dedicated selectable-method Excel sheet + HSI t23 still remain)."
   },
   "t22": {
     "status": "complete",

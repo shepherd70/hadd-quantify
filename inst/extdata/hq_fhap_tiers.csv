@@ -1,0 +1,4 @@
+"rating","condition_value","meaning","provenance_grade","source"
+"Good",1,"functioning: at/near reference condition (FHAP top class; SQT 0.70-1.00)","sourced","S1;S2"
+"Fair",0.5,"at-risk: measurably degraded but functional (SQT band 0.30-0.70)","calibrated","S1;S2;S10"
+"Poor",0.15,"not-functioning: substantially degraded (FHAP floor; SQT 0.00-0.30)","calibrated","S1;S2;S10"
