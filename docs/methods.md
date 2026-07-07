@@ -189,7 +189,9 @@ Quality) rather than adding a fifth `P_rel` factor. The tool supports three inte
 so that the user can match the method to the data available for a given project. **The method is
 chosen per project, recorded on every output, and held constant across all reaches within a
 project** — mixing methods within one assessment is not permitted, because it would break the
-internal comparability the tool exists to provide.
+internal comparability the tool exists to provide. A fourth, remotely-sensed input method
+(§4.5) feeds the same categorical machinery and is described below; it is a post-v1.0
+addition, not part of the v1.0 supported set.
 
 ### 4.1 BC FHAP (Fish Habitat Assessment Procedure)
 
@@ -234,18 +236,36 @@ habitat-unit basis (§2).
 
 Every workbook and every engine output records which method produced each `Quality` value.
 The M5 sensitivity report runs identical inputs through all three methods to quantify the
-spread attributable to method choice.
+spread attributable to method choice. The remote-sensing path (§4.5) additionally stamps
+`quality_method = "remote_sensing"` and the `classifier_version` onto the reaches
+(`hq_reaches_from_rs()`), so the model of record travels with the result.
 
-### 4.5 Remote-sensing classification (proposed — M8, out of scope for v1.0)
+### 4.5 Remote-sensing classification (M8 — integration path built; post-v1.0)
 
-A fourth quality-input method is planned for a future milestone (M8): deriving each reach's
-`habitat_type` and condition `tier` from remote-sensing data (satellite / UAV optical + LiDAR) with a
+A fourth quality-input method derives each reach's `habitat_type` and condition `tier` (or a
+continuous 0–1 condition) from remote-sensing data (satellite / UAV optical + LiDAR) with a
 machine-learning classifier, in place of — or alongside — a field survey. It feeds the **same
 categorical machinery as §4.2** (`Quality = type_base × condition`), so it introduces no new engine
-term, and it is subject to the same version-stamping, graded provenance, and accuracy / uncertainty
-reporting as the coefficient library. It is **specified in
-`docs/remote-sensing-habitat-classification-plan.md` and is out of scope for v1.0** — the three
-methods above remain the supported set. See tracker milestone M8 (t73–t79).
+term.
+
+As of M8 Phase 5 the *integration path* is built and tested (`R/rs_classify.R`). A classified `sf`
+layer is admitted through `hq_rs_validate_layer()` — which enforces the same defensibility bar as the
+coefficient library (a projected/metric CRS, class labels drawn from the locked v1.0 vocabulary, and a
+`classifier_version` stamp) — after which `hq_reaches_from_rs()` runs the existing GIS path
+(`hq_reaches_from_sf()` → `calc_hadd()`), recording the method and classifier version (§4.4). Accuracy
+is reported with `hq_rs_accuracy()`: confusion matrix, producer/user accuracy, Pontius & Millones
+(2011) disagreement in place of kappa, and Olofsson et al. (2014) area-adjusted area with confidence
+intervals. The classifier itself (a two-stage OBIA + Random Forest) is trained out-of-package in
+`data-raw/build_habitat_classifier.R` and version-stamped in
+`inst/extdata/hq_classifier_manifest.csv`, exactly as the coefficient library is built and locked.
+
+**Scope and status.** The classifier shipped to date is a **synthetic prototype**
+(`0.1.0-prototype-synthetic`, n = 24 surrogate surveys) that exercises the pipeline end to end; it is
+**not a fielded model**, and remote sensing remains **out of scope for v1.0** — the three field methods
+above are the supported set. Its classes inherit the library's provenance grading (`sourced` /
+`calibrated` / `provisional`) and carry the calibration caveat on any DFO-facing output (§9). Full
+specification and roadmap: `docs/remote-sensing-habitat-classification-plan.md`; tracker milestone M8
+(t73–t79).
 
 ## 5. Severity multipliers
 
@@ -432,6 +452,15 @@ Standardization depends on a single, locked source of lookups and conventions:
 - **Quality-method dependence.** The three §4 methods can return different `Quality` values
   for the same reach; the method is recorded per project and the M5 report quantifies the
   resulting spread, but cross-project comparisons are strictly valid only within a method.
+- **Remote-sensing classification (§4.5) is a post-v1.0 prototype.** The M8 integration path is
+  built and tested, but the classifier shipped to date is trained on synthetic data
+  (`0.1.0-prototype-synthetic`); it must be refit and its accuracy assessed on field-verified labels
+  before any operational use. Classification error is an *additional* uncertainty source on top of the
+  coefficient uncertainty above; it is to be propagated into the HU·yr result through the M3 range
+  machinery (tracker t36) — a condition-tier confidence interval becoming a quality range becoming an
+  HU·yr range — rather than a bolt-on. Note that the M5 finding stands: coefficient uncertainty already
+  dominates the result swing (~80%), so classification precision has bounded leverage on the final
+  number.
 - **Habitat-services framing.** The metric measures habitat *value* (area × suitability ×
   time), not site-measured fish production. This is the HEP/HEA convention and is the
   intended basis, but absolute biological production is not estimated; where a production
