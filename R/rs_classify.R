@@ -226,6 +226,121 @@ hq_rs_accuracy <- function(observed, predicted, classes = NULL,
   out
 }
 
+#' Area of applicability of a remote-sensing classifier (extrapolation mask)
+#'
+#' Flags where a classifier's predictions are extrapolations -- feature-space
+#' locations dissimilar to anything in the training sample -- following Meyer &
+#' Pebesma (2021). Predictions outside the area of applicability (AOA) carry no
+#' reliable accuracy guarantee and should be masked or field-verified before their
+#' `Quality` is trusted by the engine (M8 Phase 4, t77). The method is
+#' model-agnostic: it needs only the training and prediction feature tables and,
+#' optionally, the model's variable-importance weights.
+#'
+#' For each prediction object the **dissimilarity index** (DI) is the minimum
+#' distance to any training object in weighted, standardized feature space,
+#' normalized by the mean pairwise distance among training objects. The AOA
+#' threshold is the outlier-adjusted upper whisker (`Q3 + 1.5 * IQR`) of the
+#' training objects' own leave-one-out DI; a prediction is inside the AOA when its
+#' DI does not exceed the threshold. Because DI is normalized by the training-
+#' distance scale, it is invariant to the overall magnitude of `weights` -- only
+#' the relative variable importances matter.
+#'
+#' @param train A numeric matrix or data frame of training features (rows =
+#'   training objects, columns = predictors). Zero-variance predictors are dropped
+#'   with a warning (their standardization is undefined).
+#' @param newdata A numeric matrix or data frame of prediction features with the
+#'   same predictor columns as `train`.
+#' @param weights Optional named numeric variable-importance weights (names =
+#'   predictor columns), or a positional vector one-per-predictor. Default: equal
+#'   weights. Only relative magnitudes matter.
+#' @param threshold Optional numeric AOA threshold; by default derived from the
+#'   training leave-one-out DI as `Q3 + 1.5 * IQR`.
+#' @return A list with `di` (per-`newdata` dissimilarity index), `aoa` (logical;
+#'   `TRUE` = inside the area of applicability), `threshold`, and `di_train` (the
+#'   training leave-one-out DI). `sum(!aoa)` counts the extrapolating objects.
+#' @references Meyer, H. & Pebesma, E. (2021) Predicting into unknown space?
+#'   Estimating the area of applicability of spatial prediction models. Methods
+#'   Ecol. Evol. 12:1620-1633.
+#' @seealso [hq_rs_accuracy()], [hq_rs_validate_layer()]
+#' @export
+hq_rs_aoa <- function(train, newdata, weights = NULL, threshold = NULL) {
+  train <- as.matrix(train)
+  newdata <- as.matrix(newdata)
+  if (!is.numeric(train) || !is.numeric(newdata)) {
+    stop("train and newdata must be numeric", call. = FALSE)
+  }
+  if (anyNA(train) || anyNA(newdata)) {
+    stop("train and newdata must not contain NA", call. = FALSE)
+  }
+  cn <- colnames(train)
+  if (!is.null(cn) && !is.null(colnames(newdata))) {
+    if (!identical(cn, colnames(newdata))) {
+      stop("train and newdata must have the same predictor columns", call. = FALSE)
+    }
+  } else if (ncol(train) != ncol(newdata)) {
+    stop("train and newdata must have the same number of predictors", call. = FALSE)
+  }
+  if (nrow(train) < 2L) stop("need at least two training objects", call. = FALSE)
+
+  sdv <- apply(train, 2, stats::sd)
+  if (any(sdv == 0)) {
+    drop <- sdv == 0
+    lab <- if (!is.null(cn)) cn[drop] else which(drop)
+    warning("dropping zero-variance predictor(s): ", paste(lab, collapse = ", "),
+            call. = FALSE)
+    train <- train[, !drop, drop = FALSE]
+    newdata <- newdata[, !drop, drop = FALSE]
+    sdv <- sdv[!drop]
+  }
+  if (!ncol(train)) stop("no usable (non-constant) predictors", call. = FALSE)
+
+  ctr <- colMeans(train)
+  st <- scale(train, center = ctr, scale = sdv)      # standardize on TRAINING stats
+  sn <- scale(newdata, center = ctr, scale = sdv)
+
+  w <- rep(1, ncol(train))
+  if (!is.null(weights)) {
+    if (!is.null(names(weights)) && !is.null(colnames(train))) {
+      w <- weights[colnames(train)]
+      if (anyNA(w)) {
+        stop("weights missing for predictor(s): ",
+             paste(colnames(train)[is.na(w)], collapse = ", "), call. = FALSE)
+      }
+    } else if (length(weights) == ncol(train)) {
+      w <- as.numeric(weights)
+    } else {
+      stop("weights must have one value per predictor", call. = FALSE)
+    }
+    if (any(w < 0)) stop("weights must be non-negative", call. = FALSE)
+  }
+  sw <- sqrt(as.numeric(w))                          # sqrt-weight coords -> w in sq. distance
+  st <- sweep(st, 2, sw, "*")
+  sn <- sweep(sn, 2, sw, "*")
+
+  dt <- as.matrix(stats::dist(st))
+  mean_pair <- mean(dt[upper.tri(dt)])
+  if (mean_pair == 0) {
+    stop("training objects are all identical; dissimilarity is undefined", call. = FALSE)
+  }
+  diag(dt) <- Inf
+  di_train <- apply(dt, 1, min) / mean_pair          # leave-one-out nearest neighbour
+  names(di_train) <- rownames(train)
+
+  if (is.null(threshold)) {
+    qq <- stats::quantile(di_train, c(0.25, 0.75), names = FALSE)
+    threshold <- qq[2] + 1.5 * (qq[2] - qq[1])
+  }
+
+  di <- numeric(nrow(sn))
+  for (k in seq_len(nrow(sn))) {
+    di[k] <- min(sqrt(colSums((t(st) - sn[k, ])^2))) / mean_pair
+  }
+  names(di) <- rownames(newdata)
+
+  list(di = di, aoa = di <= threshold,
+       threshold = as.numeric(threshold), di_train = di_train)
+}
+
 #' Quality range from classifier condition-tier probabilities
 #'
 #' Turns a two-stage classifier's Stage-2 condition-tier probabilities into a
