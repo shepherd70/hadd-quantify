@@ -5,12 +5,13 @@
 \alias{hq_library}
 \alias{hq_conventions}
 \alias{hq_quality_tiers}
+\alias{hq_fhap_tiers}
 \alias{hq_habitat_base}
 \alias{hq_severity_tiers}
 \alias{hq_severity_crosswalk}
 \alias{hq_coefficient_sources}
 \alias{hq_library_manifest}
-\title{Versioned v1.0 coefficient library (calibrated)}
+\title{Versioned coefficient library (calibrated)}
 \format{
 Tibbles:
 \describe{
@@ -18,6 +19,8 @@ Tibbles:
 (0\% headline, 3\% companion, D5), recovery model, and reporting units.}
 \item{hq_quality_tiers}{Categorical condition tiers (D3): \code{tier},
 \code{condition_value}, \code{meaning}.}
+\item{hq_fhap_tiers}{BC FHAP condition crosswalk (§4.1, v1.1): \code{rating}
+(Good/Fair/Poor), \code{condition_value}, \code{meaning}.}
 \item{hq_habitat_base}{Habitat-type base values (D1): \code{habitat_type},
 \code{base_value} (reference type = 1.0), \code{reference}.}
 \item{hq_severity_tiers}{Severity anchors (D2): \code{category}, \code{label},
@@ -27,12 +30,14 @@ activities with \code{severity_default}/\code{severity_low}/\code{severity_high}
 \code{duration_basis}.}
 \item{hq_coefficient_sources}{Citation register (MAJ-2): \code{source_id} →
 \code{citation} for every published source the coefficients draw on.}
-\item{hq_library_manifest}{Version-of-record manifest (t26).}
+\item{hq_library_manifest}{Version-of-record manifest.}
 }
 
 An object of class \code{tbl_df} (inherits from \code{tbl}, \code{data.frame}) with 6 rows and 5 columns.
 
 An object of class \code{tbl_df} (inherits from \code{tbl}, \code{data.frame}) with 4 rows and 5 columns.
+
+An object of class \code{tbl_df} (inherits from \code{tbl}, \code{data.frame}) with 3 rows and 5 columns.
 
 An object of class \code{tbl_df} (inherits from \code{tbl}, \code{data.frame}) with 12 rows and 5 columns.
 
@@ -45,7 +50,7 @@ An object of class \code{tbl_df} (inherits from \code{tbl}, \code{data.frame}) w
 An object of class \code{tbl_df} (inherits from \code{tbl}, \code{data.frame}) with 1 rows and 4 columns.
 }
 \source{
-Calibrated v1.0 defaults graded against \link{hq_coefficient_sources}; see
+Calibrated defaults graded against \link{hq_coefficient_sources}; see
 \code{docs/coefficient-sourcing-proposal.md}, \code{docs/methods.md},
 \code{docs/quality-categorical-tiers.md}, \code{docs/severity-mapping.md}.
 }
@@ -53,6 +58,8 @@ Calibrated v1.0 defaults graded against \link{hq_coefficient_sources}; see
 hq_conventions
 
 hq_quality_tiers
+
+hq_fhap_tiers
 
 hq_habitat_base
 
@@ -66,8 +73,10 @@ hq_library_manifest
 }
 \description{
 The shipped, version-stamped coefficient objects, rebuilt reproducibly by
-\code{data-raw/build_coefficients.R} and locked as v1.0 (\code{1.0.0-calibrated},
-t26). Each value carries a \code{provenance_grade} + \code{source} resolving to
+\code{data-raw/build_coefficients.R}. The v1.0 values were locked at
+\code{1.0.0-calibrated} (t26); library \code{1.1.0-calibrated} adds the FHAP condition
+crosswalk (\link{hq_fhap_tiers}, t21) without changing any v1.0 value. Each value
+carries a \code{provenance_grade} + \code{source} resolving to
 \link{hq_coefficient_sources}: \strong{sourced} (scale/endpoint/ordering stated
 directly by a cited source — HEP optimum = 1.0, HEA total service loss = 1.0, the
 0.50 mid-severity anchor, the Bisson type set, the Nickelson ordering),

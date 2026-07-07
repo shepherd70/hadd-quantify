@@ -1,6 +1,7 @@
 # Coefficient Sourcing Proposal (MAJ-2)
 
-**Status:** **RESOLVED — library locked v1.0 (`1.0.0-calibrated`, t26).** This resolves audit finding
+**Status:** **RESOLVED — v1.0 coefficients locked (`1.0.0-calibrated`, t26); library now `1.1.0-calibrated`
+(adds the FHAP crosswalk §4b, t21 — no v1.0 value changed).** This resolves audit finding
 **MAJ-2** (the v1.0 coefficients were uncited). The lock research (July 2026) read the cited sources
 directly and established a load-bearing finding: **the published sources fix the 0–1 scales, the
 endpoints, and the habitat ordering — but not the specific intermediate values.** No source contains a
@@ -81,6 +82,16 @@ turns out to be purely categorical (Poor/Fair/Good, no numbers) and the SQT [S10
 the FHAP tiers, not extracted values. They sit sensibly against the SQT bands (Moderate ≈ at-risk, Low near
 the at-risk floor, Negligible in not-functioning) and are M5-bracketed.
 
+### 4b. FHAP condition crosswalk (§4.1) — **Good sourced; Fair / Poor calibrated** *(v1.1, t21)*
+`hq_fhap_tiers` maps the FHAP categorical composite rating (Good / Fair / Poor) onto the same 0–1
+condition scale. FHAP [S1] is purely categorical with **no published numbers**, so — exactly as for the
+categorical tiers — the mapping is graded, not extracted. **Good = 1.0 is sourced** (the HEP optimum
+[S2]; the FHAP "functioning" top class), the same anchor as categorical `High`. **Fair = 0.50 and
+Poor = 0.15 are calibrated** as the **centres of the SQT condition bands** [S10] (at-risk 0.30–0.70 →
+0.50; not-functioning 0.00–0.30 → 0.15). This puts the three FHAP classes one-per-SQT-band and keeps
+FHAP reconcilable with the categorical tiers (Good = High = 1.0; Fair mid at-risk; Poor mid
+not-functioning). No v1.0 value changed; the library minor-versions to `1.1.0-calibrated`.
+
 ### 5. Severity multipliers (D2) — **endpoints + 0.50 sourced; 0.75 / 0.25 calibrated** *(lock outcome)*
 `Severity` = **fraction of habitat service/function lost** — HEA's relative service loss [S9] and the Stream
 Functions "functional loss = change in condition" [S10], with category logic from Pathways of Effects [A3].
@@ -106,6 +117,8 @@ As built by `data-raw/build_coefficients.R` (mirrored in `inst/extdata/*.csv`):
 | `groundwater_channel`, `spawning_gravels` | provisional | [S6] / [S5],[S6] | no value basis / different axis |
 | `hq_quality_tiers` High = 1.0 | sourced | [S2] | HEP optimum |
 | `hq_quality_tiers` Mod / Low / Neg | calibrated | [S1],[S2],[S10] | HEP scale × FHAP tiers |
+| `hq_fhap_tiers` Good = 1.0 | sourced | [S1],[S2] | HEP optimum; FHAP top class (v1.1) |
+| `hq_fhap_tiers` Fair / Poor | calibrated | [S1],[S2],[S10] | SQT band centres (v1.1) |
 | severity Destruction = 1.0, moderate = 0.50 | sourced | [S9],[S10],[A3] | HEA endpoint + worked value |
 | severity severe / minor + crosswalk | calibrated | [S9],[S10],[A3] | SQT-band representative points |
 

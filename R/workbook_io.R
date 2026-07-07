@@ -59,6 +59,7 @@ hq_write_workbook <- function(reaches, offsets = NULL, path, conventions = hq_co
   .write_blocks(wb, "Coefficients", list(
     `Library version` = data.frame(coefficient_library_version = ver),
     `Quality condition tiers` = as.data.frame(hq_quality_tiers),
+    `FHAP condition crosswalk` = as.data.frame(hq_fhap_tiers),
     `Severity tiers` = as.data.frame(hq_severity_tiers),
     `Habitat-type base values` = as.data.frame(hq_habitat_base)))
 

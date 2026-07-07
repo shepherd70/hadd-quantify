@@ -9,6 +9,16 @@ in lockstep with the package version.
 ## [Unreleased]
 
 ### Added
+- **FHAP quality method — coefficient library `1.1.0-calibrated` (t21, v1.1).** Adds the third
+  quality-scoring method (`methods.md` §4.1): `hq_quality_fhap(rating, habitat_type)` maps a BC RISC
+  FHAP composite rating (Good/Fair/Poor) onto the `[0, 1]` condition scale and combines it with the
+  habitat-type base value (`Quality = base × fhap_condition`, D1), directly comparable to the
+  categorical method. Shipped as the versioned `hq_fhap_tiers` table: **Good = 1.00** *sourced* (HEP
+  optimum; FHAP top class), **Fair = 0.50** and **Poor = 0.15** *calibrated* as the centres of the SQT
+  condition bands (at-risk 0.30–0.70; not-functioning 0.00–0.30). The library minor-versions to
+  `1.1.0-calibrated` — **no v1.0 value changed**; every shipped object is re-stamped and the workbook
+  template rebuilt in lockstep (`hq_write_workbook()` now writes an FHAP block on the Coefficients
+  sheet). Rationale in `docs/coefficient-sourcing-proposal.md` §4b.
 - **M2 coefficient library locked — v1.0 (`1.0.0-calibrated`, t26).** The lock research read the cited
   sources directly and found they fix the 0–1 scales, endpoints and orderings but **not** the specific
   intermediate values (no per-tier or per-habitat weight table is published). Each value is therefore

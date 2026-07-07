@@ -14,6 +14,6 @@
 # Shipped library tables used as default arguments / inside functions; declare them
 # so R CMD check does not read them as undefined globals.
 utils::globalVariables(c(
-  "hq_conventions", "hq_quality_tiers", "hq_habitat_base", "hq_severity_tiers",
-  "hq_severity_crosswalk"
+  "hq_conventions", "hq_quality_tiers", "hq_fhap_tiers", "hq_habitat_base",
+  "hq_severity_tiers", "hq_severity_crosswalk"
 ))

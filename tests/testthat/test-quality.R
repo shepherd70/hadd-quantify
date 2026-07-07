@@ -21,3 +21,22 @@ test_that("categorical quality uses the versioned library tables", {
   expect_error(hq_quality_categorical("High", "lagoon"))       # unknown habitat
   expect_error(hq_quality_categorical("Pristine", "run"))      # unknown tier
 })
+
+test_that("FHAP quality maps Good/Fair/Poor x habitat base (v1.1, t21)", {
+  expect_equal(hq_quality_fhap("Good", "side_channel"), 1.00)         # 1.00 x 1.00
+  expect_equal(hq_quality_fhap("Good", "riffle"), 0.45)               # 0.45 x 1.00
+  expect_equal(hq_quality_fhap("Fair", "run"), 0.50 * 0.50)           # 0.25
+  expect_equal(hq_quality_fhap("Poor", "side_channel"), 0.15)         # 1.00 x 0.15 (floor)
+  # vectorised
+  expect_equal(hq_quality_fhap(c("Good", "Poor"), c("run", "run")),
+               c(0.50 * 1.00, 0.50 * 0.15))
+  expect_error(hq_quality_fhap("Excellent", "run"), "unknown FHAP rating")
+  expect_error(hq_quality_fhap("Good", "lagoon"), "unknown habitat_type")
+})
+
+test_that("FHAP and categorical methods sit on one comparable [0,1] scale", {
+  # both resolve Quality = habitat_base x condition, so a Good FHAP reach and a High
+  # categorical reach of the same type agree at the reference ceiling
+  expect_equal(hq_quality_fhap("Good", "scour_pool"),
+               hq_quality_categorical("High", "scour_pool"))
+})
