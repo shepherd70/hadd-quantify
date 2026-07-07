@@ -40,3 +40,39 @@ test_that("FHAP and categorical methods sit on one comparable [0,1] scale", {
   expect_equal(hq_quality_fhap("Good", "scour_pool"),
                hq_quality_categorical("High", "scour_pool"))
 })
+
+test_that("hq_si_curve interpolates and clamps a published SI curve (t23)", {
+  # triangular depth curve peaking at 0.4 m
+  x <- c(0, 0.4, 1.2); si <- c(0, 1, 0)
+  expect_equal(hq_si_curve(0.4, x, si), 1)                     # peak
+  expect_equal(hq_si_curve(0.2, x, si), 0.5)                   # rising midpoint
+  expect_equal(hq_si_curve(0.8, x, si), 0.5)                   # falling midpoint
+  expect_equal(hq_si_curve(c(-1, 2), x, si), c(0, 0))          # clamped outside range (rule 2)
+  expect_equal(hq_si_curve(c(0.2, 0.4, 0.8), x, si), c(0.5, 1, 0.5))  # vectorised
+  expect_error(hq_si_curve(0.5, x = c(0, 0, 1), si = c(0, 1, 0)), "strictly increasing")
+  expect_error(hq_si_curve(0.5, x = c(0, 1), si = c(0, 1.4)), "\\[0, 1\\]")
+})
+
+test_that("hq_quality_hsi is the (optionally weighted) geometric mean, used directly (t23)", {
+  expect_equal(hq_quality_hsi(c(0.8, 0.6, 0.9)), (0.8 * 0.6 * 0.9)^(1 / 3))
+  expect_equal(hq_quality_hsi(c(1, 1, 1)), 1)                  # reference habitat
+  expect_equal(hq_quality_hsi(c(0.8, 0.0, 0.9)), 0)           # a limiting factor zeroes it
+  # weighted geometric mean
+  expect_equal(hq_quality_hsi(c(0.5, 0.8), weights = c(3, 1)), (0.5^3 * 0.8)^(1 / 4))
+  # matrix -> one composite per reach (row)
+  m <- rbind(c(0.8, 0.6, 0.9), c(1, 1, 1))
+  expect_equal(hq_quality_hsi(m), c((0.8 * 0.6 * 0.9)^(1 / 3), 1))
+  expect_error(hq_quality_hsi(c(0.8, 1.2)), "\\[0, 1\\]")
+  expect_error(hq_quality_hsi(c(0.8, NA)), "NA")
+  expect_error(hq_quality_hsi(c(0.5, 0.8), weights = c(1, 1, 1)), "length must match")
+  expect_error(hq_quality_hsi(c(0.5, 0.8), weights = c(1, 0)), "weights")
+})
+
+test_that("HSI quality feeds calc_hadd directly (no base-value multiply, D1)", {
+  # per-variable SIs -> composite HSI -> the reach `quality` column
+  q <- hq_quality_hsi(c(hq_si_curve(0.35, c(0, 0.4, 1.2), c(0, 1, 0)),  # depth
+                        0.7, 0.8))                                        # velocity, cover
+  reach <- data.frame(area_m2 = 1000, quality = q, severity = 1, impact_type = "permanent")
+  out <- calc_hadd(reach)
+  expect_equal(attr(out, "total_hu_yr"), 1000 * q * 100)      # permanent, 100-yr horizon
+})

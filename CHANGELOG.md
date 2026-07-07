@@ -9,6 +9,15 @@ in lockstep with the package version.
 ## [Unreleased]
 
 ### Added
+- **HSI quality method (t23, v1.1).** Completes the three-method set (`methods.md` §4.3):
+  `hq_si_curve(value, x, si)` reads a published suitability-index curve at a measured variable value
+  by clamped linear interpolation of its breakpoints, and `hq_quality_hsi(si, weights)` returns the
+  (optionally weighted) **geometric mean** of the per-variable SIs, used **directly** as `Quality`
+  (under D1 the HSI captures habitat-type value, so there is no `type_base` multiply; a single
+  limiting factor `SI = 0` zeroes the composite, per HEP). Pure computation — **no coefficient object
+  and no library-version bump**. The tool ships **no species curves** (they are not extractable
+  without fabrication); the project supplies its own published BC/Pacific curves as breakpoints. With
+  this, all three §4 quality methods (categorical / FHAP / HSI) are built.
 - **FHAP quality method — coefficient library `1.1.0-calibrated` (t21, v1.1).** Adds the third
   quality-scoring method (`methods.md` §4.1): `hq_quality_fhap(rating, habitat_type)` maps a BC RISC
   FHAP composite rating (Good/Fair/Poor) onto the `[0, 1]` condition scale and combines it with the
