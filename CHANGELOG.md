@@ -9,6 +9,19 @@ in lockstep with the package version.
 ## [Unreleased]
 
 ### Added
+- **Worked-example vignette (t67).** `vignettes/worked-example.Rmd` walks a synthetic
+  "Cutbank Creek" culvert-replacement crossing through the real engine end to end —
+  `sf` impact-footprint x habitat-unit intersection (`hq_reaches_from_sf()`) with the
+  selectable quality method (`hq_resolve_quality()`) → `calc_hadd()` → an in-kind
+  side-channel offset via `calc_offset_lift()` → `net_balance()` → an optional
+  `hq_calc_interval()` coefficient-uncertainty envelope → `hq_write_workbook()` → the
+  `hq_verify_workbook()` Excel ≡ R parity check. Distinct from the M1-era hand-built
+  `docs/examples/HADD_Worked_Example_BlackwaterCreek.xlsx` and the unrelated M8
+  "Blackwater Creek" AOI test fixture (`data-raw/build_m8_testdata.R`) — neither
+  numbers nor scenario are meant to match either. `DESCRIPTION` gains
+  `VignetteBuilder: knitr`; the `vignette("worked-example")` forward-reference in
+  `R/haddquantify-package.R` is no longer "(forthcoming)". Closes the M6
+  worked-example deliverable (`PLAN.md` §7, `MILESTONES.md` M6).
 - **Selectable quality-scoring method (t47).** `hq_resolve_quality(reaches, method)` picks one
   project-level method — `categorical` / `fhap` / `hsi` / `remote_sensing` (not mixed within an
   assessment, `methods.md` §4) — and resolves the `quality` column from that method's input columns

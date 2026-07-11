@@ -5,8 +5,7 @@
 #' (HEP/HEA basis), anchored to a locked, versioned lookup library so that two assessments
 #' produced under the same library version are directly comparable.
 #'
-#' See `vignette("worked-example")` (forthcoming) and `docs/methods.md` for
-#' methods background.
+#' See `vignette("worked-example")` and `docs/methods.md` for methods background.
 #'
 #' @keywords internal
 "_PACKAGE"

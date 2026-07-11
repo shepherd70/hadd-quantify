@@ -12,8 +12,8 @@ uplift to freshwater lotic fish habitat. The metric is habitat-unit-years
 produced under the same library version are directly comparable.
 }
 \details{
-See \code{vignette("worked-example")} (forthcoming) and \code{docs/methods.md} for
-methods background.
+See \code{vignette("worked-example")} and \code{docs/methods.md} for methods
+background.
 }
 \author{
 \strong{Maintainer}: Travis Shepherd \email{shepherd70@gmail.com}

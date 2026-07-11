@@ -42,7 +42,7 @@ hadd-quantify/
 ├── data-raw/          # Source spreadsheets and scripts that build /data
 ├── inst/extdata/      # Excel workbook template and example inputs
 ├── tests/testthat/    # Unit and synthetic-case tests
-├── vignettes/         # Worked examples (planned, M6)
+├── vignettes/         # Worked examples
 ├── docs/              # Methods document, user guide, milestone schedule
 ├── man/               # Generated function docs
 ├── DESCRIPTION
