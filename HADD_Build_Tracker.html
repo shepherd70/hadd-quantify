@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "HADD Quantification — Build Tracker",
+  "schemaVersion": 1,
+  "description": "HADD Quantification Tool v1.0 — build and rollout tracker covering Methods & Scoping, Coefficient Library, R calculation engine, GIS preprocessing, Excel workbook UI, validation & sensitivity, documentation, and release across the 22-week M1–M7 milestone schedule. State is saved to a local JSON file in your project directory via the File System Access API."
+}
+</script>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HADD Quantification — Build Tracker</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: #f5f9fb; color: #0f2533; font-size: 13px; }
+  .header { background: #0a2030; color: #fff; padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+  .header-left h1 { font-size: 15px; font-weight: 700; }
+  .header-left h1 span { color: #2dd4bf; }
+  .header-left p { font-size: 11px; color: #8fb8c0; margin-top: 2px; }
+  .header-right { display: flex; gap: 18px; align-items: center; }
+  .hstat { text-align: center; }
+  .hstat .num { font-size: 20px; font-weight: 700; color: #2dd4bf; line-height: 1; }
+  .hstat .lbl { font-size: 10px; color: #8fb8c0; text-transform: uppercase; letter-spacing: .4px; margin-top: 1px; }
+  .controls { background: #14334a; padding: 8px 20px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; border-bottom: 2px solid #2dd4bf; }
+  .ctrl-label { font-size: 10px; color: #8fb8c0; text-transform: uppercase; letter-spacing: .4px; }
+  .milestone-tabs { display: flex; gap: 3px; flex-wrap: wrap; }
+  .tab { padding: 4px 11px; border-radius: 20px; font-size: 11px; font-weight: 600; cursor: pointer; border: 1.5px solid transparent; color: #aec4d8; transition: all .15s; }
+  .tab:hover { color: #fff; border-color: #aec4d8; }
+  .tab.active { color: #0a2030; background: #2dd4bf; border-color: #2dd4bf; }
+  .divider { width: 1px; height: 20px; background: #2a4a6a; }
+  select { background: #1f3d5c; color: #fff; border: 1px solid #2a4a6a; border-radius: 5px; padding: 4px 8px; font-size: 11px; cursor: pointer; }
+  select:focus { outline: none; border-color: #2dd4bf; }
+
+  /* File save controls */
+  .file-bar { background: #0d2638; padding: 5px 20px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #1e3a58; }
+  .file-status { font-size: 10px; display: flex; align-items: center; gap: 6px; }
+  .file-dot { width: 7px; height: 7px; border-radius: 50%; background: #4a5a6a; flex-shrink: 0; }
+  .file-dot.connected { background: #22c55e; }
+  .file-dot.saving { background: #2dd4bf; }
+  .file-dot.error { background: #ef4444; }
+  .file-name { color: #8fb8c0; font-size: 10px; max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .file-name.connected { color: #7dd3a8; }
+  .file-btn { padding: 3px 10px; border-radius: 4px; font-size: 10px; font-weight: 600; cursor: pointer; border: 1px solid; transition: all .15s; }
+  .file-btn.connect { background: transparent; border-color: #2dd4bf; color: #2dd4bf; }
+  .file-btn.connect:hover { background: #2dd4bf; color: #0a2030; }
+  .file-btn.disconnect { background: transparent; border-color: #4a5a6a; color: #8fb8c0; }
+  .file-btn.disconnect:hover { border-color: #ef4444; color: #ef4444; }
+  .save-msg { font-size: 10px; color: #8fb8c0; margin-left: auto; opacity: 0; transition: opacity .3s; }
+  .save-msg.show { opacity: 1; }
+
+  .progress-overview { background: #fff; border-bottom: 1px solid #d0dce8; padding: 10px 20px; display: grid; grid-template-columns: repeat(7, 1fr); gap: 12px; }
+  .ms-progress .ms-label { display: flex; justify-content: space-between; font-size: 10px; margin-bottom: 4px; font-weight: 600; }
+  .ms-bar-track { height: 6px; border-radius: 3px; background: #e5edf5; overflow: hidden; }
+  .ms-bar-fill { height: 100%; border-radius: 3px; transition: width .4s ease; }
+  .fill-m1 { background: #7c3aed; }
+  .fill-m2 { background: #6366f1; }
+  .fill-m3 { background: #0ea5e9; }
+  .fill-m4 { background: #0891b2; }
+  .fill-m5 { background: #14b8a6; }
+  .fill-m6 { background: #f59e0b; }
+  .fill-m7 { background: #059669; }
+
+  .main { padding: 16px 20px; }
+  .ms-section { margin-bottom: 22px; }
+  .ms-header { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; padding-bottom: 6px; border-bottom: 2px solid #d0dce8; flex-wrap: wrap; }
+  .ms-badge { display: inline-flex; align-items: center; padding: 3px 12px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+  .ms-badge.m1 { background: #ede9fe; color: #7c3aed; }
+  .ms-badge.m2 { background: #e0e7ff; color: #6366f1; }
+  .ms-badge.m3 { background: #e0f2fe; color: #0ea5e9; }
+  .ms-badge.m4 { background: #cffafe; color: #0891b2; }
+  .ms-badge.m5 { background: #ccfbf1; color: #14b8a6; }
+  .ms-badge.m6 { background: #fef3c7; color: #d97706; }
+  .ms-badge.m7 { background: #d1fae5; color: #059669; }
+  .ms-sub { font-size: 10px; color: #6b7f93; font-style: italic; margin-left: 4px; }
+  .ms-weeks { font-size: 10px; color: #4a6a85; background: #eef4f8; padding: 2px 8px; border-radius: 10px; }
+  .ms-count { font-size: 11px; color: #6b7f93; margin-left: auto; }
+  .prog-group { margin-bottom: 8px; border: 1px solid #d0dce8; border-radius: 7px; overflow: hidden; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.04); }
+  .prog-header { padding: 8px 12px; background: #0a2030; color: #fff; display: flex; align-items: center; gap: 7px; cursor: pointer; user-select: none; }
+  .prog-header:hover { background: #14334a; }
+  .prog-icon { font-size: 12px; }
+  .prog-name { font-size: 11px; font-weight: 700; flex: 1; }
+  .prog-mini-bar { width: 60px; height: 4px; border-radius: 2px; background: #2a4a6a; overflow: hidden; }
+  .prog-mini-fill { height: 100%; border-radius: 2px; background: #2dd4bf; transition: width .4s; }
+  .prog-pct { font-size: 10px; color: #8fb8c0; min-width: 28px; text-align: right; }
+  .chevron { font-size: 9px; color: #8fb8c0; transition: transform .2s; }
+  .prog-group.collapsed .chevron { transform: rotate(-90deg); }
+  .prog-group.collapsed .prog-body { display: none; }
+  .prog-body table { width: 100%; border-collapse: collapse; }
+  .prog-body th { font-size: 9px; text-transform: uppercase; letter-spacing: .4px; color: #6b7f93; padding: 5px 10px; background: #f4f7fb; border-bottom: 1px solid #d0dce8; text-align: left; }
+  .task-row { border-bottom: 1px solid #eef2f7; }
+  .task-row:last-child { border-bottom: none; }
+  .task-row:hover { background: #f5fbfc; }
+  .task-row td { padding: 7px 10px; vertical-align: middle; }
+  .task-name { font-size: 12px; color: #0f2533; line-height: 1.4; }
+  .task-name.done { text-decoration: line-through; color: #9ab0c4; }
+  .status-btn { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 10px; font-size: 10px; font-weight: 600; cursor: pointer; border: none; white-space: nowrap; transition: all .15s; }
+  .status-btn:hover { opacity: .82; transform: scale(1.04); }
+  .status-btn.not-started { background: #e8edf2; color: #4a5a6a; }
+  .status-btn.in-progress  { background: #dbeafe; color: #1d4ed8; }
+  .status-btn.complete     { background: #dcfce7; color: #15803d; }
+  .status-btn.blocked      { background: #fee2e2; color: #b91c1c; }
+  .notes-input { width: 100%; border: 1px solid transparent; border-radius: 3px; padding: 2px 5px; font-size: 11px; color: #6b7f93; background: transparent; font-family: inherit; resize: none; }
+  .notes-input:focus { outline: none; border-color: #d0dce8; background: #fff; color: #0f2533; }
+  .notes-input::placeholder { color: #c0cdd8; font-style: italic; }
+  .legend { display: flex; gap: 12px; padding: 8px 20px; background: #fff; border-top: 1px solid #d0dce8; font-size: 10px; color: #6b7f93; flex-wrap: wrap; align-items: center; }
+  .legend-item { display: flex; align-items: center; gap: 4px; }
+  .legend-dot { width: 7px; height: 7px; border-radius: 2px; }
+  .empty { color: #6b7f93; padding: 32px; text-align: center; }
+
+  /* No-support banner */
+  .no-support { background: #fef3cd; border-bottom: 1px solid #f0c040; padding: 7px 20px; font-size: 11px; color: #7a5c00; display: none; }
+
+  @media (max-width: 900px) {
+    .progress-overview { grid-template-columns: repeat(4, 1fr); }
+  }
+  @media (max-width: 560px) {
+    .progress-overview { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <h1>HADD Quantification · <span>Build &amp; Rollout Tracker</span></h1>
+    <p>v1.0 — productivity-years metric · DFO freshwater lotic · 22-week plan</p>
+  </div>
+  <div class="header-right">
+    <div class="hstat"><div class="num" id="h-total">0</div><div class="lbl">Total</div></div>
+    <div class="hstat"><div class="num" id="h-done">0</div><div class="lbl">Done</div></div>
+    <div class="hstat"><div class="num" id="h-prog">0</div><div class="lbl">Active</div></div>
+    <div class="hstat"><div class="num" id="h-pct">0%</div><div class="lbl">Overall</div></div>
+  </div>
+</div>
+
+<div class="no-support" id="no-support-banner">
+  ⚠️ Your browser doesn't support the File System Access API. Progress won't be saved between sessions. Use Chrome or Edge for file persistence.
+</div>
+
+<div class="file-bar">
+  <div class="file-status">
+    <div class="file-dot" id="file-dot"></div>
+    <span class="file-name" id="file-name">No save file connected</span>
+  </div>
+  <button class="file-btn connect" id="file-connect-btn" onclick="connectFile()">Connect save file…</button>
+  <button class="file-btn disconnect" id="file-disconnect-btn" style="display:none" onclick="disconnectFile()">Disconnect</button>
+  <span class="save-msg" id="save-msg">✓ Saved</span>
+</div>
+
+<div class="controls">
+  <span class="ctrl-label">Milestone</span>
+  <div class="milestone-tabs">
+    <div class="tab active" data-ms="all">All</div>
+    <div class="tab" data-ms="M1">M1</div>
+    <div class="tab" data-ms="M2">M2</div>
+    <div class="tab" data-ms="M3">M3</div>
+    <div class="tab" data-ms="M4">M4</div>
+    <div class="tab" data-ms="M5">M5</div>
+    <div class="tab" data-ms="M6">M6</div>
+    <div class="tab" data-ms="M7">M7</div>
+  </div>
+  <div class="divider"></div>
+  <span class="ctrl-label">Area</span>
+  <select id="prog-filter"><option value="all">All Areas</option></select>
+  <div class="divider"></div>
+  <span class="ctrl-label">Status</span>
+  <select id="status-filter">
+    <option value="all">All</option>
+    <option value="not-started">Not Started</option>
+    <option value="in-progress">In Progress</option>
+    <option value="complete">Complete</option>
+    <option value="blocked">Blocked</option>
+  </select>
+</div>
+
+<div class="progress-overview">
+  <div class="ms-progress">
+    <div class="ms-label"><span style="color:#7c3aed">M1</span><span id="pct-m1" style="color:#7c3aed">0%</span></div>
+    <div class="ms-bar-track"><div class="ms-bar-fill fill-m1" id="bar-m1" style="width:0%"></div></div>
+  </div>
+  <div class="ms-progress">
+    <div class="ms-label"><span style="color:#6366f1">M2</span><span id="pct-m2" style="color:#6366f1">0%</span></div>
+    <div class="ms-bar-track"><div class="ms-bar-fill fill-m2" id="bar-m2" style="width:0%"></div></div>
+  </div>
+  <div class="ms-progress">
+    <div class="ms-label"><span style="color:#0ea5e9">M3</span><span id="pct-m3" style="color:#0ea5e9">0%</span></div>
+    <div class="ms-bar-track"><div class="ms-bar-fill fill-m3" id="bar-m3" style="width:0%"></div></div>
+  </div>
+  <div class="ms-progress">
+    <div class="ms-label"><span style="color:#0891b2">M4</span><span id="pct-m4" style="color:#0891b2">0%</span></div>
+    <div class="ms-bar-track"><div class="ms-bar-fill fill-m4" id="bar-m4" style="width:0%"></div></div>
+  </div>
+  <div class="ms-progress">
+    <div class="ms-label"><span style="color:#14b8a6">M5</span><span id="pct-m5" style="color:#14b8a6">0%</span></div>
+    <div class="ms-bar-track"><div class="ms-bar-fill fill-m5" id="bar-m5" style="width:0%"></div></div>
+  </div>
+  <div class="ms-progress">
+    <div class="ms-label"><span style="color:#d97706">M6</span><span id="pct-m6" style="color:#d97706">0%</span></div>
+    <div class="ms-bar-track"><div class="ms-bar-fill fill-m6" id="bar-m6" style="width:0%"></div></div>
+  </div>
+  <div class="ms-progress">
+    <div class="ms-label"><span style="color:#059669">M7</span><span id="pct-m7" style="color:#059669">0%</span></div>
+    <div class="ms-bar-track"><div class="ms-bar-fill fill-m7" id="bar-m7" style="width:0%"></div></div>
+  </div>
+</div>
+
+<div class="main" id="main-content"></div>
+
+<div class="legend">
+  <strong style="color:#0f2533">Status:</strong>
+  <div class="legend-item"><div class="legend-dot" style="background:#4a5a6a"></div>Not Started</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#1d4ed8"></div>In Progress</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#15803d"></div>Complete</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#b91c1c"></div>Blocked</div>
+  <span style="margin-left:auto;font-size:10px">Click badge to cycle · Notes editable inline</span>
+</div>
+
+<script>
+// ── Milestone metadata ─────────────────────────────────────────────────────
+const MS_META = {
+  'M1': { name: 'Methods & Scoping',           weeks: 'Weeks 1–3',   key: 'm1' },
+  'M2': { name: 'Coefficient Library',         weeks: 'Weeks 4–5',   key: 'm2' },
+  'M3': { name: 'R Calculation Engine',        weeks: 'Weeks 6–9',   key: 'm3' },
+  'M4': { name: 'Excel Workbook UI',           weeks: 'Weeks 10–13', key: 'm4' },
+  'M5': { name: 'Validation & Sensitivity',    weeks: 'Weeks 14–16', key: 'm5' },
+  'M6': { name: 'Documentation & Internal Pilot', weeks: 'Weeks 17–20', key: 'm6' },
+  'M7': { name: 'Release & Versioning',        weeks: 'Weeks 21–22', key: 'm7' }
+};
+const MILESTONES = ['M1','M2','M3','M4','M5','M6','M7'];
+
+const STATUS_CYCLE = ['not-started','in-progress','complete','blocked'];
+const STATUS_LABELS = {'not-started':'○ Not Started','in-progress':'◑ In Progress','complete':'● Complete','blocked':'✕ Blocked'};
+
+const AREA_ICONS = {
+  'Methods & Scoping':       '📘',
+  'Coefficient Library':     '📊',
+  'R Calculation Engine':    '⚙',
+  'GIS Preprocessing':       '🗺',
+  'Excel Workbook':          '📑',
+  'Validation & Sensitivity':'🧪',
+  'Documentation':           '📝',
+  'Release & Versioning':    '🚀'
+};
+
+// ── Task data ──────────────────────────────────────────────────────────────
+const TASKS = [
+  // M1 — Methods & Scoping
+  {id:1,  area:'Methods & Scoping', milestone:'M1', task:'Literature review — DFO Fish & Fish Habitat Protection Policy (2019)'},
+  {id:2,  area:'Methods & Scoping', milestone:'M1', task:'Literature review — Authorizations Concerning Fish & Fish Habitat Protection Regulations'},
+  {id:3,  area:'Methods & Scoping', milestone:'M1', task:'Literature review — DFO Pathways of Effects framework'},
+  {id:4,  area:'Methods & Scoping', milestone:'M1', task:'Literature review — counterbalance / offset guidance documents'},
+  {id:5,  area:'Methods & Scoping', milestone:'M1', task:'Literature review — productivity framing (Bradford, Minns, Randall, primary lit)'},
+  {id:6,  area:'Methods & Scoping', milestone:'M1', task:'Define severity multipliers — Destruction = 1.0; Alteration tiers (0.25/0.50/0.75); Disruption rationale'},
+  {id:7,  area:'Methods & Scoping', milestone:'M1', task:'Define duration accounting (permanent = design life; temporary in years; recovery trajectory)'},
+  {id:8,  area:'Methods & Scoping', milestone:'M1', task:'Compile candidate productivity coefficient list (species × habitat type × life stage) with citations'},
+  {id:9,  area:'Methods & Scoping', milestone:'M1', task:'Draft Methods Document v0.1 (Word) — standardization rationale, defensible to DFO reviewer'},
+  {id:10, area:'Methods & Scoping', milestone:'M1', task:'Decision: which quality-scoring methods to support at v1.0 (FHAP / categorical / HSI)'},
+
+  // M2 — Coefficient Library & Lookup Tables
+  {id:11, area:'Coefficient Library', milestone:'M2', task:'Build productivity coefficient table from M1 candidate list (g·m⁻²·yr⁻¹)'},
+  {id:12, area:'Coefficient Library', milestone:'M2', task:'Build BC FHAP scoring grid lookup'},
+  {id:13, area:'Coefficient Library', milestone:'M2', task:'Build categorical tier multipliers (high / moderate / low / negligible)'},
+  {id:14, area:'Coefficient Library', milestone:'M2', task:'Build composite HSI suitability curves'},
+  {id:15, area:'Coefficient Library', milestone:'M2', task:'Internal sensitivity check on most uncertain coefficients; flag range-vs-point cases'},
+  {id:16, area:'Coefficient Library', milestone:'M2', task:'Build coefficient provenance table (row-level citations)'},
+  {id:17, area:'Coefficient Library', milestone:'M2', task:'Write data-raw/ build scripts that regenerate /data objects'},
+  {id:18, area:'Coefficient Library', milestone:'M2', task:'Lock v1.0 of library; version-stamp every shipped data object'},
+  {id:19, area:'Coefficient Library', milestone:'M2', task:'Emit /data/*.rda and /inst/extdata/*.csv with version field'},
+
+  // M3 — Calculation Engine in R
+  {id:20, area:'R Calculation Engine', milestone:'M3', task:'R package skeleton (DESCRIPTION, NAMESPACE, R/, man/, tests/) — scaffolded'},
+  {id:21, area:'R Calculation Engine', milestone:'M3', task:'Implement calc_hadd() — area × quality × productivity × severity × duration'},
+  {id:22, area:'R Calculation Engine', milestone:'M3', task:'Implement calc_offset_lift() — same equation, positive sign, applied to offset works'},
+  {id:23, area:'R Calculation Engine', milestone:'M3', task:'Implement net_balance() — loss minus gain across the ledger'},
+  {id:24, area:'R Calculation Engine', milestone:'M3', task:'Uncertainty propagation helpers (range-based)'},
+  {id:25, area:'R Calculation Engine', milestone:'M3', task:'Quality-method dispatch — choose FHAP / categorical / HSI per project'},
+  {id:26, area:'GIS Preprocessing',   milestone:'M3', task:'sf-based intersection — impact footprint × habitat-unit polygons'},
+  {id:27, area:'GIS Preprocessing',   milestone:'M3', task:'Per-reach area derivation and attribute carry-through'},
+  {id:28, area:'GIS Preprocessing',   milestone:'M3', task:'GIS input adapter — accept shapefile / GeoPackage / sf object'},
+  {id:29, area:'GIS Preprocessing',   milestone:'M3', task:'Populated input-table emitter for the Excel workbook'},
+  {id:30, area:'R Calculation Engine', milestone:'M3', task:'Unit test — zero-quality reach (impact = 0)'},
+  {id:31, area:'R Calculation Engine', milestone:'M3', task:'Unit test — max-quality reach (full coefficient applied)'},
+  {id:32, area:'R Calculation Engine', milestone:'M3', task:'Unit test — multi-reach summation'},
+  {id:33, area:'R Calculation Engine', milestone:'M3', task:'Unit test — temporary disruption with recovery'},
+  {id:34, area:'R Calculation Engine', milestone:'M3', task:'Unit test — permanent destruction (severity = 1.0)'},
+  {id:35, area:'R Calculation Engine', milestone:'M3', task:'Unit test — offset-only uplift'},
+  {id:36, area:'R Calculation Engine', milestone:'M3', task:'Unit test — net-positive balance scenario'},
+  {id:37, area:'R Calculation Engine', milestone:'M3', task:'devtools::check() passes — 0 errors, 0 warnings'},
+
+  // M4 — Excel Workbook UI
+  {id:38, area:'Excel Workbook', milestone:'M4', task:'Design workbook sheet structure (Inputs / Coefficients / Quality / Calc / Summary)'},
+  {id:39, area:'Excel Workbook', milestone:'M4', task:'Inputs sheet — one row per reach, validation rules, dropdowns'},
+  {id:40, area:'Excel Workbook', milestone:'M4', task:'Coefficients sheet — read-only, version-stamped, mirrors /data objects'},
+  {id:41, area:'Excel Workbook', milestone:'M4', task:'Quality Scoring sheet — user picks FHAP / categorical / HSI method'},
+  {id:42, area:'Excel Workbook', milestone:'M4', task:'Calculations sheet — Excel formulas mirror R engine outputs'},
+  {id:43, area:'Excel Workbook', milestone:'M4', task:'Summary / Balance sheet — DFO-submission-ready output'},
+  {id:44, area:'Excel Workbook', milestone:'M4', task:'R-to-Excel handoff — populate workbook from GIS preprocessing output'},
+  {id:45, area:'Excel Workbook', milestone:'M4', task:'Excel-to-R verification — re-run math from finalized workbook'},
+  {id:46, area:'Excel Workbook', milestone:'M4', task:'Ship inst/extdata/hadd_workbook_v1.xlsx template'},
+  {id:47, area:'Excel Workbook', milestone:'M4', task:'Write R/workbook_io.R for the round-trip'},
+
+  // M5 — Validation & Sensitivity
+  {id:48, area:'Validation & Sensitivity', milestone:'M5', task:'Synthetic case 1 — small alteration, single reach'},
+  {id:49, area:'Validation & Sensitivity', milestone:'M5', task:'Synthetic case 2 — large destruction, single reach'},
+  {id:50, area:'Validation & Sensitivity', milestone:'M5', task:'Synthetic case 3 — multi-reach mixed impact (alteration + destruction)'},
+  {id:51, area:'Validation & Sensitivity', milestone:'M5', task:'Synthetic case 4 — temporary disruption with recovery trajectory'},
+  {id:52, area:'Validation & Sensitivity', milestone:'M5', task:'Synthetic case 5 — offset-only uplift (no impact side)'},
+  {id:53, area:'Validation & Sensitivity', milestone:'M5', task:'Synthetic case 6 — net-positive balance (gains > losses)'},
+  {id:54, area:'Validation & Sensitivity', milestone:'M5', task:'Excel ≡ R parity check — every case agrees within rounding'},
+  {id:55, area:'Validation & Sensitivity', milestone:'M5', task:'Sensitivity sweep — vary productivity coefficients ±20 %'},
+  {id:56, area:'Validation & Sensitivity', milestone:'M5', task:'Sensitivity sweep — swap quality method on identical inputs (FHAP/cat/HSI spread)'},
+  {id:57, area:'Validation & Sensitivity', milestone:'M5', task:'Sensitivity sweep — vary severity-multiplier assumptions'},
+  {id:58, area:'Validation & Sensitivity', milestone:'M5', task:'Defensibility / Sensitivity Report (Word) with figures'},
+
+  // M6 — Documentation & Internal Pilot
+  {id:59, area:'Documentation', milestone:'M6', task:'User Guide (PDF) — workflow walkthrough with screenshots'},
+  {id:60, area:'Documentation', milestone:'M6', task:'User Guide — output interpretation section'},
+  {id:61, area:'Documentation', milestone:'M6', task:'Methods Document v1.0 (PDF) — finalised from M1 v0.1'},
+  {id:62, area:'Documentation', milestone:'M6', task:'Worked example vignette — synthetic project from raw GIS to finished workbook'},
+  {id:63, area:'Validation & Sensitivity', milestone:'M6', task:'Internal pilot — apply full tool to a realistic case'},
+  {id:64, area:'Validation & Sensitivity', milestone:'M6', task:'Pilot — capture usability issues and fix blockers'},
+  {id:65, area:'Documentation', milestone:'M6', task:'Pilot lessons-learned note'},
+
+  // M7 — Release & Versioning
+  {id:66, area:'Release & Versioning', milestone:'M7', task:'Tag v1.0.0 in git (workbook + R + coefficient library in lockstep)'},
+  {id:67, area:'Release & Versioning', milestone:'M7', task:'Update CHANGELOG.md for the v1.0.0 cut'},
+  {id:68, area:'Release & Versioning', milestone:'M7', task:'Document version-of-record convention in README + Methods Doc'},
+  {id:69, area:'Release & Versioning', milestone:'M7', task:'v1.1 backlog — lentic / wetland / estuarine habitats'},
+  {id:70, area:'Release & Versioning', milestone:'M7', task:'v1.1 backlog — additional regional coefficient sets beyond Pacific freshwater'},
+  {id:71, area:'Release & Versioning', milestone:'M7', task:'v1.1 backlog — refined offset module (recovery curves, time-lag discounting)'},
+  {id:72, area:'Release & Versioning', milestone:'M7', task:'v1.1 backlog — optional Shiny front-end'}
+];
+
+// ── State ──────────────────────────────────────────────────────────────────
+const state = {};
+TASKS.forEach(t => {
+  // Task 20 (package skeleton) is already done — repo scaffolding is in place
+  state[t.id] = { status: (t.id === 20) ? 'complete' : 'not-started', notes: '' };
+});
+state[20].notes = 'Initial scaffolding committed: DESCRIPTION, R/ (calc_hadd.R, hadd-package.R), tests/testthat/, .gitignore, README, PLAN, MILESTONES, CHANGELOG.';
+
+let activeMs = 'all', activeProg = 'all', activeSt = 'all';
+
+// ── File System Access API ─────────────────────────────────────────────────
+const DB_NAME = 'hadd-tracker-db';
+const DB_STORE = 'handles';
+const DB_KEY = 'saveFile';
+const FS_SUPPORTED = ('showOpenFilePicker' in window);
+
+let fileHandle = null;
+let saveTimer = null;
+let isSaving = false;
+
+if (!FS_SUPPORTED) {
+  document.getElementById('no-support-banner').style.display = 'block';
+  document.getElementById('file-connect-btn').disabled = true;
+  document.getElementById('file-connect-btn').style.opacity = '0.4';
+  document.getElementById('file-connect-btn').title = 'File System Access API not supported in this browser';
+}
+
+// IndexedDB helpers
+function openDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, 1);
+    req.onupgradeneeded = e => e.target.result.createObjectStore(DB_STORE);
+    req.onsuccess = e => resolve(e.target.result);
+    req.onerror = e => reject(e.target.error);
+  });
+}
+async function dbGet(key) {
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(DB_STORE, 'readonly');
+    const req = tx.objectStore(DB_STORE).get(key);
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+async function dbSet(key, val) {
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(DB_STORE, 'readwrite');
+    const req = tx.objectStore(DB_STORE).put(val, key);
+    req.onsuccess = () => resolve();
+    req.onerror = () => reject(req.error);
+  });
+}
+async function dbDelete(key) {
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(DB_STORE, 'readwrite');
+    const req = tx.objectStore(DB_STORE).delete(key);
+    req.onsuccess = () => resolve();
+    req.onerror = () => reject(req.error);
+  });
+}
+
+function setFileUI(status, name) {
+  const dot = document.getElementById('file-dot');
+  const nameEl = document.getElementById('file-name');
+  const connectBtn = document.getElementById('file-connect-btn');
+  const disconnectBtn = document.getElementById('file-disconnect-btn');
+  dot.className = 'file-dot' + (status ? ' ' + status : '');
+  nameEl.textContent = name || 'No save file connected';
+  nameEl.className = 'file-name' + (status === 'connected' ? ' connected' : '');
+  if (status === 'connected' || status === 'saving') {
+    connectBtn.textContent = 'Change file…';
+    disconnectBtn.style.display = 'inline-block';
+  } else {
+    connectBtn.textContent = 'Connect save file…';
+    disconnectBtn.style.display = 'none';
+  }
+}
+
+function flashSaved() {
+  const msg = document.getElementById('save-msg');
+  msg.classList.add('show');
+  setTimeout(() => msg.classList.remove('show'), 1800);
+}
+
+async function loadFromFile(handle) {
+  try {
+    const file = await handle.getFile();
+    const text = await file.text();
+    const saved = JSON.parse(text);
+    Object.keys(saved).forEach(id => {
+      if (state[id] !== undefined) {
+        state[id] = { ...state[id], ...saved[id] };
+      }
+    });
+    return true;
+  } catch (e) {
+    console.warn('Could not load state from file:', e);
+    return false;
+  }
+}
+
+async function saveToFile() {
+  if (!fileHandle) return;
+  isSaving = true;
+  setFileUI('saving', fileHandle.name);
+  try {
+    const writable = await fileHandle.createWritable();
+    await writable.write(JSON.stringify(state, null, 2));
+    await writable.close();
+    setFileUI('connected', fileHandle.name);
+    flashSaved();
+  } catch (e) {
+    console.error('Save failed:', e);
+    setFileUI('error', fileHandle.name + ' (save failed)');
+  }
+  isSaving = false;
+}
+
+function scheduleSave() {
+  if (!fileHandle) return;
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveToFile, 600);
+}
+
+async function connectFile() {
+  if (!FS_SUPPORTED) return;
+  try {
+    const opts = {
+      suggestedName: 'hadd-tracker-state.json',
+      types: [{ description: 'JSON State File', accept: { 'application/json': ['.json'] } }]
+    };
+    let handle;
+    try {
+      handle = await window.showSaveFilePicker(opts);
+    } catch (e) {
+      if (e.name === 'AbortError') return;
+      [handle] = await window.showOpenFilePicker({
+        types: [{ description: 'JSON State File', accept: { 'application/json': ['.json'] } }]
+      });
+    }
+    fileHandle = handle;
+    await dbSet(DB_KEY, handle);
+    const file = await handle.getFile();
+    if (file.size > 0) {
+      const loaded = await loadFromFile(handle);
+      if (loaded) render();
+    }
+    await saveToFile();
+  } catch (e) {
+    if (e.name !== 'AbortError') {
+      console.error('Connect failed:', e);
+      setFileUI('error', 'Connection failed');
+    }
+  }
+}
+
+async function disconnectFile() {
+  fileHandle = null;
+  await dbDelete(DB_KEY);
+  setFileUI(null, null);
+}
+
+async function initFile() {
+  if (!FS_SUPPORTED) return;
+  try {
+    const handle = await dbGet(DB_KEY);
+    if (!handle) return;
+    const perm = await handle.queryPermission({ mode: 'readwrite' });
+    if (perm === 'granted') {
+      fileHandle = handle;
+      const loaded = await loadFromFile(handle);
+      if (loaded) render();
+      setFileUI('connected', handle.name);
+    } else {
+      setFileUI(null, null);
+      const reBtn = document.getElementById('file-connect-btn');
+      reBtn.textContent = 'Re-connect ' + handle.name + '…';
+      reBtn.onclick = async () => {
+        const p = await handle.requestPermission({ mode: 'readwrite' });
+        if (p === 'granted') {
+          fileHandle = handle;
+          const loaded = await loadFromFile(handle);
+          if (loaded) render();
+          setFileUI('connected', handle.name);
+          reBtn.textContent = 'Change file…';
+          reBtn.onclick = connectFile;
+        }
+      };
+    }
+  } catch (e) {
+    console.warn('Could not restore file handle:', e);
+  }
+}
+
+// ── Render ─────────────────────────────────────────────────────────────────
+function filtered() {
+  return TASKS.filter(t =>
+    (activeMs === 'all' || t.milestone === activeMs) &&
+    (activeProg === 'all' || t.area === activeProg) &&
+    (activeSt === 'all' || state[t.id].status === activeSt)
+  );
+}
+
+function render() {
+  const tasks = filtered();
+  const main = document.getElementById('main-content');
+  const grouped = {};
+  MILESTONES.forEach(ms => { grouped[ms] = {}; });
+  tasks.forEach(t => {
+    if (!grouped[t.milestone][t.area]) grouped[t.milestone][t.area] = [];
+    grouped[t.milestone][t.area].push(t);
+  });
+  let html = '';
+  MILESTONES.forEach(ms => {
+    const meta = MS_META[ms];
+    const pm = grouped[ms];
+    const all = Object.values(pm).flat();
+    if (!all.length) return;
+    const done = all.filter(t => state[t.id].status === 'complete').length;
+    html += `<div class="ms-section">
+      <div class="ms-header">
+        <span class="ms-badge ${meta.key}">${ms} — ${meta.name}</span>
+        <span class="ms-weeks">${meta.weeks}</span>
+        <span class="ms-count">${done} / ${all.length} complete</span>
+      </div>`;
+    Object.keys(pm).forEach(area => {
+      const at = pm[area];
+      const ad = at.filter(t => state[t.id].status === 'complete').length;
+      const ap = at.length ? Math.round(ad/at.length*100) : 0;
+      const gid = `g-${ms}-${area.replace(/[^a-z0-9]/gi,'-')}`;
+      html += `<div class="prog-group" id="${gid}">
+        <div class="prog-header" onclick="toggle('${gid}')">
+          <span class="prog-icon">${AREA_ICONS[area]||'📌'}</span>
+          <span class="prog-name">${area}</span>
+          <div class="prog-mini-bar"><div class="prog-mini-fill" style="width:${ap}%"></div></div>
+          <span class="prog-pct">${ap}%</span>
+          <span class="chevron">&#9660;</span>
+        </div>
+        <div class="prog-body"><table>
+          <tr><th style="width:50%">Task</th><th style="width:110px">Status</th><th>Notes</th></tr>`;
+      at.forEach(t => {
+        const s = state[t.id].status;
+        const dn = s === 'complete' ? ' done' : '';
+        const esc = (str) => String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+        html += `<tr class="task-row">
+          <td><span class="task-name${dn}">${esc(t.task)}</span></td>
+          <td><button class="status-btn ${s}" onclick="cycleStatus(${t.id})">${STATUS_LABELS[s]}</button></td>
+          <td><textarea class="notes-input" rows="1" placeholder="Notes…"
+            onchange="state[${t.id}].notes=this.value;scheduleSave()"
+            onfocus="this.rows=3" onblur="this.rows=1">${esc(state[t.id].notes)}</textarea></td>
+        </tr>`;
+      });
+      html += `</table></div></div>`;
+    });
+    html += `</div>`;
+  });
+  main.innerHTML = html || `<p class="empty">No tasks match the current filters.</p>`;
+  updateStats();
+}
+
+function updateStats() {
+  const total = TASKS.length;
+  const done  = TASKS.filter(t => state[t.id].status === 'complete').length;
+  const prog  = TASKS.filter(t => state[t.id].status === 'in-progress').length;
+  document.getElementById('h-total').textContent = total;
+  document.getElementById('h-done').textContent  = done;
+  document.getElementById('h-prog').textContent  = prog;
+  document.getElementById('h-pct').textContent   = Math.round(done/total*100) + '%';
+  MILESTONES.forEach(ms => {
+    const key = MS_META[ms].key;
+    const mt = TASKS.filter(t=>t.milestone===ms);
+    const md = mt.filter(t=>state[t.id].status==='complete').length;
+    const p  = mt.length ? Math.round(md/mt.length*100) : 0;
+    document.getElementById(`pct-${key}`).textContent = p+'%';
+    document.getElementById(`bar-${key}`).style.width  = p+'%';
+  });
+}
+
+function cycleStatus(id) {
+  const i = STATUS_CYCLE.indexOf(state[id].status);
+  state[id].status = STATUS_CYCLE[(i+1) % STATUS_CYCLE.length];
+  render();
+  scheduleSave();
+}
+
+function toggle(id) { document.getElementById(id).classList.toggle('collapsed'); }
+
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    activeMs = tab.dataset.ms;
+    render();
+  });
+});
+document.getElementById('prog-filter').addEventListener('change', e => { activeProg = e.target.value; render(); });
+document.getElementById('status-filter').addEventListener('change', e => { activeSt = e.target.value; render(); });
+
+const sel = document.getElementById('prog-filter');
+[...new Set(TASKS.map(t=>t.area))].forEach(p => {
+  const o = document.createElement('option'); o.value=p; o.textContent=p; sel.appendChild(o);
+});
+
+render();
+initFile();
+</script>
+</body>
+</html>
