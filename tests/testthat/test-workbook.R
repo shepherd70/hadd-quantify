@@ -141,6 +141,28 @@ test_that("provenance rows are recorded on the Meta sheet (t78)", {
   expect_error(.hq_provenance_df(c("no name")), "named vector")
 })
 
+test_that("the Meta provenance caveat tracks the locked library, not a stale constant (t68)", {
+  reaches <- data.frame(area_m2 = 1000, quality = 0.6, severity = 1, impact_type = "permanent")
+  p <- tempfile(fileext = ".xlsx")
+  hq_write_workbook(reaches, NULL, p)
+  meta <- openxlsx::read.xlsx(p, sheet = "Meta")
+  prov <- meta$value[meta$field == "provenance"]
+  ver  <- meta$value[meta$field == "coefficient_library_version"]
+
+  # The library is locked and graded; the sheet must not still call it provisional
+  # wholesale while stamping a locked version one row above (the pre-t68 defect).
+  expect_match(ver, "calibrated")
+  expect_false(grepl("provisional v1.0", prov, fixed = TRUE))
+  expect_match(prov, "locked & graded")
+
+  # Counts are read from the shipped objects, so they cannot drift from the library.
+  grades <- unlist(lapply(list(hq_quality_tiers, hq_fhap_tiers, hq_habitat_base,
+                               hq_severity_tiers), function(o) as.character(o$provenance_grade)))
+  expect_match(prov, sprintf("%d sourced", sum(grades == "sourced")))
+  expect_match(prov, sprintf("%d calibrated", sum(grades == "calibrated")))
+  expect_match(prov, sprintf("%d provisional", sum(grades == "provisional")))
+})
+
 test_that("interval = TRUE adds an Uncertainty sheet without disturbing verify (t78/t36)", {
   reaches <- data.frame(area_m2 = 1000, quality = 0.5, severity = 0.5, impact_type = "permanent",
                         severity_low = 0.4, severity_high = 0.7)
