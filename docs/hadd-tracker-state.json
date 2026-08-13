@@ -288,8 +288,8 @@
     "notes": ""
   },
   "t73": {
-    "status": "in-progress",
-    "notes": "M8 Phase 0 scoping note DRAFTED: docs/remote-sensing-phase0-scoping.md (AOI + regional context, target class scheme from the locked library, data-availability matrix, acquisition-tier go/no-go, training-data inventory, regulatory/metadata requirements, decision register D0-1..D0-7). Synthetic stand-ins for D0-1..D0-7 now built (data-raw/build_m8_testdata.R) and the classify->engine pipeline stood up on them (data-raw/build_habitat_classifier.R + R/rs_classify.R; t76/t77/t78), unblocking downstream prototyping. Real project-team inputs (confirmed AOI footprint GIS, T2 budget decision, existing FHAP/RISC/TEM survey inventory, class-subset preference) still needed to close the register on non-synthetic data before an operational Phase 1 (t74)."
+    "status": "blocked",
+    "notes": "BLOCKED pending real project-team inputs: confirmed AOI footprint GIS, T2 acquisition budget decision, existing FHAP/RISC/TEM survey inventory, and class-subset preference. Until those land, decision register D0-1..D0-7 can only be closed on synthetic stand-ins. M8 Phase 0 scoping note DRAFTED: docs/remote-sensing-phase0-scoping.md (AOI + regional context, target class scheme from the locked library, data-availability matrix, acquisition-tier go/no-go, training-data inventory, regulatory/metadata requirements, decision register D0-1..D0-7). Synthetic stand-ins for D0-1..D0-7 now built (data-raw/build_m8_testdata.R) and the classify->engine pipeline stood up on them (data-raw/build_habitat_classifier.R + R/rs_classify.R; t76/t77/t78), unblocking downstream prototyping. Real project-team inputs (confirmed AOI footprint GIS, T2 budget decision, existing FHAP/RISC/TEM survey inventory, class-subset preference) still needed to close the register on non-synthetic data before an operational Phase 1 (t74)."
   },
   "t74": {
     "status": "not-started",
@@ -300,15 +300,15 @@
     "notes": "M8 Phase 2 (features + OBIA): spectral indices, GLCM texture, LiDAR structural + hydraulic proxies, thermal; SNIC/multiresolution segmentation into candidate habitat-unit objects."
   },
   "t76": {
-    "status": "in-progress",
-    "notes": "M8 Phase 3 classifier PROTOTYPED on synthetic data: data-raw/build_habitat_classifier.R trains a two-stage (type -> tier) compact base-R Random Forest (bagged rpart + random subspaces; rpart under Suggests, production -> ranger) with per-object class probabilities, version-stamped 0.1.0-prototype-synthetic in inst/extdata/hq_classifier_manifest.csv (+ hq_classifier_sources.csv). Synthetic result: Stage-1 type 83% random-CV / 50% spatial-block (leakage signal); Stage-2 tier 83%. REAL OBIA segmentation on imagery + fielded labels still pending (needs Phase 0 D0-1..D0-7 real inputs)."
+    "status": "blocked",
+    "notes": "BLOCKED pending real inputs: OBIA segmentation on actual imagery plus fielded (not synthetic) training labels, which depend on t73's D0-1..D0-7 closing on real data. M8 Phase 3 classifier PROTOTYPED on synthetic data: data-raw/build_habitat_classifier.R trains a two-stage (type -> tier) compact base-R Random Forest (bagged rpart + random subspaces; rpart under Suggests, production -> ranger) with per-object class probabilities, version-stamped 0.1.0-prototype-synthetic in inst/extdata/hq_classifier_manifest.csv (+ hq_classifier_sources.csv). Synthetic result: Stage-1 type 83% random-CV / 50% spatial-block (leakage signal); Stage-2 tier 83%. REAL OBIA segmentation on imagery + fielded labels still pending (needs Phase 0 D0-1..D0-7 real inputs)."
   },
   "t77": {
-    "status": "in-progress",
-    "notes": "M8 Phase 4 accuracy machinery IMPLEMENTED + tested: hq_rs_accuracy() (R/rs_classify.R) returns confusion + producer/user accuracy, Pontius & Millones (2011) quantity/allocation disagreement (invariant Q+A==1-OA unit-tested), and Olofsson et al. (2014) area-adjusted area proportions/areas with SE + CIs. Spatial-block CV pass wired in the build script. REMAINING: real stratified reference sample + area-of-applicability / extrapolation mask on a fielded model."
+    "status": "blocked",
+    "notes": "BLOCKED pending real inputs: a real stratified reference sample and an area-of-applicability / extrapolation mask, both of which need a model fitted on fielded labels (t76). The accuracy machinery itself is built and unit-tested. M8 Phase 4 accuracy machinery IMPLEMENTED + tested: hq_rs_accuracy() (R/rs_classify.R) returns confusion + producer/user accuracy, Pontius & Millones (2011) quantity/allocation disagreement (invariant Q+A==1-OA unit-tested), and Olofsson et al. (2014) area-adjusted area proportions/areas with SE + CIs. Spatial-block CV pass wired in the build script. REMAINING: real stratified reference sample + area-of-applicability / extrapolation mask on a fielded model."
   },
   "t78": {
-    "status": "in-progress",
+    "status": "complete",
     "notes": "M8 Phase 5 engine integration COMPLETE (PRs #25 + July 2026 remediation). R/rs_classify.R exports hq_rs_validate_layer() (CRS + locked-vocabulary + version-stamp gate, mirrors R/gis.R), hq_reaches_from_rs() (method switch: validate -> hq_reaches_from_sf -> calc_hadd, stamps quality_method='remote_sensing' + classifier_version), hq_rs_accuracy(), and hq_rs_quality_bounds() (Stage-2 tier probabilities -> quality/quality_low/quality_high, i.e. condition-tier CI -> quality range). July remediation hardened RS accuracy labels, map_area, zero-margin/sample-size handling, and probability matrices. Outputs built: base-R habitat-map figure (docs/figures/make_habitat_map.R -> fig-habitat-map.png) and hq_write_workbook() provenance/interval sheets. Remaining RS work is real-data (t74/t75) + change-detection (t79), both needing project inputs."
   },
   "t79": {
