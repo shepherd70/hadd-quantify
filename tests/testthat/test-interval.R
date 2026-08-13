@@ -68,7 +68,7 @@ test_that("net_low pairs low gain with high loss; robust flag needs the whole ra
   loss <- data.frame(area_m2 = 1000, quality = 0.5, severity = 0.5, impact_type = "permanent",
                      severity_low = 0.5, severity_high = 0.9)
   off  <- data.frame(area_m2 = 1000, delta_quality = 0.5, realization = 0.6,
-                     persistence_yr = 100, impact_type = "permanent",
+                     persistence_yr = 100,
                      realization_low = 0.4, realization_high = 0.6)
   iv <- hq_calc_interval(loss, off)
   b <- iv$balance[1, ]
@@ -82,7 +82,7 @@ test_that("net_low pairs low gain with high loss; robust flag needs the whole ra
 test_that("a genuinely robust surplus flags no_net_loss_robust TRUE on both bases", {
   loss <- data.frame(area_m2 = 1000, quality = 0.5, severity = 0.5, impact_type = "permanent")
   off  <- data.frame(area_m2 = 1000, delta_quality = 0.5, realization = 0.85,
-                     persistence_yr = 100, impact_type = "permanent",
+                     persistence_yr = 100,
                      realization_low = 0.80, realization_high = 0.90)
   iv <- hq_calc_interval(loss, off)
   expect_true(all(iv$balance$no_net_loss_robust))            # gain_low 40k > loss 25k on both

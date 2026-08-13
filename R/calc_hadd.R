@@ -9,6 +9,78 @@ hq_convention <- function(key, conventions = hq_conventions) {
   v
 }
 
+.hq_row_label <- function(df, id_col, rows) {
+  if (id_col %in% names(df)) {
+    vals <- as.character(df[[id_col]][rows])
+    vals[is.na(vals) | !nzchar(vals)] <- paste0("row ", rows[is.na(vals) | !nzchar(vals)])
+    vals
+  } else {
+    paste0("row ", rows)
+  }
+}
+
+.hq_stop_bad <- function(df, rows, col, id_col, context, message) {
+  refs <- paste(.hq_row_label(df, id_col, rows), collapse = ", ")
+  stop(sprintf("%s invalid `%s` at %s: %s", context, col, refs, message), call. = FALSE)
+}
+
+.hq_numeric_col <- function(df, col, id_col, context, allow_na = FALSE) {
+  v <- suppressWarnings(as.numeric(df[[col]]))
+  bad <- if (allow_na) !is.na(v) & !is.finite(v) else !is.finite(v)
+  if (any(bad)) {
+    .hq_stop_bad(df, which(bad), col, id_col, context,
+                 "value must be finite and non-missing")
+  }
+  v
+}
+
+.hq_validate_nonnegative <- function(df, col, id_col, context, allow_na = FALSE) {
+  v <- .hq_numeric_col(df, col, id_col, context, allow_na = allow_na)
+  bad <- !is.na(v) & v < 0
+  if (any(bad)) {
+    .hq_stop_bad(df, which(bad), col, id_col, context, "value must be >= 0")
+  }
+  v
+}
+
+.hq_validate_unit_interval <- function(df, col, id_col, context, allow_na = FALSE) {
+  v <- .hq_numeric_col(df, col, id_col, context, allow_na = allow_na)
+  bad <- !is.na(v) & (v < 0 | v > 1)
+  if (any(bad)) {
+    .hq_stop_bad(df, which(bad), col, id_col, context, "value must be in [0, 1]")
+  }
+  v
+}
+
+.hq_validate_impact_type <- function(df, col, allowed, id_col, context) {
+  v <- as.character(df[[col]])
+  bad <- is.na(v) | !v %in% allowed
+  if (any(bad)) {
+    .hq_stop_bad(df, which(bad), col, id_col, context,
+                 paste("value must be one of:", paste(allowed, collapse = ", ")))
+  }
+  v
+}
+
+.hq_validate_required_positive <- function(df, col, required, id_col, context) {
+  if (!any(required)) return(invisible(NULL))
+  v <- suppressWarnings(as.numeric(df[[col]]))
+  bad <- required & (!is.finite(v) | v <= 0)
+  if (any(bad)) {
+    .hq_stop_bad(df, which(bad), col, id_col, context,
+                 "value must be finite and > 0 for this impact_type")
+  }
+  invisible(NULL)
+}
+
+.hq_validate_convention_scalar <- function(value, key) {
+  x <- suppressWarnings(as.numeric(value))
+  if (length(x) != 1L || !is.finite(x)) {
+    stop("convention `", key, "` must be a finite scalar", call. = FALSE)
+  }
+  x
+}
+
 #' Calculate HADD impact in habitat-unit-years
 #'
 #' Sums `Area x Quality x ServiceYears` over impacted reaches, reporting both the
@@ -36,9 +108,41 @@ calc_hadd <- function(reaches, conventions = hq_conventions) {
   if (is.null(reaches$recovery_yr)) reaches$recovery_yr <- NA_real_
   if (is.null(reaches$residual_severity)) reaches$residual_severity <- 0
 
-  horizon <- as.numeric(hq_convention("horizon_years", conventions))
-  r0 <- as.numeric(hq_convention("headline_rate", conventions))
-  rd <- as.numeric(hq_convention("discount_rate", conventions))
+  horizon <- .hq_validate_convention_scalar(hq_convention("horizon_years", conventions),
+                                            "horizon_years")
+  r0 <- .hq_validate_convention_scalar(hq_convention("headline_rate", conventions),
+                                       "headline_rate")
+  rd <- .hq_validate_convention_scalar(hq_convention("discount_rate", conventions),
+                                       "discount_rate")
+
+  reaches$area_m2 <- .hq_validate_nonnegative(reaches, "area_m2", "reach_id", "reaches")
+  reaches$quality <- .hq_validate_unit_interval(reaches, "quality", "reach_id", "reaches")
+  reaches$severity <- .hq_validate_unit_interval(reaches, "severity", "reach_id", "reaches")
+  reaches$impact_type <- .hq_validate_impact_type(
+    reaches, "impact_type", c("permanent", "design_life", "temporary", "recovering"),
+    "reach_id", "reaches")
+  reaches$residual_severity <- .hq_validate_unit_interval(reaches, "residual_severity",
+                                                          "reach_id", "reaches")
+  reaches$duration_yr <- .hq_validate_nonnegative(reaches, "duration_yr", "reach_id",
+                                                  "reaches", allow_na = TRUE)
+  reaches$recovery_yr <- .hq_validate_nonnegative(reaches, "recovery_yr", "reach_id",
+                                                  "reaches", allow_na = TRUE)
+  bad_resid <- reaches$residual_severity > reaches$severity
+  if (any(bad_resid)) {
+    .hq_stop_bad(reaches, which(bad_resid), "residual_severity", "reach_id", "reaches",
+                 "residual_severity must be <= severity")
+  }
+  duration_required <- reaches$impact_type %in% c("design_life", "temporary")
+  .hq_validate_required_positive(reaches, "duration_yr", duration_required,
+                                 "reach_id", "reaches")
+  too_long <- duration_required & reaches$duration_yr > horizon
+  if (any(too_long)) {
+    .hq_stop_bad(reaches, which(too_long), "duration_yr", "reach_id", "reaches",
+                 "loss-side temporary/design_life duration exceeds the analysis horizon")
+  }
+  recovery_required <- reaches$impact_type == "recovering"
+  .hq_validate_required_positive(reaches, "recovery_yr", recovery_required,
+                                 "reach_id", "reaches")
 
   sy <- function(i, rate) hq_service_years(
     severity = reaches$severity[i], impact_type = reaches$impact_type[i],
@@ -71,7 +175,7 @@ calc_hadd <- function(reaches, conventions = hq_conventions) {
 #' @param offsets A data frame with one row per offset and columns: `area_m2`,
 #'   `delta_quality` (uplift, 0–1), `realization` (0–1 delivery factor),
 #'   `persistence_yr`, and optionally `maturation_yr`, `impact_type`
-#'   (`"temporary"` default, or `"permanent"`), `offset_id`.
+#'   (`"temporary"` default; `"permanent"` is rejected for offsets), `offset_id`.
 #' @param conventions Versioned library conventions (defaults to [hq_conventions]).
 #' @return A tibble with per-offset `gain_hu_yr` (0%) and `gain_dsay` (3%); totals
 #'   attached as attributes `total_hu_yr` / `total_dsay`.
@@ -86,9 +190,32 @@ calc_offset_lift <- function(offsets, conventions = hq_conventions) {
   if (is.null(offsets$maturation_yr)) offsets$maturation_yr <- 0
   if (is.null(offsets$impact_type)) offsets$impact_type <- "temporary"
 
-  horizon <- as.numeric(hq_convention("horizon_years", conventions))
-  r0 <- as.numeric(hq_convention("headline_rate", conventions))
-  rd <- as.numeric(hq_convention("discount_rate", conventions))
+  horizon <- .hq_validate_convention_scalar(hq_convention("horizon_years", conventions),
+                                            "horizon_years")
+  r0 <- .hq_validate_convention_scalar(hq_convention("headline_rate", conventions),
+                                       "headline_rate")
+  rd <- .hq_validate_convention_scalar(hq_convention("discount_rate", conventions),
+                                       "discount_rate")
+
+  offsets$area_m2 <- .hq_validate_nonnegative(offsets, "area_m2", "offset_id", "offsets")
+  offsets$delta_quality <- .hq_validate_unit_interval(offsets, "delta_quality", "offset_id",
+                                                      "offsets")
+  offsets$realization <- .hq_validate_unit_interval(offsets, "realization", "offset_id",
+                                                    "offsets")
+  offsets$maturation_yr <- .hq_validate_nonnegative(offsets, "maturation_yr", "offset_id",
+                                                    "offsets")
+  offsets$persistence_yr <- .hq_validate_nonnegative(offsets, "persistence_yr", "offset_id",
+                                                     "offsets")
+  .hq_validate_required_positive(offsets, "persistence_yr", rep(TRUE, nrow(offsets)),
+                                 "offset_id", "offsets")
+  offsets$impact_type <- as.character(offsets$impact_type)
+  permanent <- offsets$impact_type == "permanent"
+  if (any(permanent, na.rm = TRUE)) {
+    .hq_stop_bad(offsets, which(permanent), "impact_type", "offset_id", "offsets",
+                 "permanent offsets are not allowed; supply a finite persistence_yr")
+  }
+  offsets$impact_type <- .hq_validate_impact_type(
+    offsets, "impact_type", c("temporary", "design_life"), "offset_id", "offsets")
 
   sy <- function(i, rate) hq_service_years(
     severity = offsets$realization[i], impact_type = offsets$impact_type[i],

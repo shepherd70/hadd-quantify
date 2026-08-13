@@ -57,3 +57,30 @@ test_that("missing required columns error clearly", {
   expect_error(calc_hadd(data.frame(area_m2 = 100, quality = 0.5)), "severity")
 })
 
+test_that("calculator rejects invalid point inputs with row identifiers", {
+  expect_error(
+    calc_hadd(data.frame(reach_id = "R65", area_m2 = 100, quality = 65,
+                         severity = 0.5, impact_type = "permanent")),
+    "quality.*R65.*\\[0, 1\\]")
+  expect_error(
+    calc_hadd(data.frame(reach_id = "Rneg", area_m2 = -1, quality = 0.5,
+                         severity = 0.5, impact_type = "permanent")),
+    "area_m2.*Rneg.*>= 0")
+  expect_error(
+    calc_hadd(data.frame(reach_id = "Rres", area_m2 = 1, quality = 0.5,
+                         severity = 0.2, residual_severity = 0.3,
+                         impact_type = "recovering", recovery_yr = 5)),
+    "residual_severity.*Rres.*<= severity")
+  expect_error(
+    calc_hadd(data.frame(reach_id = "Rtype", area_m2 = 1, quality = 0.5,
+                         severity = 0.2, impact_type = "mystery")),
+    "impact_type.*Rtype.*one of")
+})
+
+test_that("loss-side temporary/design-life durations cannot exceed the horizon by default", {
+  expect_error(
+    calc_hadd(data.frame(reach_id = "Rlong", area_m2 = 1, quality = 1,
+                         severity = 1, impact_type = "temporary",
+                         duration_yr = 101)),
+    "duration_yr.*Rlong.*horizon")
+})
