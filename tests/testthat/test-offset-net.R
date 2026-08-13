@@ -38,3 +38,21 @@ test_that("loss_recovered caps at 100% when over-offset (MIN-1)", {
   expect_gt(row0$offset_ratio, 1)          # genuinely over-offset (ratio 2:1)
   expect_equal(row0$loss_recovered, 1)     # but "recovered" caps at 100%, not 200%
 })
+
+test_that("offset inputs reject invalid gains and silent permanent credit", {
+  expect_error(
+    calc_offset_lift(data.frame(offset_id = "OSbad", area_m2 = 10,
+                                delta_quality = -0.1, realization = 1,
+                                persistence_yr = 10)),
+    "delta_quality.*OSbad.*\\[0, 1\\]")
+  expect_error(
+    calc_offset_lift(data.frame(offset_id = "OSbad", area_m2 = 10,
+                                delta_quality = 1.2, realization = 1,
+                                persistence_yr = 10)),
+    "delta_quality.*OSbad.*\\[0, 1\\]")
+  expect_error(
+    calc_offset_lift(data.frame(offset_id = "OSperm", area_m2 = 10,
+                                delta_quality = 0.5, realization = 1,
+                                persistence_yr = 10, impact_type = "permanent")),
+    "impact_type.*OSperm.*permanent offsets")
+})

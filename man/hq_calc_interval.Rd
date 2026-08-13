@@ -19,7 +19,7 @@ hq_calc_interval(reaches, offsets = NULL, conventions = hq_conventions)
 An \code{hq_interval} list with \code{loss} (per-reach \verb{hu_yr_*} / \verb{dsay_*}), \code{gain} (per
 offset, or \code{NULL}), and \code{balance}: a two-row (0\% / 3\%) ledger with \verb{total_loss_*},
 \verb{total_gain_*}, \verb{net_*} (low/base/high), \verb{offset_ratio_*}, \code{no_net_loss_base}, and
-\code{no_net_loss_robust}.
+\code{no_net_loss_robust}, plus \code{degenerate_uncertainty}.
 }
 \description{
 Range-based uncertainty propagation (M3; t36). Evaluates the point engine
@@ -31,12 +31,15 @@ a coefficient-uncertainty \strong{envelope}, not a probabilistic confidence inte
 \details{
 Ranges are resolved per reach in priority order: explicit \code{severity_low}/\code{severity_high}
 and \code{quality_low}/\code{quality_high} columns; else the library -- \code{severity} from the
-\link{hq_severity_crosswalk} via an \code{activity} column (\code{\link[=hq_severity_range]{hq_severity_range()}}), \code{quality} from
-the D3 anchors via \code{tier} + \code{habitat_type} (\code{\link[=hq_quality_range]{hq_quality_range()}}); else the point value
-(a degenerate range). Offsets resolve \code{realization_low}/\code{high} and
-\code{delta_quality_low}/\code{high} from explicit columns only. Every bound is clamped to \verb{[0, 1]}
-(and \code{severity_low} to the reach's \code{residual_severity}, since peak severity cannot drop
-below its own residual), and each interval is expanded to contain the point value.
+\link{hq_severity_crosswalk} via an \code{activity} column (\code{\link[=hq_severity_range]{hq_severity_range()}}).
+Quality library ranges are method-aware: D3 categorical ranges are used only when the reaches carry
+\code{quality_method = "categorical"} (or an unstamped legacy categorical table with \code{tier} +
+\code{habitat_type}). FHAP, HSI, and remote-sensing inputs use explicit \code{quality_low}/
+\code{quality_high} when present, otherwise a degenerate range. Offsets resolve
+\code{realization_low}/\code{high} and \code{delta_quality_low}/\code{high} from explicit columns only.
+Derived bounds are clamped to \verb{[0, 1]} (and \code{severity_low} to the reach's
+\code{residual_severity}, since peak severity cannot drop below its own residual); user-supplied base
+point inputs are left for the point engine to validate.
 
 Net balance combines the independent loss and offset uncertainties conservatively:
 \code{net_low = total_gain_low - total_loss_high}, so \code{no_net_loss_robust} is \code{TRUE} only when

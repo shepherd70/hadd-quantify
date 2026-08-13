@@ -14,7 +14,7 @@ hq_rs_quality_bounds(
 }
 \arguments{
 \item{prob}{A numeric matrix of tier probabilities: one row per object, one column per
-tier, with column names drawn from \link{hq_quality_tiers}\code{$tier}. Rows need not sum to 1.}
+tier, with column names drawn from \link{hq_quality_tiers}\code{$tier}. Rows must sum to 1.}
 
 \item{habitat_type}{Habitat type per object (one of \link{hq_habitat_base}\code{$habitat_type}).}
 

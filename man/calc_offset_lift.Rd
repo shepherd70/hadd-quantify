@@ -10,7 +10,7 @@ calc_offset_lift(offsets, conventions = hq_conventions)
 \item{offsets}{A data frame with one row per offset and columns: \code{area_m2},
 \code{delta_quality} (uplift, 0–1), \code{realization} (0–1 delivery factor),
 \code{persistence_yr}, and optionally \code{maturation_yr}, \code{impact_type}
-(\code{"temporary"} default, or \code{"permanent"}), \code{offset_id}.}
+(\code{"temporary"} default; \code{"permanent"} is rejected for offsets), \code{offset_id}.}
 
 \item{conventions}{Versioned library conventions (defaults to \link{hq_conventions}).}
 }

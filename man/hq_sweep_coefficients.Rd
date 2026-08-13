@@ -2,13 +2,14 @@
 % Please edit documentation in R/sensitivity.R
 \name{hq_sweep_coefficients}
 \alias{hq_sweep_coefficients}
-\title{Sensitivity sweep — scale the loss coefficients by ±pct}
+\title{Sensitivity sweep — scale loss and offset coefficients by ±pct}
 \usage{
 hq_sweep_coefficients(
   reaches,
   offsets = NULL,
   pct = 0.2,
   cols = c("severity", "quality"),
+  offset_cols = c("delta_quality", "realization"),
   conventions = hq_conventions
 )
 }
@@ -21,13 +22,19 @@ hq_sweep_coefficients(
 
 \item{cols}{Reach columns to scale (default \code{severity} and \code{quality}).}
 
+\item{offset_cols}{Offset columns to scale when offsets are supplied (default
+\code{delta_quality} and \code{realization}).}
+
 \item{conventions}{Versioned conventions (defaults to \link{hq_conventions}).}
 }
 \value{
-A tibble: \code{scenario} (low/base/high), \code{factor}, \code{net_hu_yr}, \code{net_dsay}.
+A tibble with scenario factors, net balance, and the base offset delivery
+factor needed to break even.
 }
 \description{
 M5 sweep (t61): multiplies the reach \code{severity} (and, by default, \code{quality})
 by \code{1 - pct}, \code{1}, and \code{1 + pct} (clamped to \verb{[0, 1]}) and reports the resulting
 net balance, showing how far the result moves under coefficient uncertainty.
+When offsets are supplied, the sweep also evaluates offset-under-delivery and a
+conservative adverse scenario with higher losses and lower offset gains.
 }

@@ -9,18 +9,20 @@ test_that("permanent service-years match the annuity formula (Case 1)", {
 test_that("temporary and design-life cap at their duration", {
   expect_equal(hq_service_years(0.5, "temporary", duration_yr = 10), 5)
   expect_equal(hq_service_years(0.5, "design_life", duration_yr = 40), 20)
+  expect_equal(hq_service_years(1, "temporary", duration_yr = 0.25), 0.25)
+  expect_equal(hq_service_years(1, "design_life", duration_yr = 2.5), 2.5)
 })
 
 test_that("partial recovery = recovering triangle + residual to horizon (Case 3)", {
   # 0.5 -> 0.1 linearly over 20 yr, 0.1 held to 100 yr
   sy <- hq_service_years(0.5, "recovering", residual = 0.1, recovery_yr = 20, horizon = 100)
-  expect_equal(sy, 13.8)   # 8.0 (floor 0.1 x 80) + 2.0 (floor over 1..20) + 3.8 (triangle)
+  expect_equal(sy, 14.0)   # 6.0 ramp integral + 8.0 residual tail
 })
 
 test_that("full recovery leaves nothing after the recovery window", {
   sy <- hq_service_years(0.6, "recovering", residual = 0, recovery_yr = 10, horizon = 100)
-  # linear 0.6 -> 0 over 10 yr, annual steps: sum_{t=1}^{10} 0.6(1 - t/10)
-  expect_equal(sy, sum(0.6 * pmax(0, 1 - (1:100) / 10)))
+  # linear 0.6 -> 0 over 10 yr, integrated over annual buckets
+  expect_equal(sy, 0.5 * 10 * 0.6)
 })
 
 test_that("service path validates inputs", {

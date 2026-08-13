@@ -77,11 +77,10 @@ but asymptoting at a **permanent 0.10 residual** (never fully recovers). This im
 *simultaneously* temporary and in-perpetuity. Decompose `severity(t)`:
 
 - Permanent floor: `0.10` held over the 100-yr horizon → `0.10 × 100 = 10.0` severity·yr.
-- Recovering component above the floor: `0.40 → 0` over 20 yr, evaluated at **annual time steps**
-  (the tool's convention — see Validation notes) → `Σ₁²⁰ 0.40(1 − t/20) = 3.8` severity·yr (the
-  continuous triangle `0.5 × 0.40 × 20 = 4.0` is the idealisation it approximates).
-- **ServiceLossYears = Σ severity(t) = 13.8** severity·yr.
-- `HU·yr = 1000 × 0.60 × 13.8 = 8,280 HU·yr` (0 % headline); at 3 % discrete-annual → **3,766 DSAY**.
+- Recovering component above the floor: `0.40 -> 0` over 20 yr, integrated within annual buckets
+  (the tool's convention -- see Validation notes) -> `0.5 x 0.40 x 20 = 4.0` severity-yr.
+- **ServiceLossYears = integral severity(t) = 14.0** severity-yr.
+- `HU.yr = 1000 x 0.60 x 14.0 = 8,400 HU.yr` (0 % headline); at 3 % discrete-annual -> **3,856 DSAY**.
 
 **Finding.** The scalar `Severity × Duration` form is only a **special case**; the load-bearing form
 is the annual-step service sum `Area × Quality × Σ_t severity(t)`. A partial-recovery impact

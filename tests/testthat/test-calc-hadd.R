@@ -20,15 +20,24 @@ test_that("permanent destruction: 60,000 HU.yr / ~18,959 DSAY (Case 1 / t41)", {
   expect_equal(attr(out, "total_dsay"), 1000 * 0.6 * sum(1 / (1.03)^(1:100)))
 })
 
-test_that("partial-recovery reach: 8,280 HU.yr / 3,766 DSAY (Case 3 / t40)", {
+test_that("partial-recovery reach: 8,400 HU.yr with first-year peak retained (Case 3 / t40)", {
   out <- calc_hadd(data.frame(area_m2 = 1000, quality = 0.6, severity = 0.5,
                               impact_type = "recovering",
                               residual_severity = 0.1, recovery_yr = 20))
-  expect_equal(attr(out, "total_hu_yr"), 8280)
-  sev <- function(t) 0.1 + 0.4 * max(0, 1 - t / 20)         # independent reference
-  ref <- 1000 * 0.6 * sum(vapply(1:100, function(t) sev(t) / (1.03)^t, numeric(1)))
+  expect_equal(attr(out, "total_hu_yr"), 8400)
+  sev_yr <- function(t) {
+    a <- t - 1
+    b <- t
+    ramp_end <- min(b, 20)
+    ramp <- if (ramp_end > a) {
+      0.1 * (ramp_end - a) + 0.4 * ((ramp_end - a) - (ramp_end^2 - a^2) / 40)
+    } else 0
+    tail_start <- max(a, 20)
+    tail <- if (b > tail_start) 0.1 * (b - tail_start) else 0
+    ramp + tail
+  }
+  ref <- 1000 * 0.6 * sum(vapply(1:100, function(t) sev_yr(t) / (1.03)^t, numeric(1)))
   expect_equal(attr(out, "total_dsay"), ref)
-  expect_equal(round(ref), 3766)
 })
 
 test_that("multi-reach mixed impact sums per-reach (t39)", {
@@ -46,4 +55,32 @@ test_that("multi-reach mixed impact sums per-reach (t39)", {
 
 test_that("missing required columns error clearly", {
   expect_error(calc_hadd(data.frame(area_m2 = 100, quality = 0.5)), "severity")
+})
+
+test_that("calculator rejects invalid point inputs with row identifiers", {
+  expect_error(
+    calc_hadd(data.frame(reach_id = "R65", area_m2 = 100, quality = 65,
+                         severity = 0.5, impact_type = "permanent")),
+    "quality.*R65.*\\[0, 1\\]")
+  expect_error(
+    calc_hadd(data.frame(reach_id = "Rneg", area_m2 = -1, quality = 0.5,
+                         severity = 0.5, impact_type = "permanent")),
+    "area_m2.*Rneg.*>= 0")
+  expect_error(
+    calc_hadd(data.frame(reach_id = "Rres", area_m2 = 1, quality = 0.5,
+                         severity = 0.2, residual_severity = 0.3,
+                         impact_type = "recovering", recovery_yr = 5)),
+    "residual_severity.*Rres.*<= severity")
+  expect_error(
+    calc_hadd(data.frame(reach_id = "Rtype", area_m2 = 1, quality = 0.5,
+                         severity = 0.2, impact_type = "mystery")),
+    "impact_type.*Rtype.*one of")
+})
+
+test_that("loss-side temporary/design-life durations cannot exceed the horizon by default", {
+  expect_error(
+    calc_hadd(data.frame(reach_id = "Rlong", area_m2 = 1, quality = 1,
+                         severity = 1, impact_type = "temporary",
+                         duration_yr = 101)),
+    "duration_yr.*Rlong.*horizon")
 })

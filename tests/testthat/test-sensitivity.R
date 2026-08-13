@@ -53,3 +53,28 @@ test_that("sweeps accept an offset case (net_positive) without error", {
   expect_s3_class(hq_sweep_coefficients(cs$reaches, cs$offsets), "tbl_df")
   expect_s3_class(hq_sweep_severity(cs$reaches, cs$offsets), "tbl_df")
 })
+
+test_that("coefficient sweep includes offset under-delivery and adverse net risk", {
+  reaches <- data.frame(area_m2 = 1000, quality = 1, severity = 0.8,
+                        impact_type = "permanent")
+  offsets <- data.frame(area_m2 = 1000, delta_quality = 1, realization = 0.8,
+                        persistence_yr = 100)
+  sw <- hq_sweep_coefficients(reaches, offsets, pct = 0.20)
+  expect_true(all(c("offset_low", "adverse") %in% sw$scenario))
+  expect_equal(sw$break_even_offset_factor_hu_yr[sw$scenario == "base"], 1)
+  expect_equal(sw$net_hu_yr[sw$scenario == "base"], 0)
+  expect_lt(sw$net_hu_yr[sw$scenario == "offset_low"], 0)
+  expect_lt(sw$net_hu_yr[sw$scenario == "adverse"], 0)
+})
+
+test_that("quality-method sweep compares resolvable scoring methods", {
+  reaches <- hq_resolve_quality(
+    data.frame(area_m2 = 100, habitat_type = "run", tier = "Moderate",
+               fhap_rating = "Fair", si_depth = 0.8, si_velocity = 0.6,
+               severity = 1, impact_type = "permanent"),
+    "categorical")
+  sw <- hq_sweep_quality_method(reaches)
+  expect_true(all(c("categorical", "fhap", "hsi") %in% sw$method))
+  expect_equal(sw$delta_from_base[sw$method == "categorical"], 0)
+  expect_true(any(sw$delta_from_base != 0))
+})

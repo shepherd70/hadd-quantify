@@ -29,9 +29,9 @@ where
 - **Area** — m² of impacted habitat (from GIS or tabular entry)
 - **Quality** — 0–1 habitat-suitability score from one of three supported methods: BC FHAP, categorical tiers, or composite HSI; `Area × Quality` is a habitat unit (HEP basis)
 - **Severity** — multiplier: Destruction = 1.0; Alteration and Disruption assigned per documented rubric
-- **Duration** — years of impact (permanent treated as project design life or per DFO convention)
+- **Duration** — service-years credited over the analysis horizon, including proportional partial-year impacts
 
-Offset lift uses the same equation with positive sign; net balance is loss − gain.
+Offset lift uses the same equation with positive sign; net balance is gain minus loss.
 
 ## Repository structure
 
@@ -53,7 +53,35 @@ hadd-quantify/
 
 ## Status
 
-**Phase: Implementation.** M1 (methods), M2 (coefficient library, locked v1.0), and M5 (validation & sensitivity) are complete; M3 (calculation engine) and M4 (Excel workbook) are largely complete — range-based uncertainty propagation and the selectable quality-scoring sheet (t47) remain open — with M6 (documentation & pilot) and M7 (release) still pending. v1.0 target is 22 weeks (thorough validation timeline). See `MILESTONES.md` for the schedule and `PLAN.md` for the full development plan.
+**Phase: Implementation.** M1 (methods), M2 (coefficient library, locked v1.0), M3 (calculation engine), M4 (Excel workbook), and M5 (validation & sensitivity) are implemented with regression coverage; M6 (documentation & pilot) and M7 (release) remain pending. See `MILESTONES.md` for the schedule and `PLAN.md` for the full development plan.
+
+## Local verification
+
+```sh
+Rscript -e pkgload::load_all('.') -e testthat::test_local()
+R CMD build .
+R CMD check --no-manual haddquantify_0.0.0.9000.tar.gz
+```
+
+The CI workflow mirrors the package check across macOS, Windows, and Ubuntu via `.github/workflows/R-CMD-check.yaml`. On Windows shells that export unsupported `C.UTF-8` locale variables, run the check with `LC_ALL=C` and `LC_CTYPE=C`.
+
+## Synthetic Project Fixture
+
+`inst/extdata/synthetic_project/` contains a compact acceptance-test dataset shaped like real project inputs: impact reaches, offsets, WKT spatial layers, remote-sensing reference samples, classifier quality probabilities, metadata, and expected engine outputs. Rebuild it with:
+
+```sh
+Rscript data-raw/build_synthetic_project.R
+```
+
+## Review UI
+
+The package ships a static review console for the synthetic fixture and CSV-based scenario checks:
+
+```r
+hq_launch_ui()
+```
+
+Use `hq_launch_ui(open = FALSE)` to return the packaged HTML path without opening a browser.
 
 ## Authoring
 

@@ -1,0 +1,1168 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HADD Review Console</title>
+  <style>
+    :root {
+      --ink: #17211e;
+      --muted: #65726c;
+      --paper: #f6f7f2;
+      --surface: #ffffff;
+      --line: #d8ded5;
+      --line-strong: #b8c3bb;
+      --teal: #0b7f7a;
+      --moss: #4f6f2b;
+      --amber: #c46b28;
+      --red: #b94e48;
+      --violet: #5d5a9f;
+      --shadow: 0 18px 45px rgba(23, 33, 30, 0.10);
+      color-scheme: light;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+      line-height: 1.4;
+    }
+
+    button, input {
+      font: inherit;
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: minmax(260px, 320px) 1fr;
+      min-height: 100vh;
+    }
+
+    .rail {
+      background: #18251f;
+      color: #f4f7ef;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      border-right: 1px solid #0e1713;
+    }
+
+    .brand {
+      display: grid;
+      gap: 8px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 30px;
+      line-height: 1.04;
+      font-weight: 760;
+    }
+
+    .brand p {
+      margin: 0;
+      color: #c8d3c9;
+      font-size: 14px;
+    }
+
+    .project-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      color: #f6e6cf;
+      border: 1px solid rgba(246, 230, 207, 0.28);
+      padding: 6px 9px;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0;
+    }
+
+    .rail-group {
+      display: grid;
+      gap: 10px;
+    }
+
+    .rail-label {
+      color: #9fb0a5;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0;
+    }
+
+    .basis-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 4px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .basis-switch button,
+    .rail-button {
+      border: 0;
+      color: inherit;
+      background: transparent;
+      min-height: 40px;
+      cursor: pointer;
+    }
+
+    .basis-switch button {
+      color: #c8d3c9;
+    }
+
+    .basis-switch button.active {
+      background: #f4f7ef;
+      color: #18251f;
+      font-weight: 700;
+    }
+
+    .rail-button {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.06);
+      text-align: left;
+    }
+
+    .rail-button:hover,
+    .rail-button:focus-visible,
+    .basis-switch button:focus-visible,
+    .tab:focus-visible {
+      outline: 2px solid #e9bf7a;
+      outline-offset: 2px;
+    }
+
+    .rail-button svg {
+      width: 18px;
+      height: 18px;
+      flex: 0 0 auto;
+    }
+
+    .file-input {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .status-block {
+      margin-top: auto;
+      display: grid;
+      gap: 8px;
+      color: #c8d3c9;
+      font-size: 13px;
+    }
+
+    .content {
+      padding: 24px;
+      display: grid;
+      gap: 18px;
+      align-content: start;
+    }
+
+    .topline {
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      align-items: end;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 16px;
+    }
+
+    .topline h2 {
+      margin: 0;
+      font-size: clamp(24px, 3vw, 42px);
+      line-height: 1.05;
+      font-weight: 780;
+    }
+
+    .topline p {
+      margin: 6px 0 0;
+      color: var(--muted);
+      max-width: 68ch;
+    }
+
+    .status-pill {
+      padding: 9px 12px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      font-weight: 760;
+      white-space: nowrap;
+      min-width: 124px;
+      text-align: center;
+    }
+
+    .status-pill.pass {
+      color: var(--moss);
+      border-color: rgba(79, 111, 43, 0.35);
+      background: #f1f7ea;
+    }
+
+    .status-pill.fail {
+      color: var(--red);
+      border-color: rgba(185, 78, 72, 0.35);
+      background: #fbefed;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(140px, 1fr));
+      gap: 12px;
+    }
+
+    .metric {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      padding: 14px;
+      min-height: 96px;
+      display: grid;
+      align-content: space-between;
+      box-shadow: 0 10px 26px rgba(23, 33, 30, 0.05);
+    }
+
+    .metric span {
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0;
+    }
+
+    .metric strong {
+      font-size: clamp(22px, 2.2vw, 34px);
+      line-height: 1;
+    }
+
+    .metric.net-positive strong { color: var(--moss); }
+    .metric.net-negative strong { color: var(--red); }
+
+    .workbench {
+      display: grid;
+      grid-template-columns: minmax(320px, 0.88fr) minmax(420px, 1.12fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .panel-header h3 {
+      margin: 0;
+      font-size: 16px;
+    }
+
+    .panel-header small {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .beam-wrap {
+      padding: 14px 16px 18px;
+    }
+
+    #balanceCanvas {
+      display: block;
+      inline-size: 100%;
+      block-size: 260px;
+      background: #fbfcf8;
+      border: 1px solid var(--line);
+    }
+
+    .beam-legend {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      display: inline-block;
+    }
+
+    .dot.loss { background: var(--red); }
+    .dot.gain { background: var(--teal); }
+    .dot.net { background: var(--amber); }
+
+    .tabs {
+      display: flex;
+      gap: 0;
+      border-bottom: 1px solid var(--line);
+      background: #f9faf6;
+    }
+
+    .tab {
+      border: 0;
+      border-right: 1px solid var(--line);
+      background: transparent;
+      padding: 12px 14px;
+      cursor: pointer;
+      color: var(--muted);
+      min-height: 44px;
+    }
+
+    .tab.active {
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 760;
+    }
+
+    .view {
+      display: none;
+      padding: 0;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    .table-wrap {
+      overflow: auto;
+      max-height: 472px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--line);
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      background: #eef3ed;
+      color: #3a4942;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0;
+    }
+
+    th:first-child,
+    td:first-child,
+    .text-cell {
+      text-align: left;
+    }
+
+    tr:hover td {
+      background: #fbfcf8;
+    }
+
+    .summary-list {
+      display: grid;
+      gap: 0;
+      padding: 8px 16px 16px;
+    }
+
+    .summary-row {
+      display: grid;
+      grid-template-columns: minmax(140px, 1fr) minmax(140px, 1fr);
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .summary-row:last-child {
+      border-bottom: 0;
+    }
+
+    .summary-row span {
+      color: var(--muted);
+    }
+
+    .summary-row strong {
+      text-align: right;
+    }
+
+    .notice {
+      color: var(--muted);
+      padding: 12px 16px;
+      border-top: 1px solid var(--line);
+      font-size: 13px;
+    }
+
+    @media (max-width: 1020px) {
+      .app {
+        grid-template-columns: 1fr;
+      }
+      .rail {
+        min-height: auto;
+      }
+      .status-block {
+        margin-top: 0;
+      }
+      .workbench,
+      .metrics {
+        grid-template-columns: 1fr;
+      }
+      .topline {
+        align-items: start;
+        flex-direction: column;
+      }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .metric,
+      .panel,
+      .status-pill {
+        transition: border-color 160ms ease, transform 160ms ease;
+      }
+      .metric:hover {
+        transform: translateY(-1px);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="rail">
+      <div class="brand">
+        <span class="project-tag">SYN-HADD-001</span>
+        <h1>HADD Review Console</h1>
+        <p>Blackwater Creek synthetic acceptance fixture</p>
+      </div>
+
+      <div class="rail-group">
+        <div class="rail-label">Basis</div>
+        <div class="basis-switch" role="group" aria-label="Accounting basis">
+          <button type="button" id="basisHu" class="active" data-basis="hu">HU.yr</button>
+          <button type="button" id="basisDsay" data-basis="dsay">DSAY</button>
+        </div>
+      </div>
+
+      <div class="rail-group">
+        <div class="rail-label">Inputs</div>
+        <label class="rail-button" for="reachUpload">
+          <span>Reaches CSV</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0-12 4 4m-4-4-4 4M5 15v4h14v-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </label>
+        <input id="reachUpload" class="file-input" type="file" accept=".csv,text/csv">
+
+        <label class="rail-button" for="offsetUpload">
+          <span>Offsets CSV</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0-12 4 4m-4-4-4 4M5 15v4h14v-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </label>
+        <input id="offsetUpload" class="file-input" type="file" accept=".csv,text/csv">
+
+        <button type="button" class="rail-button" id="resetData">
+          <span>Reset fixture</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10a6 6 0 1 1-4.24 10.24M4 7l4-4M4 7l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+
+      <div class="status-block">
+        <div id="rowCount">8 reaches, 4 offsets, 42 RS samples</div>
+        <div id="importStatus">Synthetic fixture loaded</div>
+      </div>
+    </aside>
+
+    <main class="content">
+      <header class="topline">
+        <div>
+          <h2>Loss and offset ledger</h2>
+          <p id="basisCaption">Headline balance uses undiscounted habitat-unit-years over the 100-year horizon.</p>
+        </div>
+        <div id="netStatus" class="status-pill fail">Fails NNL</div>
+      </header>
+
+      <section class="metrics" aria-label="Balance summary">
+        <div class="metric">
+          <span>Total loss</span>
+          <strong id="metricLoss">0</strong>
+        </div>
+        <div class="metric">
+          <span>Total gain</span>
+          <strong id="metricGain">0</strong>
+        </div>
+        <div class="metric" id="metricNetBox">
+          <span>Net</span>
+          <strong id="metricNet">0</strong>
+        </div>
+        <div class="metric">
+          <span>Offset ratio</span>
+          <strong id="metricRatio">0</strong>
+        </div>
+      </section>
+
+      <section class="workbench">
+        <div class="panel">
+          <div class="panel-header">
+            <h3>Balance beam</h3>
+            <small id="beamBasis">HU.yr</small>
+          </div>
+          <div class="beam-wrap">
+            <canvas id="balanceCanvas" width="720" height="360"></canvas>
+            <div class="beam-legend">
+              <span class="legend-item"><span class="dot loss"></span>Loss</span>
+              <span class="legend-item"><span class="dot gain"></span>Gain</span>
+              <span class="legend-item"><span class="dot net"></span>Net</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <nav class="tabs" aria-label="Review views">
+            <button type="button" class="tab active" data-view="balance">Balance</button>
+            <button type="button" class="tab" data-view="reaches">Reaches</button>
+            <button type="button" class="tab" data-view="offsets">Offsets</button>
+            <button type="button" class="tab" data-view="uncertainty">Uncertainty</button>
+            <button type="button" class="tab" data-view="rs">RS accuracy</button>
+          </nav>
+
+          <section id="view-balance" class="view active">
+            <div class="summary-list" id="balanceSummary"></div>
+          </section>
+
+          <section id="view-reaches" class="view">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Reach</th><th>Habitat</th><th>Area</th><th>Quality</th>
+                    <th>Severity</th><th>Service</th><th>HU.yr</th><th>DSAY</th>
+                  </tr>
+                </thead>
+                <tbody id="reachRows"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="view-offsets" class="view">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Offset</th><th>Type</th><th>Area</th><th>dQ</th>
+                    <th>Realization</th><th>Life</th><th>HU.yr</th><th>DSAY</th>
+                  </tr>
+                </thead>
+                <tbody id="offsetRows"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="view-uncertainty" class="view">
+            <div class="summary-list" id="uncertaintySummary"></div>
+            <div class="notice">Range combines documented reach-side coefficient ranges with explicit offset delivery ranges.</div>
+          </section>
+
+          <section id="view-rs" class="view">
+            <div class="summary-list" id="rsSummary"></div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Mapped class</th><th>Samples</th><th>User accuracy</th><th>Mapped area</th></tr>
+                </thead>
+                <tbody id="rsRows"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const HORIZON = 100;
+    const DISCOUNT = 0.03;
+
+    const defaultReaches = [
+      {reach_id:"R01", habitat_type:"side_channel", tier:"High", area_m2:720, quality:1, severity:1, activity:"infill channel/bed", impact_type:"permanent", duration_yr:null, residual_severity:0, recovery_yr:null},
+      {reach_id:"R02", habitat_type:"riffle", tier:"Moderate", area_m2:720, quality:0.2925, severity:0.75, activity:"dredging / excavation", impact_type:"design_life", duration_yr:2.5, residual_severity:0, recovery_yr:null},
+      {reach_id:"R03", habitat_type:"run", tier:"Moderate", area_m2:1200, quality:0.325, severity:0.25, activity:"temporary access / minor clearing", impact_type:"temporary", duration_yr:0.25, residual_severity:0, recovery_yr:null},
+      {reach_id:"R04", habitat_type:"glide", tier:"Low", area_m2:960, quality:0.175, severity:0.25, activity:"temporary access / minor clearing", impact_type:"design_life", duration_yr:12, residual_severity:0, recovery_yr:null},
+      {reach_id:"R05", habitat_type:"scour_pool", tier:"High", area_m2:840, quality:0.85, severity:0.6, activity:"riparian clearing (bank)", impact_type:"recovering", duration_yr:null, residual_severity:0.1, recovery_yr:15},
+      {reach_id:"R06", habitat_type:"backwater", tier:"Low", area_m2:550, quality:0.245, severity:0.3, activity:"water-temperature change", impact_type:"temporary", duration_yr:0.75, residual_severity:0, recovery_yr:null},
+      {reach_id:"R07", habitat_type:"spawning_gravels", tier:"Moderate", area_m2:320, quality:0.4875, severity:0.8, activity:"full passage barrier", impact_type:"recovering", duration_yr:null, residual_severity:0.2, recovery_yr:8},
+      {reach_id:"R08", habitat_type:"rapid_cascade", tier:"High", area_m2:410, quality:0.35, severity:0.4, activity:"partial passage barrier", impact_type:"design_life", duration_yr:1.5, residual_severity:0, recovery_yr:null}
+    ];
+
+    const defaultOffsets = [
+      {offset_id:"OS1-sidechannel", offset_type:"side-channel reconstruction", habitat_type:"side_channel", area_m2:1800, delta_quality:0.45, delta_quality_low:0.35, delta_quality_high:0.55, realization:0.75, realization_low:0.6, realization_high:0.85, maturation_yr:5, persistence_yr:50, impact_type:"temporary"},
+      {offset_id:"OS2-riparian", offset_type:"riparian planting", habitat_type:"run", area_m2:2400, delta_quality:0.25, delta_quality_low:0.18, delta_quality_high:0.32, realization:0.85, realization_low:0.7, realization_high:0.95, maturation_yr:8, persistence_yr:60, impact_type:"temporary"},
+      {offset_id:"OS3-gravel", offset_type:"spawning-gravel rehabilitation", habitat_type:"spawning_gravels", area_m2:700, delta_quality:0.35, delta_quality_low:0.25, delta_quality_high:0.45, realization:0.65, realization_low:0.45, realization_high:0.8, maturation_yr:2, persistence_yr:25, impact_type:"temporary"},
+      {offset_id:"OS4-flow", offset_type:"flow reconnection", habitat_type:"backwater", area_m2:1000, delta_quality:0.5, delta_quality_low:0.3, delta_quality_high:0.6, realization:0.4, realization_low:0.2, realization_high:0.6, maturation_yr:1, persistence_yr:15, impact_type:"temporary"}
+    ];
+
+    const defaultRefs = [
+      ["side_channel","side_channel"],["side_channel","side_channel"],["side_channel","run"],["side_channel","side_channel"],["side_channel","side_channel"],["side_channel","riffle"],
+      ["riffle","riffle"],["riffle","riffle"],["riffle","riffle"],["riffle","run"],["riffle","riffle"],["riffle","rapid_cascade"],
+      ["run","run"],["run","run"],["run","run"],["run","glide"],["run","riffle"],["run","run"],
+      ["glide","glide"],["glide","glide"],["glide","run"],["glide","glide"],["glide","backwater"],["glide","glide"],
+      ["backwater","backwater"],["backwater","backwater"],["backwater","glide"],["backwater","backwater"],["backwater","side_channel"],["backwater","backwater"],
+      ["scour_pool","scour_pool"],["scour_pool","scour_pool"],["scour_pool","glide"],["scour_pool","scour_pool"],["scour_pool","scour_pool"],["scour_pool","backwater"],
+      ["rapid_cascade","rapid_cascade"],["rapid_cascade","rapid_cascade"],["rapid_cascade","riffle"],["rapid_cascade","rapid_cascade"],["rapid_cascade","rapid_cascade"],["rapid_cascade","glide"]
+    ].map((x, i) => ({sample_id:"RS" + String(i + 1).padStart(2, "0"), predicted:x[0], observed:x[1]}));
+
+    const mapAreas = [
+      {class:"side_channel", map_area_m2:2520},
+      {class:"riffle", map_area_m2:720},
+      {class:"run", map_area_m2:1200},
+      {class:"glide", map_area_m2:960},
+      {class:"backwater", map_area_m2:1550},
+      {class:"scour_pool", map_area_m2:840},
+      {class:"rapid_cascade", map_area_m2:410}
+    ];
+
+    const qualityBase = {side_channel:1, groundwater_channel:0.9, scour_pool:0.85, beaver_pond:0.8, plunge_pool:0.75, spawning_gravels:0.75, riffle:0.45, backwater:0.7, dammed_pool:0.6, run:0.5, glide:0.5, rapid_cascade:0.35};
+    const qualityTier = {High:1, Moderate:0.65, Low:0.35, Negligible:0.1};
+    const qualityVariant = {High:1, Moderate:0.5, Low:0.2, Negligible:0.05};
+    const severityRanges = {
+      "infill channel/bed":[1, 1],
+      "bank hardening / rip-rap":[0.75, 0.75],
+      "dredging / excavation":[0.75, 1],
+      "riparian clearing (bank)":[0.5, 0.5],
+      "temporary access / minor clearing":[0.25, 0.25],
+      "flow / water extraction":[0.15, 0.7],
+      "full passage barrier":[0.6, 1],
+      "partial passage barrier":[0.2, 0.6],
+      "suspended-sediment pulse":[0.05, 0.45],
+      "water-temperature change":[0.1, 0.55],
+      "contaminant / nutrient input":[0.1, 0.7],
+      "in-water noise / explosives":[0, 0.3]
+    };
+
+    const state = {
+      basis: "hu",
+      reaches: clone(defaultReaches),
+      offsets: clone(defaultOffsets),
+      refs: clone(defaultRefs)
+    };
+
+    function clone(x) {
+      return JSON.parse(JSON.stringify(x));
+    }
+
+    function el(id) {
+      return document.getElementById(id);
+    }
+
+    function finite(value, fallback = 0) {
+      if (value === null || value === undefined || value === "") return fallback;
+      const x = Number(value);
+      return Number.isFinite(x) ? x : fallback;
+    }
+
+    function maybeNumber(value) {
+      if (value === null || value === undefined || value === "") return null;
+      const x = Number(value);
+      return Number.isFinite(x) ? x : null;
+    }
+
+    function serviceYears(severity, impactType, durationYr, residual, recoveryYr, lag, rate) {
+      const sev = finite(severity);
+      const typ = impactType || "temporary";
+      const dur = maybeNumber(durationYr);
+      const rec = maybeNumber(recoveryYr);
+      const res = finite(residual);
+      const onset = finite(lag);
+      let total = 0;
+
+      for (let t = 1; t <= HORIZON; t += 1) {
+        const a = Math.max(0, t - 1 - onset);
+        const b = Math.max(0, t - onset);
+        if (b <= a) continue;
+        let v = 0;
+
+        if (typ === "permanent") {
+          v = sev * (b - a);
+        } else if (typ === "design_life" || typ === "temporary") {
+          const overlap = Math.max(0, Math.min(b, dur || 0) - a);
+          v = sev * overlap;
+        } else if (typ === "recovering") {
+          const delta = sev - res;
+          const rampEnd = Math.min(b, rec || 0);
+          const ramp = rampEnd > a
+            ? res * (rampEnd - a) + delta * ((rampEnd - a) - (rampEnd * rampEnd - a * a) / (2 * (rec || 1)))
+            : 0;
+          const tailStart = Math.max(a, rec || 0);
+          const tail = b > tailStart ? res * (b - tailStart) : 0;
+          v = ramp + tail;
+        }
+
+        total += v / Math.pow(1 + rate, t);
+      }
+      return total;
+    }
+
+    function calcLoss(reaches) {
+      return reaches.map((r, i) => {
+        const service = serviceYears(r.severity, r.impact_type, r.duration_yr, r.residual_severity, r.recovery_yr, 0, 0);
+        const serviceDisc = serviceYears(r.severity, r.impact_type, r.duration_yr, r.residual_severity, r.recovery_yr, 0, DISCOUNT);
+        const areaQuality = finite(r.area_m2) * finite(r.quality);
+        return {
+          reach_id: r.reach_id || "reach_" + (i + 1),
+          habitat_type: r.habitat_type || "",
+          area_m2: finite(r.area_m2),
+          quality: finite(r.quality),
+          severity: finite(r.severity),
+          service_yr: service,
+          service_yr_disc: serviceDisc,
+          hu_yr: areaQuality * service,
+          dsay: areaQuality * serviceDisc
+        };
+      });
+    }
+
+    function calcGain(offsets) {
+      return offsets.map((o, i) => {
+        const service = serviceYears(o.realization, o.impact_type || "temporary", o.persistence_yr, 0, null, o.maturation_yr, 0);
+        const serviceDisc = serviceYears(o.realization, o.impact_type || "temporary", o.persistence_yr, 0, null, o.maturation_yr, DISCOUNT);
+        const areaDelta = finite(o.area_m2) * finite(o.delta_quality);
+        return {
+          offset_id: o.offset_id || "offset_" + (i + 1),
+          offset_type: o.offset_type || "",
+          area_m2: finite(o.area_m2),
+          delta_quality: finite(o.delta_quality),
+          realization: finite(o.realization),
+          persistence_yr: finite(o.persistence_yr),
+          gain_hu_yr: areaDelta * service,
+          gain_dsay: areaDelta * serviceDisc
+        };
+      });
+    }
+
+    function sum(rows, key) {
+      return rows.reduce((acc, row) => acc + finite(row[key]), 0);
+    }
+
+    function computeBalance(lossRows, gainRows) {
+      const lossHu = sum(lossRows, "hu_yr");
+      const lossDsay = sum(lossRows, "dsay");
+      const gainHu = sum(gainRows, "gain_hu_yr");
+      const gainDsay = sum(gainRows, "gain_dsay");
+      return {
+        hu: makeBalance(lossHu, gainHu),
+        dsay: makeBalance(lossDsay, gainDsay)
+      };
+    }
+
+    function makeBalance(loss, gain) {
+      const net = gain - loss;
+      return {
+        loss,
+        gain,
+        net,
+        ratio: loss > 0 ? gain / loss : null,
+        recovered: loss > 0 ? Math.min(gain, loss) / loss : null,
+        pass: net >= 0
+      };
+    }
+
+    function rangeValue(row, baseCol, lowCol, highCol, resolver) {
+      const base = finite(row[baseCol]);
+      let lo = maybeNumber(row[lowCol]);
+      let hi = maybeNumber(row[highCol]);
+      if ((lo === null || hi === null) && resolver) {
+        const resolved = resolver(row);
+        if (resolved) {
+          if (lo === null) lo = resolved[0];
+          if (hi === null) hi = resolved[1];
+        }
+      }
+      if (lo === null) lo = base;
+      if (hi === null) hi = base;
+      return {
+        low: clamp01(Math.min(lo, hi, base)),
+        base,
+        high: clamp01(Math.max(lo, hi, base))
+      };
+    }
+
+    function clamp01(x) {
+      return Math.min(1, Math.max(0, finite(x)));
+    }
+
+    function qualityResolver(row) {
+      if (!row.habitat_type || !row.tier) return null;
+      const base = qualityBase[row.habitat_type];
+      const locked = qualityTier[row.tier];
+      const variant = qualityVariant[row.tier];
+      if (base === undefined || locked === undefined || variant === undefined) return null;
+      return [base * Math.min(locked, variant), base * Math.max(locked, variant)];
+    }
+
+    function severityResolver(row) {
+      return severityRanges[row.activity] || null;
+    }
+
+    function computeInterval() {
+      const lowReaches = clone(state.reaches);
+      const highReaches = clone(state.reaches);
+      lowReaches.forEach((r, i) => {
+        const sev = rangeValue(state.reaches[i], "severity", "severity_low", "severity_high", severityResolver);
+        const qua = rangeValue(state.reaches[i], "quality", "quality_low", "quality_high", qualityResolver);
+        const residual = finite(state.reaches[i].residual_severity);
+        r.severity = Math.max(sev.low, residual);
+        r.quality = qua.low;
+      });
+      highReaches.forEach((r, i) => {
+        const sev = rangeValue(state.reaches[i], "severity", "severity_low", "severity_high", severityResolver);
+        const qua = rangeValue(state.reaches[i], "quality", "quality_low", "quality_high", qualityResolver);
+        const residual = finite(state.reaches[i].residual_severity);
+        r.severity = Math.max(sev.high, residual);
+        r.quality = qua.high;
+      });
+
+      const lowOffsets = clone(state.offsets);
+      const highOffsets = clone(state.offsets);
+      lowOffsets.forEach((o, i) => {
+        o.realization = rangeValue(state.offsets[i], "realization", "realization_low", "realization_high").low;
+        o.delta_quality = rangeValue(state.offsets[i], "delta_quality", "delta_quality_low", "delta_quality_high").low;
+      });
+      highOffsets.forEach((o, i) => {
+        o.realization = rangeValue(state.offsets[i], "realization", "realization_low", "realization_high").high;
+        o.delta_quality = rangeValue(state.offsets[i], "delta_quality", "delta_quality_low", "delta_quality_high").high;
+      });
+
+      const Llow = calcLoss(lowReaches);
+      const Lbase = calcLoss(state.reaches);
+      const Lhigh = calcLoss(highReaches);
+      const Glow = calcGain(lowOffsets);
+      const Gbase = calcGain(state.offsets);
+      const Ghigh = calcGain(highOffsets);
+
+      return {
+        hu: {
+          lossLow: sum(Llow, "hu_yr"),
+          lossBase: sum(Lbase, "hu_yr"),
+          lossHigh: sum(Lhigh, "hu_yr"),
+          gainLow: sum(Glow, "gain_hu_yr"),
+          gainBase: sum(Gbase, "gain_hu_yr"),
+          gainHigh: sum(Ghigh, "gain_hu_yr")
+        },
+        dsay: {
+          lossLow: sum(Llow, "dsay"),
+          lossBase: sum(Lbase, "dsay"),
+          lossHigh: sum(Lhigh, "dsay"),
+          gainLow: sum(Glow, "gain_dsay"),
+          gainBase: sum(Gbase, "gain_dsay"),
+          gainHigh: sum(Ghigh, "gain_dsay")
+        }
+      };
+    }
+
+    function computeAccuracy() {
+      const classes = mapAreas.map(x => x.class);
+      const index = new Map(classes.map((c, i) => [c, i]));
+      const cm = classes.map(() => classes.map(() => 0));
+      state.refs.forEach(r => {
+        const i = index.get(r.predicted);
+        const j = index.get(r.observed);
+        if (i !== undefined && j !== undefined) cm[i][j] += 1;
+      });
+      const n = cm.flat().reduce((a, b) => a + b, 0);
+      const diag = cm.reduce((acc, row, i) => acc + row[i], 0);
+      const rowSums = cm.map(row => row.reduce((a, b) => a + b, 0));
+      const colSums = classes.map((_, j) => cm.reduce((acc, row) => acc + row[j], 0));
+      const overall = n ? diag / n : 0;
+      const sampleProps = cm.map(row => row.map(v => n ? v / n : 0));
+      const mapProps = rowSums.map(v => n ? v / n : 0);
+      const refProps = colSums.map(v => n ? v / n : 0);
+      const quantity = mapProps.reduce((acc, v, i) => acc + Math.abs(v - refProps[i]), 0) / 2;
+      const allocation = classes.reduce((acc, _, i) => acc + 2 * Math.min(mapProps[i] - sampleProps[i][i], refProps[i] - sampleProps[i][i]), 0) / 2;
+      const areaTotal = mapAreas.reduce((acc, x) => acc + x.map_area_m2, 0);
+      const areaAdjusted = classes.reduce((acc, c, i) => {
+        const w = mapAreas[i].map_area_m2 / areaTotal;
+        const user = rowSums[i] ? cm[i][i] / rowSums[i] : 0;
+        return acc + w * user;
+      }, 0);
+      return {classes, cm, rowSums, overall, quantity, allocation, areaAdjusted};
+    }
+
+    function fmt(value, digits = 1) {
+      if (value === null || !Number.isFinite(value)) return "NA";
+      return value.toLocaleString(undefined, {maximumFractionDigits: digits, minimumFractionDigits: digits});
+    }
+
+    function pct(value) {
+      if (value === null || !Number.isFinite(value)) return "NA";
+      return (value * 100).toLocaleString(undefined, {maximumFractionDigits: 1, minimumFractionDigits: 1}) + "%";
+    }
+
+    function render() {
+      const lossRows = calcLoss(state.reaches);
+      const gainRows = calcGain(state.offsets);
+      const balances = computeBalance(lossRows, gainRows);
+      const active = balances[state.basis];
+      const unit = state.basis === "hu" ? "HU.yr" : "DSAY";
+
+      el("rowCount").textContent = `${state.reaches.length} reaches, ${state.offsets.length} offsets, ${state.refs.length} RS samples`;
+      el("basisCaption").textContent = state.basis === "hu"
+        ? "Headline balance uses undiscounted habitat-unit-years over the 100-year horizon."
+        : "DSAY balance discounts annual service at 3%, emphasizing near-term loss and gain.";
+      el("beamBasis").textContent = unit;
+
+      el("metricLoss").textContent = fmt(active.loss, 1);
+      el("metricGain").textContent = fmt(active.gain, 1);
+      el("metricNet").textContent = (active.net >= 0 ? "+" : "") + fmt(active.net, 1);
+      el("metricRatio").textContent = active.ratio === null ? "NA" : fmt(active.ratio, 3);
+      el("metricNetBox").className = "metric " + (active.net >= 0 ? "net-positive" : "net-negative");
+
+      el("netStatus").textContent = active.pass ? "Passes NNL" : "Fails NNL";
+      el("netStatus").className = "status-pill " + (active.pass ? "pass" : "fail");
+
+      renderSummary(balances, unit);
+      renderRows(lossRows, gainRows);
+      renderInterval();
+      renderAccuracy();
+      drawBeam(active, unit);
+    }
+
+    function renderSummary(balances, unit) {
+      const rows = [
+        ["Selected basis", unit],
+        ["Total loss", fmt(balances[state.basis].loss, 3)],
+        ["Total gain", fmt(balances[state.basis].gain, 3)],
+        ["Net", (balances[state.basis].net >= 0 ? "+" : "") + fmt(balances[state.basis].net, 3)],
+        ["Loss recovered", pct(balances[state.basis].recovered)],
+        ["HU.yr net", (balances.hu.net >= 0 ? "+" : "") + fmt(balances.hu.net, 3)],
+        ["DSAY net", (balances.dsay.net >= 0 ? "+" : "") + fmt(balances.dsay.net, 3)]
+      ];
+      el("balanceSummary").innerHTML = rows.map(r => `<div class="summary-row"><span>${r[0]}</span><strong>${r[1]}</strong></div>`).join("");
+    }
+
+    function renderRows(lossRows, gainRows) {
+      el("reachRows").innerHTML = lossRows.map(r => `
+        <tr>
+          <td class="text-cell">${r.reach_id}</td>
+          <td class="text-cell">${r.habitat_type}</td>
+          <td>${fmt(r.area_m2, 0)}</td>
+          <td>${fmt(r.quality, 4)}</td>
+          <td>${fmt(r.severity, 2)}</td>
+          <td>${fmt(r.service_yr, 4)}</td>
+          <td>${fmt(r.hu_yr, 3)}</td>
+          <td>${fmt(r.dsay, 3)}</td>
+        </tr>`).join("");
+
+      el("offsetRows").innerHTML = gainRows.map(r => `
+        <tr>
+          <td class="text-cell">${r.offset_id}</td>
+          <td class="text-cell">${r.offset_type}</td>
+          <td>${fmt(r.area_m2, 0)}</td>
+          <td>${fmt(r.delta_quality, 3)}</td>
+          <td>${fmt(r.realization, 2)}</td>
+          <td>${fmt(r.persistence_yr, 1)}</td>
+          <td>${fmt(r.gain_hu_yr, 3)}</td>
+          <td>${fmt(r.gain_dsay, 3)}</td>
+        </tr>`).join("");
+    }
+
+    function renderInterval() {
+      const iv = computeInterval();
+      const selected = iv[state.basis];
+      const netLow = selected.gainLow - selected.lossHigh;
+      const netBase = selected.gainBase - selected.lossBase;
+      const netHigh = selected.gainHigh - selected.lossLow;
+      const rows = [
+        ["Loss range", `${fmt(selected.lossLow, 1)} to ${fmt(selected.lossHigh, 1)}`],
+        ["Gain range", `${fmt(selected.gainLow, 1)} to ${fmt(selected.gainHigh, 1)}`],
+        ["Net range", `${netLow >= 0 ? "+" : ""}${fmt(netLow, 1)} to ${netHigh >= 0 ? "+" : ""}${fmt(netHigh, 1)}`],
+        ["Base net", `${netBase >= 0 ? "+" : ""}${fmt(netBase, 1)}`],
+        ["Robust NNL", netLow >= 0 ? "Yes" : "No"]
+      ];
+      el("uncertaintySummary").innerHTML = rows.map(r => `<div class="summary-row"><span>${r[0]}</span><strong>${r[1]}</strong></div>`).join("");
+    }
+
+    function renderAccuracy() {
+      const acc = computeAccuracy();
+      const rows = [
+        ["Reference samples", String(state.refs.length)],
+        ["Sample overall accuracy", pct(acc.overall)],
+        ["Area-adjusted overall", pct(acc.areaAdjusted)],
+        ["Quantity disagreement", pct(acc.quantity)],
+        ["Allocation disagreement", pct(acc.allocation)]
+      ];
+      el("rsSummary").innerHTML = rows.map(r => `<div class="summary-row"><span>${r[0]}</span><strong>${r[1]}</strong></div>`).join("");
+      el("rsRows").innerHTML = acc.classes.map((c, i) => {
+        const user = acc.rowSums[i] ? acc.cm[i][i] / acc.rowSums[i] : 0;
+        return `<tr><td class="text-cell">${c}</td><td>${acc.rowSums[i]}</td><td>${pct(user)}</td><td>${fmt(mapAreas[i].map_area_m2, 0)}</td></tr>`;
+      }).join("");
+    }
+
+    function drawBeam(balance, unit) {
+      const canvas = el("balanceCanvas");
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = "#fbfcf8";
+      ctx.fillRect(0, 0, w, h);
+
+      const pad = 58;
+      const maxAbs = Math.max(Math.abs(balance.loss), Math.abs(balance.gain), Math.abs(balance.net), 1);
+      const x0 = pad;
+      const y0 = 64;
+      const barW = w - pad * 2;
+      const scale = barW / maxAbs;
+
+      ctx.strokeStyle = "#d8ded5";
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 4; i += 1) {
+        const x = x0 + (barW * i / 4);
+        ctx.beginPath();
+        ctx.moveTo(x, 36);
+        ctx.lineTo(x, h - 44);
+        ctx.stroke();
+      }
+
+      drawBar(ctx, x0, y0, balance.loss * scale, 34, "#b94e48", "Loss", fmt(balance.loss, 1));
+      drawBar(ctx, x0, y0 + 76, balance.gain * scale, 34, "#0b7f7a", "Gain", fmt(balance.gain, 1));
+
+      const center = x0 + barW / 2;
+      ctx.strokeStyle = "#17211e";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(center, y0 + 132);
+      ctx.lineTo(center, y0 + 214);
+      ctx.stroke();
+      const netWidth = Math.abs(balance.net) * (barW / 2) / maxAbs;
+      const netX = balance.net >= 0 ? center : center - netWidth;
+      drawBar(ctx, netX, y0 + 154, netWidth, 34, balance.net >= 0 ? "#4f6f2b" : "#c46b28", "Net", (balance.net >= 0 ? "+" : "") + fmt(balance.net, 1));
+
+      ctx.fillStyle = "#65726c";
+      ctx.font = "13px Segoe UI, sans-serif";
+      ctx.fillText(unit, pad, h - 18);
+    }
+
+    function drawBar(ctx, x, y, width, height, color, label, value) {
+      ctx.fillStyle = color;
+      ctx.fillRect(x, y, Math.max(1, width), height);
+      ctx.fillStyle = "#17211e";
+      ctx.font = "700 13px Segoe UI, sans-serif";
+      ctx.fillText(label, x, y - 8);
+      ctx.font = "13px Segoe UI, sans-serif";
+      ctx.fillText(value, x + Math.max(1, width) + 8, y + 23);
+    }
+
+    function parseCsv(text) {
+      const rows = [];
+      let row = [];
+      let value = "";
+      let quoted = false;
+      for (let i = 0; i < text.length; i += 1) {
+        const c = text[i];
+        const next = text[i + 1];
+        if (quoted && c === '"' && next === '"') {
+          value += '"';
+          i += 1;
+        } else if (c === '"') {
+          quoted = !quoted;
+        } else if (!quoted && c === ",") {
+          row.push(value);
+          value = "";
+        } else if (!quoted && (c === "\n" || c === "\r")) {
+          if (c === "\r" && next === "\n") i += 1;
+          row.push(value);
+          if (row.some(cell => cell.length)) rows.push(row);
+          row = [];
+          value = "";
+        } else {
+          value += c;
+        }
+      }
+      row.push(value);
+      if (row.some(cell => cell.length)) rows.push(row);
+      const header = rows.shift() || [];
+      return rows.map(cells => Object.fromEntries(header.map((h, i) => [h, coerce(cells[i] || "")])));
+    }
+
+    function coerce(value) {
+      const trimmed = String(value).trim();
+      if (trimmed === "") return null;
+      const x = Number(trimmed);
+      return Number.isFinite(x) && /^-?\d+(\.\d+)?$/.test(trimmed) ? x : trimmed;
+    }
+
+    function loadCsv(file, target) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const rows = parseCsv(String(reader.result || ""));
+          if (target === "reaches") state.reaches = rows;
+          if (target === "offsets") state.offsets = rows;
+          el("importStatus").textContent = `${file.name} loaded`;
+          render();
+        } catch (err) {
+          el("importStatus").textContent = err.message || "CSV import failed";
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    document.querySelectorAll("[data-basis]").forEach(button => {
+      button.addEventListener("click", () => {
+        state.basis = button.dataset.basis;
+        document.querySelectorAll("[data-basis]").forEach(b => b.classList.toggle("active", b === button));
+        render();
+      });
+    });
+
+    document.querySelectorAll("[data-view]").forEach(button => {
+      button.addEventListener("click", () => {
+        document.querySelectorAll("[data-view]").forEach(b => b.classList.toggle("active", b === button));
+        document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+        el("view-" + button.dataset.view).classList.add("active");
+      });
+    });
+
+    el("reachUpload").addEventListener("change", e => {
+      const file = e.target.files[0];
+      if (file) loadCsv(file, "reaches");
+    });
+    el("offsetUpload").addEventListener("change", e => {
+      const file = e.target.files[0];
+      if (file) loadCsv(file, "offsets");
+    });
+    el("resetData").addEventListener("click", () => {
+      state.reaches = clone(defaultReaches);
+      state.offsets = clone(defaultOffsets);
+      state.refs = clone(defaultRefs);
+      el("importStatus").textContent = "Synthetic fixture loaded";
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>

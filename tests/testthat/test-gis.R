@@ -61,9 +61,21 @@ test_that("geographic (lon/lat) coordinates are rejected", {
   ll <- sf::st_transform(units_sf, 4326)
   fp_ll <- sf::st_transform(footprint, 4326)
   expect_error(hq_intersect_footprint(fp_ll, ll), "geographic")
+  expect_error(hq_build_reaches(ll), "geographic")
 })
 
 test_that("mismatched CRS is rejected", {
   fp_utm <- sf::st_transform(footprint, 32610)
   expect_error(hq_intersect_footprint(fp_utm, units_sf), "CRS")
+})
+
+test_that("missing CRS and overlapping habitat units are rejected before area calculation", {
+  no_crs <- suppressWarnings(sf::st_set_crs(units_sf, NA))
+  fp_no_crs <- suppressWarnings(sf::st_set_crs(footprint, NA))
+  expect_error(hq_intersect_footprint(fp_no_crs, no_crs), "no CRS")
+  expect_error(hq_build_reaches(no_crs), "no CRS")
+
+  overlapping <- units_sf
+  sf::st_geometry(overlapping)[2] <- sf::st_geometry(overlapping)[1]
+  expect_error(hq_intersect_footprint(footprint, overlapping), "overlapping")
 })
