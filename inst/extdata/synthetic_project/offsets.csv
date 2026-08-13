@@ -1,0 +1,5 @@
+"offset_id","offset_type","habitat_type","area_m2","delta_quality","delta_quality_low","delta_quality_high","realization","realization_low","realization_high","maturation_yr","persistence_yr","impact_type","notes"
+"OS1-sidechannel","side-channel reconstruction","side_channel",1800,0.45,0.35,0.55,0.75,0.6,0.85,5,50,"temporary","Primary offset with maturation lag and finite service life."
+"OS2-riparian","riparian planting","run",2400,0.25,0.18,0.32,0.85,0.7,0.95,8,60,"temporary","Slow-maturing riparian treatment."
+"OS3-gravel","spawning-gravel rehabilitation","spawning_gravels",700,0.35,0.25,0.45,0.65,0.45,0.8,2,25,"temporary","Moderate-risk gravel enhancement."
+"OS4-flow","flow reconnection","backwater",1000,0.5,0.3,0.6,0.4,0.2,0.6,1,15,"temporary","Low-realization hydrologic reconnection stress case."

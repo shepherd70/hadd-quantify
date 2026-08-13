@@ -1,0 +1,3 @@
+"basis","total_loss_low","total_loss_base","total_loss_high","total_gain_low","total_gain_base","total_gain_high","net_low","net_base","net_high","offset_ratio_low","offset_ratio_base","offset_ratio_high","no_net_loss_base","no_net_loss_robust","degenerate_uncertainty"
+"0% headline (HU.yr)",84533.325,86351.56875,86676.309375,39912.75,67956.25,97551,-46763.559375,-18395.31875,13017.675,0.460480496779343,0.786971805882797,1.15399459325656,FALSE,FALSE,FALSE
+"3% discounted (DSAY)",28362.6698161995,29550.1465198133,29854.6534810325,16984.2233016592,29557.3442528221,42925.3802888799,-12870.4301793733,7.19773300877205,14562.7104726804,0.568897016756524,1.00024357689746,1.51344639157922,TRUE,FALSE,FALSE

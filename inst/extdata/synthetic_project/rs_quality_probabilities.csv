@@ -1,0 +1,9 @@
+"reach_id","habitat_type","High","Moderate","Low","Negligible"
+"R01","side_channel",0.82,0.12,0.05,0.01
+"R02","riffle",0.12,0.7,0.15,0.03
+"R03","run",0.18,0.62,0.16,0.04
+"R04","glide",0.06,0.2,0.62,0.12
+"R05","scour_pool",0.76,0.18,0.05,0.01
+"R06","backwater",0.08,0.18,0.58,0.16
+"R07","spawning_gravels",0.2,0.56,0.18,0.06
+"R08","rapid_cascade",0.55,0.3,0.12,0.03
