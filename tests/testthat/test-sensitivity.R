@@ -78,3 +78,26 @@ test_that("quality-method sweep compares resolvable scoring methods", {
   expect_equal(sw$delta_from_base[sw$method == "categorical"], 0)
   expect_true(any(sw$delta_from_base != 0))
 })
+
+test_that("the quality-method sweep does not let a skipped method read as agreement (t68)", {
+  # A categorical-only table: fhap and hsi cannot be scored at all.
+  reaches <- data.frame(
+    reach_id = c("R1", "R2"), habitat_type = c("riffle", "run"),
+    tier = c("High", "Moderate"), area_m2 = c(1000, 800),
+    severity = c(1, 0.5), impact_type = "permanent")
+
+  expect_warning(sw <- hq_sweep_quality_method(reaches),
+                 "skipped fhap, hsi")
+  expect_setequal(attr(sw, "skipped"), c("fhap", "hsi"))
+  expect_false(any(c("fhap", "hsi") %in% sw$method))
+  # the warning must name what is missing, so the operator can act on it
+  expect_warning(hq_sweep_quality_method(reaches), "fhap_rating")
+  expect_warning(hq_sweep_quality_method(reaches), "si_\\*")
+
+  # when every method resolves there is nothing to warn about
+  full <- reaches
+  full$fhap_rating <- c("Good", "Fair")
+  full$si_depth <- c(0.9, 0.5); full$si_cover <- c(0.8, 0.4)
+  expect_silent(sw2 <- hq_sweep_quality_method(full))
+  expect_length(attr(sw2, "skipped"), 0)
+})

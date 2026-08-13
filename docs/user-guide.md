@@ -182,10 +182,30 @@ and the interval engine both read. If you build the table by hand, set it yourse
 attr(reaches, "quality_method") <- "categorical"
 ```
 
-**Do not skip this.** Without the attribute, `hq_calc_interval()` falls back to inferring
-`categorical` from the presence of `tier` + `habitat_type`, and if that inference fails you silently
-get a degenerate (zero-width) quality range instead of the D3 envelope — an assessment that looks
-certain because the uncertainty was never computed. Check `degenerate_uncertainty` in the output.
+**Do not skip this**, and be aware of what it does *not* buy you. Only the `categorical` method has
+library-derived quality ranges (the D3 base-vs-variant anchors). If the attribute is missing,
+`hq_calc_interval()` will still infer `categorical` from the presence of `tier` + `habitat_type`, so
+a categorical table is safe either way.
+
+**FHAP, HSI and remote-sensing tables are not.** They have no library range, so unless you supply
+`quality_low` / `quality_high` explicitly — or an `activity` column, which gets a severity range from
+`hq_severity_crosswalk` — the envelope collapses:
+
+```r
+r <- data.frame(reach_id = "R1", area_m2 = 1000, quality = 0.6, severity = 0.5,
+                impact_type = "permanent", fhap_rating = "Fair", habitat_type = "riffle")
+hq_calc_interval(r)$balance[, c("total_loss_low", "total_loss_base", "total_loss_high")]
+#>   total_loss_low total_loss_base total_loss_high
+#> 1          30000           30000           30000      <- no uncertainty computed
+
+r$activity <- "dredging / excavation"
+hq_calc_interval(r)$balance[, c("total_loss_low", "total_loss_base", "total_loss_high")]
+#> 1          30000           30000           60000      <- severity range from the crosswalk
+```
+
+A degenerate envelope reads as a perfectly certain assessment. **Always check
+`degenerate_uncertainty`** before reporting an interval, and treat `TRUE` as "uncertainty was never
+computed", not "there is none".
 
 > `hq_quality_hsi()` returns the **geometric mean** of the per-variable SIs, so a single limiting
 > factor at `SI = 0` zeroes the composite — this is the HEP convention and is intentional. The tool
@@ -429,7 +449,14 @@ hq_sweep_quality_method(reaches, offsets) # categorical vs fhap vs hsi on identi
 ```
 
 `hq_sweep_coefficients()` also reports `break_even_offset_factor_*` — how far offset delivery can
-fall before no-net-loss fails. A useful number to put in front of a proponent.
+fall before no-net-loss fails. A useful number to put in front of a proponent. On the fixture it is
+**0.9998** on the 3 % basis: offsets must be delivered at 99.98 % of nominal for the balance to hold.
+
+> **`hq_sweep_quality_method()` can only score methods whose input columns you supplied.** A table
+> carrying only `tier` + `habitat_type` cannot be scored under FHAP or HSI, so the sweep skips them,
+> warns, and records them in `attr(sw, "skipped")`. A zero spread across two rows is not evidence
+> that the method choice doesn't matter — check what was actually scored before concluding anything.
+> To get a real method spread, supply `fhap_rating` and `si_*` columns alongside the categorical ones.
 
 Established findings (`docs/sensitivity-report.md`): coefficient uncertainty dominates, swinging
 partial-impact results ~80 %; the D3 quality anchor moves mid-condition-dominated cases up to 33 %;

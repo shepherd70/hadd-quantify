@@ -256,24 +256,24 @@
     "notes": "Defensibility & Sensitivity Report COMPLETE: docs/sensitivity-report.md (method, results table across the sweeps, 5 findings incl. 'coefficient uncertainty dominates -> prioritise M2 lock' and 'offset under-delivery can flip nominal no-net-loss'), now with three base-R figures (docs/figures/, reproducible via docs/figures/make_sensitivity_figures.R; no ggplot2 dependency added). Table extended with the temporary-recovery case and offset/adverse rows for figure parity. M5 fully closed."
   },
   "t65": {
-    "status": "not-started",
-    "notes": ""
+    "status": "complete",
+    "notes": "User Guide COMPLETE: docs/user-guide.md (+ generated .docx). Operator walkthrough end to end - install, GIS path (hq_reaches_from_sf/hq_intersect_footprint) and tabular fallback, quality-method selection and the quality_method stamp, engine run, workbook production, verification, interpretation, uncertainty, version-of-record, troubleshooting. Every transcript is REAL output re-run from inst/extdata/synthetic_project, not illustrative code. Section 8 uses the fixture's 0%/3% disagreement (-18,395 HU.yr vs +7.2 DSAY, offset ratio 1.0002) to state the reporting rule: when the bases disagree the conclusion is the pessimistic one plus an explanation. MILESTONES asked for screenshots; no browser/LibreOffice in the environment, so verbatim transcripts are substituted and the deviation is stated in the doc."
   },
   "t66": {
-    "status": "not-started",
-    "notes": ""
+    "status": "complete",
+    "notes": "Methods Document v1.0 COMPLETE: docs/methods.md promoted v0.1 -> v1.0 (+ generated docs/methods-v1.0.docx). No methodological content changed - D1-D5 were resolved at v0.1 (section 10) and MAJ-2 closed with the t26 lock. Corrections made in the promotion: section 8 described the version of record as living on a 'Summary sheet' that hq_write_workbook() does not write (it is Meta), so the field list is now enumerated against the actual writer; the tool-version half of the convention is made explicit with the worked case that moved (methods-edge-cases Case 3, 8,280 -> 8,400 HU.yr, 3,766 -> 3,856 DSAY, from integrating service within annual buckets - verified against c881930); and a cross-reference to the new user guide was added."
   },
   "t67": {
-    "status": "not-started",
-    "notes": ""
+    "status": "complete",
+    "notes": "Worked-example vignette COMPLETE: vignettes/worked-example.Rmd, VignetteBuilder: knitr added to DESCRIPTION. Runs the synthetic project end to end - WKT layers -> hq_reaches_from_sf() -> quality stamp -> calc_hadd()/calc_offset_lift()/net_balance() -> hq_calc_interval() -> hq_write_workbook() -> hq_verify_workbook(). Every headline number is asserted against the committed oracles (expected_balance.csv, expected_interval_balance.csv) inside the vignette, so an engine change fails the BUILD rather than silently publishing a stale figure. R CMD check --no-manual: Status OK with vignette re-building."
   },
   "t68": {
-    "status": "not-started",
-    "notes": ""
+    "status": "complete",
+    "notes": "Internal pilot COMPLETE: docs/pilot-report.md (+ generated .docx). Full documented workflow run against SYN-HADD-001 following the user guide verbatim; GIS and tabular paths agreed, all figures matched the oracles to 1e-6, workbook verified ok=TRUE max_diff=3.64e-11 across all four checks. Scope stated honestly: this is a USABILITY/INTEGRATION pilot on synthetic data and does NOT retire the methods.md section 9 'synthetic-only validation' limitation; a real-data pilot remains open for v1.1. Two blockers found and fixed (F1 workbook provenance, F2 sweep spread), one documented (F3 degenerate uncertainty), two housekeeping (F4 stale .docx, F5 duplicate tracker)."
   },
   "t69": {
-    "status": "not-started",
-    "notes": ""
+    "status": "complete",
+    "notes": "Lessons-learned COMPLETE (docs/pilot-report.md sections 4-6). Both blockers were STALE ASSERTIONS, not arithmetic - the engine was right throughout, the artifacts describing it had drifted. F1: the workbook Meta sheet stamped 'provisional v1.0' on every DFO deliverable directly beneath a coefficient_library_version of 1.1.0-calibrated; now computed from provenance_grade counts (4 sourced / 18 calibrated / 2 provisional) so it cannot drift again. F2: hq_sweep_quality_method() silently dropped unresolvable methods, so a categorical-only table reported zero spread as if the method choice were immaterial when FHAP and HSI were never scored; now warns, names the missing columns, and records attr 'skipped'. Carried lesson for M7: claims stated as constants stop being checked - compute the claim from the thing it describes."
   },
   "t70": {
     "status": "not-started",

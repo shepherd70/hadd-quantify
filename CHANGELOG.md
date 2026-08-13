@@ -9,6 +9,45 @@ in lockstep with the package version.
 ## [Unreleased]
 
 ### Added
+- **M6 documentation & internal pilot complete (t65–t69).** The operator-facing half of the
+  deliverable set. `docs/user-guide.md` walks one assessment end to end — GIS or tabular inputs,
+  quality-method selection, engine run, workbook production and verification, output interpretation,
+  uncertainty, and version-of-record — with every transcript reproduced verbatim from the shipped
+  synthetic fixture rather than written as illustration. `vignettes/worked-example.Rmd` is the
+  runnable counterpart (`VignetteBuilder: knitr`), asserting each headline figure against the
+  fixture's committed oracles so an engine change fails the vignette **build** instead of quietly
+  publishing a stale number. `docs/methods.md` is promoted **v0.1 → v1.0** with no methodological
+  change (D1–D5 were settled at v0.1; MAJ-2 closed at t26), correcting §8's version-of-record
+  description against the `Meta` sheet the tool actually writes. `docs/pilot-report.md` records the
+  internal pilot and its lessons. `MILESTONES.md` specifies PDF deliverables; with no LaTeX engine
+  available these render as `.docx` via pandoc, matching the existing `sensitivity-report.docx`
+  precedent — all `.docx` are generated artifacts kept out of git.
+
+### Fixed
+- **The workbook stopped stamping "provisional v1.0" on every DFO deliverable (t68 / pilot F1).** The
+  `Meta` sheet's `provenance` cell was a string literal written before the M2 lock; after t26 it went
+  on asserting `provisional v1.0` directly beneath a `coefficient_library_version` of
+  `1.1.0-calibrated` — the same sheet contradicting itself on the artifact that travels with a
+  submission. Now computed by `.hq_provenance_caveat()` from `provenance_grade` counts across the
+  shipped objects (*locked & graded — 4 sourced / 18 calibrated / 2 provisional*), so it cannot drift
+  from the library again. No result changed; regression test added.
+- **`hq_sweep_quality_method()` no longer lets a skipped method read as agreement (t68 / pilot F2).**
+  It filtered candidate methods to those whose input columns were present and returned silently, so a
+  categorical-only table produced two rows with zero spread — indistinguishable from "the
+  quality-method choice does not affect this project" when in fact FHAP and HSI were never scored and
+  `remote_sensing` merely passed the existing `quality` column through. It now warns, naming each
+  skipped method and the columns it required, and records them in the result's `skipped` attribute.
+- **Retired closed caveats in `docs/sensitivity-report.md`.** The report still described the
+  coefficients as provisional and the M2 lock as future work; t26 closed both. Reworded to record
+  MAJ-2 as resolved and carry the narrower claim that still applies. Sweep tables were re-run against
+  the locked library first — every published figure reproduces exactly.
+
+### Removed
+- **The duplicate build tracker at the repo root (t68 / pilot F5).** `docs/HADD_Build_Tracker.html`
+  is canonical. The root copy was an earlier iteration keyed by numeric ids over a different 72-task
+  list with no M8, and its loader guard (`if (state[id] !== undefined)`) silently discarded every
+  `"t01"`-style key in `docs/hadd-tracker-state.json` — it rendered 1/72 complete, without error.
+
 - **Selectable quality-scoring method (t47).** `hq_resolve_quality(reaches, method)` picks one
   project-level method — `categorical` / `fhap` / `hsi` / `remote_sensing` (not mixed within an
   assessment, `methods.md` §4) — and resolves the `quality` column from that method's input columns
