@@ -40,8 +40,8 @@ Scalar service-years (undiscounted) or discounted service-years.
 }
 \description{
 Collapses a time-varying severity profile to a single (optionally discounted)
-service-years quantity: \verb{ServiceYears = sum_t severity(t) (1 + rate)^\{-t\}}. This
-is the general, load-bearing form of the scalar \verb{Severity x Duration}
+service-years quantity: \verb{ServiceYears = sum_t service_years_t (1 + rate)^\{-t\}}.
+This is the general, load-bearing form of the scalar \verb{Severity x Duration}
 (methods.md §6; docs/methods-edge-cases.md Case 3).
 }
 \examples{

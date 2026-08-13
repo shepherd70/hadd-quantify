@@ -33,7 +33,8 @@ horizon).}
 \item{horizon}{Analysis horizon in years.}
 }
 \value{
-Numeric vector of length \code{horizon} — severity in each year 1..horizon.
+Numeric vector of length \code{horizon} — service-years credited within
+each annual bucket 1..horizon.
 }
 \description{
 Builds the per-year impairment (loss) or realization (gain) profile the metric

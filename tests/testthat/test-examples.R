@@ -26,11 +26,11 @@ test_that("multi-reach mixed (t56): per-reach sum = 10,842.5 HU.yr", {
   expect_equal(attr(out, "total_hu_yr"), r1 + r2 + r3)   # 10,842.5
 })
 
-test_that("temporary disruption with partial recovery (t57): 5,760 HU.yr", {
+test_that("temporary disruption with partial recovery (t57): 5,850 HU.yr", {
   out <- calc_hadd(cases$temporary_disruption_recovery$reaches)
   # riffle/High (0.45); severity 0.50 -> 0.10 over 15 y, residual 0.10 to 100 y
-  # service = 10.0 (floor) + 2.8 (triangle) = 12.8
-  expect_equal(attr(out, "total_hu_yr"), 1000 * 0.45 * 12.8)
+  # service = 4.5 (linear ramp integral) + 8.5 (residual tail) = 13.0
+  expect_equal(attr(out, "total_hu_yr"), 1000 * 0.45 * 13.0)
 })
 
 test_that("offset-only uplift (t58): 2000 x 0.6 x 0.9 x 50 = 54,000 HU.yr", {

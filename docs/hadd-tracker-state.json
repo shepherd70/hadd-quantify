@@ -157,7 +157,7 @@
   },
   "t40": {
     "status": "complete",
-    "notes": "Unit test passing: temporary + PARTIAL-recovery reach -> 8,280 HU·yr / 3,766 DSAY (Case 3; test-calc-hadd.R)."
+    "notes": "Unit test passing: temporary + PARTIAL-recovery reach -> 8,400 HU·yr / 3,856 DSAY with annual-bucket integration retaining the first-year peak (Case 3; test-calc-hadd.R)."
   },
   "t41": {
     "status": "complete",
@@ -225,7 +225,7 @@
   },
   "t57": {
     "status": "complete",
-    "notes": "Synthetic case: temporary disruption with PARTIAL recovery (riffle/High 0.45, 0.50->0.10 over 15y, residual to horizon) = 5,760 HU.yr. Validated."
+    "notes": "Synthetic case: temporary disruption with PARTIAL recovery (riffle/High 0.45, 0.50->0.10 over 15y, residual to horizon) = 5,850 HU.yr under annual-bucket integration. Validated."
   },
   "t58": {
     "status": "complete",
