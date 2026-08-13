@@ -173,7 +173,7 @@
   },
   "t44": {
     "status": "complete",
-    "notes": "R CMD check passes CLEAN locally (R 4.6.0): Status OK, 0 errors / 0 warnings / 0 notes, with all 204 testthat tests + examples run under check. The single NOTE (no visible binding for hq_severity_crosswalk, referenced as a default arg by hq_severity_range()) was fixed by adding it to utils::globalVariables() (R/haddquantify-package.R). The 5-way R-CMD-check CI matrix (macOS/Windows/Ubuntu devel+release+oldrel-1; r-lib/actions + rcmdcheck) enforces the full check on every PR/push. man/ is hand-maintained (roxygen2 not in this env) but proven consistent with the code by check's codoc + Rd \\usage/contents checks, so roxygen regeneration is not required for a clean check. lintr/styler remain a deferred style-only pass (not blocking; code is check-clean and consistently styled)."
+    "notes": "Current remediation verification: testthat::test_local() passed under the renv-managed environment (320 pass, 0 fail, 0 warn), R CMD build passed, and R CMD check --no-manual passed with LC_ALL=C / LC_CTYPE=C to avoid Windows C.UTF-8 startup warnings. Full manual PDF check remains environment-dependent because this workstation lacks pdflatex. The 5-way R-CMD-check CI matrix (macOS/Windows/Ubuntu devel+release+oldrel-1; r-lib/actions + rcmdcheck) remains the release authority."
   },
   "t45": {
     "status": "complete",
