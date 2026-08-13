@@ -119,3 +119,38 @@ test_that("print method renders without error", {
   r <- data.frame(area_m2 = 600, quality = 1, severity = 1, impact_type = "permanent")
   expect_output(print(hq_calc_interval(r)), "hq_interval")
 })
+
+test_that("quality interval resolution is method-aware", {
+  r <- hq_resolve_quality(
+    data.frame(area_m2 = 1000, habitat_type = "run", tier = "Moderate",
+               fhap_rating = "Fair", severity = 0.5, impact_type = "permanent"),
+    "fhap")
+  iv <- hq_calc_interval(r)
+  expect_true(all(iv$balance$total_loss_low == iv$balance$total_loss_base))
+  expect_true(all(iv$balance$total_loss_high == iv$balance$total_loss_base))
+
+  hsi <- hq_resolve_quality(
+    data.frame(area_m2 = 1000, si_depth = 0.8, si_velocity = 0.6,
+               severity = 0.5, impact_type = "permanent"),
+    "hsi")
+  expect_true(all(hq_calc_interval(hsi)$balance$degenerate_uncertainty))
+})
+
+test_that("degenerate uncertainty does not print as robust no-net-loss", {
+  loss <- data.frame(area_m2 = 100, quality = 0.5, severity = 0.5,
+                     impact_type = "permanent")
+  off <- data.frame(area_m2 = 200, delta_quality = 0.5, realization = 0.5,
+                    persistence_yr = 100)
+  iv <- hq_calc_interval(loss, off)
+  expect_true(all(iv$balance$degenerate_uncertainty))
+  expect_true(all(iv$balance$no_net_loss_robust))
+  expect_output(print(iv), "degenerate range")
+  expect_output(print(iv), "ROBUST", fixed = TRUE, negate = TRUE)
+})
+
+test_that("invalid base point inputs are not clamped by interval propagation", {
+  r <- data.frame(area_m2 = 100, quality = 65, severity = 0.5,
+                  impact_type = "permanent", quality_low = 0.4,
+                  quality_high = 0.6)
+  expect_error(hq_calc_interval(r), "quality.*\\[0, 1\\]")
+})

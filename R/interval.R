@@ -127,12 +127,16 @@ hq_quality_range <- function(tier, habitat_type,
 #'
 #' Ranges are resolved per reach in priority order: explicit `severity_low`/`severity_high`
 #' and `quality_low`/`quality_high` columns; else the library — `severity` from the
-#' [hq_severity_crosswalk] via an `activity` column ([hq_severity_range()]), `quality` from
-#' the D3 anchors via `tier` + `habitat_type` ([hq_quality_range()]); else the point value
-#' (a degenerate range). Offsets resolve `realization_low`/`high` and
+#' [hq_severity_crosswalk] via an `activity` column ([hq_severity_range()]). Quality
+#' library ranges are method-aware: D3 categorical ranges are used only when the reaches
+#' carry `quality_method = "categorical"` (or an unstamped legacy categorical table with
+#' `tier` + `habitat_type`). FHAP, HSI, and remote-sensing inputs use explicit
+#' `quality_low`/`quality_high` when present, otherwise a degenerate range. Offsets
+#' resolve `realization_low`/`high` and
 #' `delta_quality_low`/`high` from explicit columns only. Every bound is clamped to `[0, 1]`
 #' (and `severity_low` to the reach's `residual_severity`, since peak severity cannot drop
-#' below its own residual), and each interval is expanded to contain the point value.
+#' below its own residual), but user-supplied base point inputs are left for the point
+#' engine to validate.
 #'
 #' Net balance combines the independent loss and offset uncertainties conservatively:
 #' `net_low = total_gain_low - total_loss_high`, so `no_net_loss_robust` is `TRUE` only when
@@ -150,6 +154,7 @@ hq_quality_range <- function(tier, habitat_type,
 #' @seealso [hq_severity_range()], [hq_quality_range()], [net_balance()]
 #' @export
 hq_calc_interval <- function(reaches, offsets = NULL, conventions = hq_conventions) {
+  quality_method <- attr(reaches, "quality_method", exact = TRUE)
   reaches <- as.data.frame(reaches, stringsAsFactors = FALSE)
   req <- c("area_m2", "quality", "severity", "impact_type")
   miss <- setdiff(req, names(reaches))
@@ -165,17 +170,22 @@ hq_calc_interval <- function(reaches, offsets = NULL, conventions = hq_conventio
   } else NULL
   sev <- .hq_resolve_bounds(reaches, "severity", "severity_low", "severity_high", sev_res)
 
-  # quality range: explicit columns -> D3 anchors(tier, habitat_type) -> point
-  q_res <- if (all(c("tier", "habitat_type") %in% names(reaches))) function() {
+  if (is.null(quality_method) && all(c("tier", "habitat_type") %in% names(reaches))) {
+    quality_method <- "categorical"
+  }
+
+  # quality range: explicit columns -> method-appropriate resolver -> point
+  q_res <- if (identical(quality_method, "categorical") &&
+               all(c("tier", "habitat_type") %in% names(reaches))) function() {
     ok <- !is.na(reaches$tier) & !is.na(reaches$habitat_type)
     .hq_row_resolver(n, ok, function(ix) hq_quality_range(reaches$tier[ix], reaches$habitat_type[ix]))
   } else NULL
   qua <- .hq_resolve_bounds(reaches, "quality", "quality_low", "quality_high", q_res)
 
-  # clamp: severity_low >= residual, all bounds in [0, 1]
+  # clamp derived bounds: severity_low >= residual, all non-base bounds in [0, 1]
   clamp <- function(v, lo = 0) pmin(pmax(v, lo), 1)
-  sev$low <- clamp(sev$low, resid); sev$high <- clamp(sev$high, resid); sev$base <- clamp(sev$base, resid)
-  qua$low <- clamp(qua$low); qua$high <- clamp(qua$high); qua$base <- clamp(qua$base)
+  sev$low <- clamp(sev$low, resid); sev$high <- clamp(sev$high, resid)
+  qua$low <- clamp(qua$low); qua$high <- clamp(qua$high)
 
   mk <- function(sv, qv) { r <- reaches; r$severity <- sv; r$quality <- qv; r }
   lo <- calc_hadd(mk(sev$low, qua$low), conventions)
@@ -212,6 +222,10 @@ hq_calc_interval <- function(reaches, offsets = NULL, conventions = hq_conventio
   # conservative net: net_low = gain_low - loss_high; net_high = gain_high - loss_low
   row <- function(basis, Lv, Gv) {
     ratio <- function(g, l) if (l > 0) g / l else NA_real_
+    degenerate <- function(v) {
+      isTRUE(all.equal(unname(v["low"]), unname(v["base"]))) &&
+        isTRUE(all.equal(unname(v["high"]), unname(v["base"])))
+    }
     tibble::tibble(
       basis = basis,
       total_loss_low = Lv["low"], total_loss_base = Lv["base"], total_loss_high = Lv["high"],
@@ -221,7 +235,8 @@ hq_calc_interval <- function(reaches, offsets = NULL, conventions = hq_conventio
       offset_ratio_base = ratio(Gv["base"], Lv["base"]),
       offset_ratio_high = ratio(Gv["high"], Lv["low"]),
       no_net_loss_base = (Gv["base"] - Lv["base"]) >= 0,
-      no_net_loss_robust = (Gv["low"] - Lv["high"]) >= 0)
+      no_net_loss_robust = (Gv["low"] - Lv["high"]) >= 0,
+      degenerate_uncertainty = degenerate(Lv) && degenerate(Gv))
   }
   balance <- rbind(row("0% headline (HU.yr)", L$hu, G$hu),
                    row("3% discounted (DSAY)", L$ds, G$ds))
@@ -246,8 +261,15 @@ print.hq_interval <- function(x, ...) {
                 sprintf("%.0f..%.0f", b$total_loss_low[i], b$total_loss_high[i]),
                 sprintf("%.0f..%.0f", b$total_gain_low[i], b$total_gain_high[i]),
                 sprintf("%+.0f..%+.0f", b$net_low[i], b$net_high[i]),
-                if (b$no_net_loss_robust[i]) "no-net-loss ROBUST" else
-                  if (b$no_net_loss_base[i]) "no-net-loss base-only (NOT robust)" else "net loss"))
+                if (b$degenerate_uncertainty[i] && b$no_net_loss_base[i]) {
+                  "no-net-loss base-only (degenerate range)"
+                } else if (b$no_net_loss_robust[i]) {
+                  "no-net-loss ROBUST"
+                } else if (b$no_net_loss_base[i]) {
+                  "no-net-loss base-only (NOT robust)"
+                } else {
+                  "net loss"
+                }))
   }
   invisible(x)
 }
