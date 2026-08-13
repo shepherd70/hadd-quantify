@@ -1,6 +1,14 @@
 # Methods Document — HADD Quantification Tool
 
-**Status:** **v0.1 — review-complete (t17 signed off).** Sections 1–9 drafted from the M1 literature
+**Status:** **v1.0 — final (tracker t66).** This is the version-of-record methods document, the
+artifact that travels with a DFO submission. It supersedes v0.1 (review-complete, t17 signed off);
+no methodological content changed in the promotion — decisions D1–D5 were resolved and applied at
+v0.1 (§10) and MAJ-2 closed with the M2 library lock. v1.0 records that state as final, corrects the
+§8 version-of-record description against the workbook the tool actually writes, and adds the
+operator-facing cross-reference to `docs/user-guide.md`. Re-render the Word copy with
+`pandoc docs/methods.md -o docs/methods-v1.0.docx --resource-path=docs`.
+
+Sections 1–9 were drafted from the M1 literature
 review (`docs/literature-review.md`); the §2 units question is resolved (§2.1, metric =
 **habitat-unit-years (HU·yr)** on a HEP / HEA basis) and the five methodological sign-off decisions
 D1–D5 are resolved and applied (see §10). The M2 quality-scoring and severity lookups are seeded in
@@ -22,6 +30,11 @@ artifact that travels with project submissions to DFO so that a regulator can au
 4. The three supported quality-scoring methods and their suitability tables.
 5. The version-of-record convention that pins each project to a specific coefficient
    library version.
+
+This document covers **why** the metric is defined and defended as it is. For **how** to run an
+assessment — preparing inputs, choosing and stamping a quality method, producing and verifying the
+workbook, and reading the two reporting bases — see the operator's companion,
+`docs/user-guide.md`. The two are versioned together.
 
 Citations refer to entries in the annotated bibliography (`docs/literature-review.md`),
 given here as [A1]–[B8].
@@ -466,9 +479,29 @@ Standardization depends on a single, locked source of lookups and conventions:
 - The library (`/data/*.rda`, `/inst/extdata/*.csv`) carries a **version field** in every
   shipped object: the §4 quality lookups, the §5 severity tiers, the §6 duration defaults,
   and the §7 discount convention.
-- Every workbook records, on its Summary sheet, the **library version-of-record** it was run
-  against. Past project workbooks stay pinned to their version-of-record so historical
-  results never silently shift when the library is updated.
+- Every workbook records the **version of record** on its `Meta` sheet, written by
+  `hq_write_workbook()`. Past project workbooks stay pinned to it so historical results never
+  silently shift when the library is updated. The recorded fields are:
+
+  | Field | Records |
+  | --- | --- |
+  | `tool` / `tool_version` | The package that produced the file |
+  | `coefficient_library_version` | The locked library of record (currently `1.1.0-calibrated`) |
+  | `quality_method` | The §4 method of record — comparison is valid only within a method (§4.4) |
+  | `horizon_years` | The D4 horizon in force (100 yr) |
+  | `headline_rate` / `discount_rate` | The D5 dual-basis convention (0 % headline, 3 % companion) |
+  | `provenance` | The grading of the library used — counted from the shipped objects, not asserted |
+
+  `hq_verify_workbook()` re-checks these against the running library, so version drift between a
+  stored submission and the current library is detected rather than assumed away.
+
+- **The tool version is part of the version of record, not bookkeeping.** Engine changes can move
+  published figures. Changing the service integral to accumulate within annual buckets moved the
+  worked partial-recovery case (`docs/methods-edge-cases.md` Case 3) from 8,280 to 8,400 HU·yr —
+  13.8 to 14.0 severity-years — and its 3 % companion from 3,766 to 3,856 DSAY. Any figure quoted
+  from a pre-0.0.0.9001 workbook is stale for that reason. Re-running a
+  past project on a newer tool or library is a **new assessment** whose delta must be explained, not
+  an update to the old one.
 - Lookup and convention changes are made only through `data-raw/` build scripts; the `/data`
   objects are rebuilt and the **package version bumps** in lockstep (workbook template and
   library versioned together).
