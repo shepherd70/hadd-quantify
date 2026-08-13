@@ -60,7 +60,7 @@ hadd-quantify/
 ```sh
 Rscript -e pkgload::load_all('.') -e testthat::test_local()
 R CMD build .
-R CMD check --no-manual haddquantify_0.0.0.9000.tar.gz
+R CMD check --no-manual haddquantify_0.0.0.9001.tar.gz
 ```
 
 The CI workflow mirrors the package check across macOS, Windows, and Ubuntu via `.github/workflows/R-CMD-check.yaml`. On Windows shells that export unsupported `C.UTF-8` locale variables, run the check with `LC_ALL=C` and `LC_CTYPE=C`.

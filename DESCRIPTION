@@ -1,6 +1,6 @@
 Package: haddquantify
 Title: Quantify Harmful Alteration, Disruption, or Destruction of Fish Habitat
-Version: 0.0.0.9000
+Version: 0.0.0.9001
 Authors@R:
     person("Travis", "Shepherd", email = "shepherd70@gmail.com", role = c("aut", "cre"))
 Description: A standardized, cross-project tool for quantifying HADD impact and
