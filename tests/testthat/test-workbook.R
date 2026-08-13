@@ -65,11 +65,62 @@ test_that("verify catches a tampered balance (Excel != R)", {
   expect_false(v$ok)
 })
 
+test_that("verify catches tampered balance flags, results rows, and meta fields", {
+  reaches <- data.frame(reach_id = "R1", area_m2 = 1000, quality = 0.6,
+                        severity = 1, impact_type = "permanent")
+  offsets <- data.frame(offset_id = "OS1", area_m2 = 2000, delta_quality = 0.6,
+                        realization = 1, persistence_yr = 100)
+
+  p_flag <- tempfile(fileext = ".xlsx")
+  hq_write_workbook(reaches, NULL, p_flag)
+  wb <- openxlsx::loadWorkbook(p_flag)
+  openxlsx::writeData(wb, "Balance", TRUE, startCol = 7, startRow = 2,
+                      colNames = FALSE)
+  openxlsx::saveWorkbook(wb, p_flag, overwrite = TRUE)
+  expect_false(hq_verify_workbook(p_flag)$ok)
+
+  p_ratio <- tempfile(fileext = ".xlsx")
+  hq_write_workbook(reaches, offsets, p_ratio)
+  wb <- openxlsx::loadWorkbook(p_ratio)
+  openxlsx::writeData(wb, "Balance", 999, startCol = 5, startRow = 2,
+                      colNames = FALSE)
+  openxlsx::saveWorkbook(wb, p_ratio, overwrite = TRUE)
+  expect_false(hq_verify_workbook(p_ratio)$ok)
+
+  p_results <- tempfile(fileext = ".xlsx")
+  hq_write_workbook(reaches, offsets, p_results)
+  wb <- openxlsx::loadWorkbook(p_results)
+  openxlsx::writeData(wb, "Results", 1, startCol = 8, startRow = 3,
+                      colNames = FALSE)
+  openxlsx::saveWorkbook(wb, p_results, overwrite = TRUE)
+  expect_false(hq_verify_workbook(p_results)$ok)
+
+  p_meta <- tempfile(fileext = ".xlsx")
+  hq_write_workbook(reaches, offsets, p_meta)
+  wb <- openxlsx::loadWorkbook(p_meta)
+  openxlsx::writeData(wb, "Meta", "wrong-version", startCol = 2, startRow = 5,
+                      colNames = FALSE)
+  openxlsx::saveWorkbook(wb, p_meta, overwrite = TRUE)
+  expect_false(hq_verify_workbook(p_meta)$ok)
+})
+
 test_that("works with reaches only (no offsets)", {
   reaches <- data.frame(area_m2 = 1000, quality = 0.6, severity = 1, impact_type = "permanent")
   p <- tempfile(fileext = ".xlsx")
   hq_write_workbook(reaches, NULL, p)
   expect_false("Offsets" %in% openxlsx::getSheetNames(p))
+  expect_true(hq_verify_workbook(p)$ok)
+})
+
+test_that("zero-row Offsets sheets read back as NULL", {
+  reaches <- data.frame(area_m2 = 1000, quality = 0.6, severity = 1,
+                        impact_type = "permanent")
+  p <- tempfile(fileext = ".xlsx")
+  hq_write_workbook(reaches, NULL, p)
+  wb <- openxlsx::loadWorkbook(p)
+  openxlsx::addWorksheet(wb, "Offsets")
+  openxlsx::saveWorkbook(wb, p, overwrite = TRUE)
+  expect_null(hq_read_inputs(p)$offsets)
   expect_true(hq_verify_workbook(p)$ok)
 })
 
@@ -114,6 +165,7 @@ test_that("selectable method adds a Quality Scoring sheet + records the method (
   p <- tempfile(fileext = ".xlsx")
   hq_write_workbook(reaches, NULL, p)                   # quality_method auto-detected from attr
   expect_true("Quality Scoring" %in% openxlsx::getSheetNames(p))
+  expect_equal(attr(hq_read_inputs(p)$reaches, "quality_method"), "fhap")
   meta <- openxlsx::read.xlsx(p, sheet = "Meta")
   expect_equal(meta$value[meta$field == "quality_method"], "fhap")
   qs <- openxlsx::read.xlsx(p, sheet = "Quality Scoring", startRow = 2)
