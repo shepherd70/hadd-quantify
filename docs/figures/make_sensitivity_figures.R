@@ -140,41 +140,46 @@ caption("Source: hq_sweep_quality() and hq_sweep_severity() over hq_example_case
 dev.off()
 
 # ---------------------------------------------------------------------------
-# Figure 3 - Net-positive case robustness (stays > 0 across every scenario)
+# Figure 3 - Net-positive case robustness with offset-side uncertainty
 # ---------------------------------------------------------------------------
 np <- cases$net_positive
 sc <- hq_sweep_coefficients(np$reaches, np$offsets)
 sq <- hq_sweep_quality(np$reaches, np$offsets)
 ss <- hq_sweep_severity(np$reaches, np$offsets)
 vals <- c(
-  "Coefficients −20%" = sc$net_hu_yr[sc$scenario == "low"],
-  "Base"                   = sc$net_hu_yr[sc$scenario == "base"],
-  "Coefficients +20%"      = sc$net_hu_yr[sc$scenario == "high"],
-  "Quality D3 variant"     = sq$net_hu_yr[2],
-  "Severity D2 variant"    = ss$net_hu_yr[2])
+  "Reach coeffs -20%" = sc$net_hu_yr[sc$scenario == "low"],
+  "Base" = sc$net_hu_yr[sc$scenario == "base"],
+  "Reach coeffs +20%" = sc$net_hu_yr[sc$scenario == "high"],
+  "Offset delivery -20%" = sc$net_hu_yr[sc$scenario == "offset_low"],
+  "Adverse: reach +20%, offset -20%" = sc$net_hu_yr[sc$scenario == "adverse"],
+  "Quality D3 variant" = sq$net_hu_yr[2],
+  "Severity D2 variant" = ss$net_hu_yr[2])
 vals <- rev(vals)   # barplot draws bottom-up
 
 open_png("fig-net-positive-robustness.png", h = 950)
 par(mar = c(5.2, 12.5, 4.2, 3.0), las = 1)
-bp <- barplot(vals, horiz = TRUE, col = ok["green"], border = NA,
-              xlim = c(0, max(vals) * 1.18), axes = FALSE, names.arg = "")
+lim <- range(vals)
+xlim <- c(min(lim[1] * 1.20, -5000), max(lim[2] * 1.18, 5000))
+cols <- ifelse(vals >= 0, ok["green"], ok["vermillion"])
+bp <- barplot(vals, horiz = TRUE, col = cols, border = NA,
+              xlim = xlim, axes = FALSE, names.arg = "")
 abline(v = 0, col = ok["vermillion"], lwd = 1.8)
-abline(v = pretty(c(0, max(vals))), col = "grey92")
-barplot(vals, horiz = TRUE, col = ok["green"], border = NA, add = TRUE,
+abline(v = pretty(xlim), col = "grey92")
+barplot(vals, horiz = TRUE, col = cols, border = NA, add = TRUE,
         axes = FALSE, names.arg = "")
-axis(1, at = pretty(c(0, max(vals))),
-     labels = format(pretty(c(0, max(vals))), big.mark = ",", scientific = FALSE),
+axis(1, at = pretty(xlim),
+     labels = format(pretty(xlim), big.mark = ",", scientific = FALSE),
      cex.axis = 0.72, col = "grey55", col.axis = "grey30", tck = -0.02)
 axis(2, at = bp, labels = names(vals), tick = FALSE, cex.axis = 0.86, line = -0.4)
 text(vals, bp, labels = format(round(vals), big.mark = ","),
-     pos = 4, cex = 0.74, col = "grey20", font = 2, offset = 0.3)
-title(main = "The net-positive conclusion is robust",
+     pos = ifelse(vals >= 0, 4, 2), cex = 0.74, col = "grey20", font = 2, offset = 0.3)
+title(main = "Offset under-delivery can erase a nominal surplus",
       adj = 0, cex.main = 1.18, font.main = 2, line = 2.4)
-mtext("Net HU·yr for the loss + offset case — surplus never drops below +26,000",
+mtext("Net HU.yr for the loss + offset case under reach-side, offset-side, and adverse sweeps",
       side = 3, adj = 0, cex = 0.8, col = "grey30", line = 0.9)
 mtext("no net loss (0)", side = 1, at = 0, line = -1.2, cex = 0.66,
       col = ok["vermillion"], font = 3, adj = -0.05)
-caption("Source: all three sweeps over the net-positive case in hq_example_cases().")
+caption("Source: hq_sweep_coefficients(), hq_sweep_quality(), and hq_sweep_severity() over the net-positive case.")
 dev.off()
 
 cat("Figures written to", out_dir, "\n")

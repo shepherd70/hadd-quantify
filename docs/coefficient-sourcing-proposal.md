@@ -133,8 +133,8 @@ As built by `data-raw/build_coefficients.R` (mirrored in `inst/extdata/*.csv`):
 3. **One correction applied:** `riffle` 0.70 → 0.45, to match the sourced Nickelson ordering
    (glide/run > riffle). Two values flagged **provisional** (`groundwater_channel`, `spawning_gravels`).
 4. **Uncertainty is quantified, not hidden:** the M5 sensitivity sweeps (t61–t63) bracket the calibrated
-   values; the report finds coefficient uncertainty dominates (~80% swing) while the net-positive
-   conclusion is robust.
+   values; the report finds coefficient uncertainty dominates (~80% swing) and offset under-delivery can
+   flip a nominal no-net-loss result.
 5. **v1.1 targets:** a thermal-refugia citation for `groundwater_channel`; a proper spawning axis for
    `spawning_gravels`; and — if the paywalled Minns 1997 numeric table or a formal expert-elicitation pass
    ever materialises — promotion of the habitat magnitudes from calibrated toward sourced.
