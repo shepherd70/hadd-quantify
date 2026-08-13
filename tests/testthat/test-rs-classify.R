@@ -64,6 +64,14 @@ test_that("hq_rs_accuracy validates its inputs", {
   expect_error(hq_rs_accuracy("A", "A", map_area = 5), "named")
   expect_error(hq_rs_accuracy("A", "A", classes = c("A", "B"), map_area = c(A = 5)),
                "missing area")
+  expect_error(hq_rs_accuracy("C", "A", classes = c("A", "B")), "outside supplied classes")
+  expect_error(hq_rs_accuracy(c("A", "B"), c("A", "B"), classes = c("A", "B"),
+                              map_area = c(A = 5, B = -1)), "finite and nonnegative")
+  expect_error(hq_rs_accuracy(c("A", "A", "B"), c("A", "A", "A"),
+                              classes = c("A", "B"),
+                              map_area = c(A = 5, B = 5)), "mapped class")
+  expect_error(hq_rs_accuracy(c("A", "B"), c("A", "B"), classes = c("A", "B"),
+                              map_area = c(A = 5, B = 5)), "at least two")
 })
 
 ## ---- hq_rs_validate_layer (the defensibility gate) ------------------------
@@ -152,6 +160,16 @@ test_that("hq_rs_quality_bounds validates its inputs", {
   expect_error(hq_rs_quality_bounds(bad, "run"), "vocabulary")
   expect_error(hq_rs_quality_bounds(ok, c("run", "run")), "one row per")
   expect_error(hq_rs_quality_bounds(ok, "lava_tube"), "unknown habitat_type")
+  expect_error(hq_rs_quality_bounds(ok, "run", threshold = 1.5), "threshold")
+  expect_error(hq_rs_quality_bounds(matrix(c(0.5, -0.5), 1, 2,
+                                           dimnames = list(NULL, c("High", "Low"))),
+                                    "run"), "finite probabilities")
+  expect_error(hq_rs_quality_bounds(matrix(c(0, 0), 1, 2,
+                                           dimnames = list(NULL, c("High", "Low"))),
+                                    "run"), "all zero")
+  expect_error(hq_rs_quality_bounds(matrix(c(0.5, 0.2), 1, 2,
+                                           dimnames = list(NULL, c("High", "Low"))),
+                                    "run"), "sum to 1")
 })
 
 test_that("quality bounds feed hq_calc_interval end to end", {

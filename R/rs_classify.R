@@ -165,7 +165,23 @@ hq_rs_accuracy <- function(observed, predicted, classes = NULL,
     stop("observed and predicted must be the same length", call. = FALSE)
   }
   if (!length(observed)) stop("no reference points supplied", call. = FALSE)
+  if (anyNA(observed) || anyNA(predicted)) {
+    stop("observed and predicted labels must not be NA", call. = FALSE)
+  }
   if (is.null(classes)) classes <- sort(unique(c(observed, predicted)))
+  classes <- as.character(classes)
+  if (!length(classes) || anyNA(classes) || anyDuplicated(classes)) {
+    stop("classes must be unique, non-missing labels", call. = FALSE)
+  }
+  outside <- setdiff(unique(c(observed, predicted)), classes)
+  if (length(outside)) {
+    stop("observed/predicted label(s) outside supplied classes: ",
+         paste(outside, collapse = ", "), call. = FALSE)
+  }
+  if (!is.numeric(conf) || length(conf) != 1L || !is.finite(conf) ||
+      conf <= 0 || conf >= 1) {
+    stop("conf must be a finite scalar in (0, 1)", call. = FALSE)
+  }
 
   p <- factor(predicted, levels = classes)   # map
   o <- factor(observed, levels = classes)     # reference
@@ -201,9 +217,23 @@ hq_rs_accuracy <- function(observed, predicted, classes = NULL,
       stop("map_area is missing area for class(es): ",
            paste(classes[is.na(area)], collapse = ", "), call. = FALSE)
     }
+    if (any(!is.finite(area)) || any(area < 0)) {
+      stop("map_area values must be finite and nonnegative", call. = FALSE)
+    }
     a_tot <- sum(area)
+    if (!is.finite(a_tot) || a_tot <= 0) {
+      stop("map_area must contain positive total mapped area", call. = FALSE)
+    }
     w <- area / a_tot                          # stratum weights W_i
     ni <- rowSums(cm)                           # sample size per map stratum
+    if (any(ni == 0)) {
+      stop("area-adjusted accuracy needs at least one reference sample in mapped class(es): ",
+           paste(classes[ni == 0], collapse = ", "), call. = FALSE)
+    }
+    if (any(ni < 2)) {
+      stop("area-adjusted accuracy needs at least two reference samples per mapped class ",
+           "to estimate uncertainty", call. = FALSE)
+    }
     r <- sweep(cm, 1, pmax(1, ni), "/")         # n_ij / n_i.
     phat <- sweep(r, 1, w, "*")                 # W_i * n_ij / n_i.  (Olofsson eq. 4)
     oa_adj <- sum(diag(phat))
@@ -238,7 +268,7 @@ hq_rs_accuracy <- function(observed, predicted, classes = NULL,
 #' with how [hq_calc_interval()] treats the documented coefficient ranges.
 #'
 #' @param prob A numeric matrix of tier probabilities: one row per object, one column per
-#'   tier, with column names drawn from [hq_quality_tiers]`$tier`. Rows need not sum to 1.
+#'   tier, with column names drawn from [hq_quality_tiers]`$tier`. Rows must sum to 1.
 #' @param habitat_type Habitat type per object (one of [hq_habitat_base]`$habitat_type`).
 #' @param threshold Minimum probability for a tier to count as plausible (default 0.15).
 #' @param base,tiers Locked habitat-base and condition-tier tables (defaults shipped).
@@ -249,11 +279,27 @@ hq_rs_accuracy <- function(observed, predicted, classes = NULL,
 hq_rs_quality_bounds <- function(prob, habitat_type, threshold = 0.15,
                                  base = hq_habitat_base, tiers = hq_quality_tiers) {
   prob <- as.matrix(prob)
+  if (!is.numeric(prob)) stop("prob must be numeric", call. = FALSE)
+  if (!is.numeric(threshold) || length(threshold) != 1L || !is.finite(threshold) ||
+      threshold < 0 || threshold > 1) {
+    stop("threshold must be a finite scalar in [0, 1]", call. = FALSE)
+  }
   if (is.null(colnames(prob))) stop("prob must have tier column names", call. = FALSE)
   bad <- setdiff(colnames(prob), tiers$tier)
   if (length(bad)) {
     stop("prob has tier column(s) outside the locked vocabulary: ",
          paste(bad, collapse = ", "), call. = FALSE)
+  }
+  if (any(!is.finite(prob)) || any(prob < 0) || any(prob > 1)) {
+    stop("prob values must be finite probabilities in [0, 1]", call. = FALSE)
+  }
+  row_total <- rowSums(prob)
+  if (any(row_total == 0)) {
+    stop("prob rows must not be all zero", call. = FALSE)
+  }
+  if (any(abs(row_total - 1) > 1e-6)) {
+    stop("prob rows must sum to 1; this function does not normalize probabilities",
+         call. = FALSE)
   }
   if (nrow(prob) != length(habitat_type)) {
     stop("prob must have one row per habitat_type", call. = FALSE)
