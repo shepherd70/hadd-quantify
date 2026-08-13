@@ -21,17 +21,15 @@ hq_intersect_footprint <- function(footprint, habitat_units, min_area_m2 = 1) {
   if (!inherits(habitat_units, "sf")) {
     stop("habitat_units must be an sf object", call. = FALSE)
   }
-  if (is.na(sf::st_crs(habitat_units))) {
-    stop("habitat_units has no CRS; set a projected (metric) CRS", call. = FALSE)
-  }
-  if (isTRUE(sf::st_is_longlat(habitat_units))) {
-    stop("habitat_units is in geographic coordinates; project to a metric CRS first",
-         call. = FALSE)
-  }
+  .hq_require_projected_crs(footprint, "footprint")
+  .hq_require_projected_crs(habitat_units, "habitat_units")
   if (sf::st_crs(footprint) != sf::st_crs(habitat_units)) {
     stop("footprint and habitat_units are in different CRSes; reproject to match",
          call. = FALSE)
   }
+  footprint <- .hq_make_valid_warn(footprint, "footprint")
+  habitat_units <- .hq_make_valid_warn(habitat_units, "habitat_units")
+  .hq_reject_overlapping_units(habitat_units)
 
   fp <- sf::st_union(sf::st_geometry(footprint))
   sf::st_agr(habitat_units) <- "constant"     # attributes constant over each unit
@@ -42,11 +40,50 @@ hq_intersect_footprint <- function(footprint, habitat_units, min_area_m2 = 1) {
     return(xi)
   }
 
-  xi <- sf::st_make_valid(xi)
+  xi <- .hq_make_valid_warn(xi, "intersections")
   area <- units::set_units(sf::st_area(xi), "m^2")   # normalise to m2 regardless of CRS unit
   xi$area_m2 <- as.numeric(area)
   xi <- xi[xi$area_m2 >= min_area_m2, , drop = FALSE]
   xi
+}
+
+.hq_require_projected_crs <- function(x, name) {
+  if (is.na(sf::st_crs(x))) {
+    stop(name, " has no CRS; set a projected (metric) CRS", call. = FALSE)
+  }
+  if (isTRUE(sf::st_is_longlat(x))) {
+    stop(name, " is in geographic coordinates; project to a metric CRS first",
+         call. = FALSE)
+  }
+  invisible(x)
+}
+
+.hq_make_valid_warn <- function(x, name) {
+  invalid <- !sf::st_is_valid(x)
+  invalid[is.na(invalid)] <- TRUE
+  if (any(invalid)) {
+    warning(name, " contained invalid geometries; repaired with st_make_valid()",
+            call. = FALSE)
+    x <- sf::st_make_valid(x)
+  }
+  x
+}
+
+.hq_reject_overlapping_units <- function(habitat_units) {
+  if (nrow(habitat_units) < 2) return(invisible(habitat_units))
+  geom <- sf::st_geometry(habitat_units)
+  hits <- suppressWarnings(sf::st_intersects(geom))
+  for (i in seq_along(hits)) {
+    js <- hits[[i]][hits[[i]] > i]
+    for (j in js) {
+      inter <- suppressWarnings(sf::st_intersection(geom[i], geom[j]))
+      if (length(inter) && any(as.numeric(units::set_units(sf::st_area(inter), "m^2")) > 0)) {
+        stop("habitat_units contains overlapping polygons; provide a non-overlapping ",
+             "habitat-unit partition before intersection", call. = FALSE)
+      }
+    }
+  }
+  invisible(habitat_units)
 }
 
 #' Assemble an engine-ready reaches table from intersected units
@@ -61,6 +98,8 @@ hq_intersect_footprint <- function(footprint, habitat_units, min_area_m2 = 1) {
 #' @export
 hq_build_reaches <- function(x) {
   if (inherits(x, "sf")) {
+    .hq_require_projected_crs(x, "x")
+    x <- .hq_make_valid_warn(x, "x")
     if (is.null(x$area_m2)) {
       x$area_m2 <- as.numeric(units::set_units(sf::st_area(x), "m^2"))
     }
