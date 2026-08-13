@@ -53,7 +53,7 @@ hq_write_workbook <- function(reaches, offsets = NULL, path, conventions = hq_co
               hq_convention("horizon_years", conventions),
               hq_convention("headline_rate", conventions),
               hq_convention("discount_rate", conventions),
-              "provisional v1.0 - see docs/coefficient-sourcing-proposal.md"),
+              .hq_provenance_caveat()),
     stringsAsFactors = FALSE)
   if (!is.null(quality_method)) {
     meta <- rbind(meta, data.frame(field = "quality_method", value = as.character(quality_method)))
@@ -109,6 +109,24 @@ hq_write_workbook <- function(reaches, offsets = NULL, path, conventions = hq_co
 .hq_tool_version <- function() {
   desc <- utils::packageDescription("haddquantify", fields = "Version")
   if (length(desc) == 1L && !is.na(desc)) as.character(desc) else "unknown"
+}
+
+# Meta-sheet provenance caveat, counted from the shipped library rather than
+# stated as a constant. Before t26 this cell read "provisional v1.0", which
+# survived the lock and shipped on every workbook contradicting the
+# coefficient_library_version cell directly above it. Counting the grades keeps
+# the DFO-facing claim true as the library moves (methods.md §9).
+.hq_provenance_caveat <- function() {
+  objs <- list(hq_quality_tiers, hq_fhap_tiers, hq_habitat_base, hq_severity_tiers)
+  grades <- unlist(lapply(objs, function(o) {
+    if ("provenance_grade" %in% names(o)) as.character(o$provenance_grade) else character()
+  }))
+  n <- function(g) sum(grades == g)
+  sprintf(paste0("locked & graded - %d sourced / %d calibrated / %d provisional. ",
+                 "Scales, endpoints and orderings are sourced; intermediate values are ",
+                 "calibrations bracketed by the M5 sweeps. See ",
+                 "docs/coefficient-sourcing-proposal.md and methods.md 9."),
+          n("sourced"), n("calibrated"), n("provisional"))
 }
 
 # Per-reach quality-derivation table for the Quality Scoring sheet: reach id + the

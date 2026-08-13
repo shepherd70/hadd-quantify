@@ -93,13 +93,20 @@ hq_sweep_coefficients <- function(reaches, offsets = NULL, pct = 0.20,
 #' columns are present, then reports the net balance and its difference from the base
 #' method.
 #'
+#' Methods whose input columns are absent **cannot** be evaluated and are skipped. Because
+#' a sweep that quietly drops methods reads as "the method choice does not matter here"
+#' when it actually means "we only scored one method", the skipped methods are warned
+#' about and recorded in the `skipped` attribute of the result. A reported spread is only
+#' a spread across the methods listed in `method`.
+#'
 #' @param reaches Reaches table carrying one or more quality-method input sets.
 #' @param offsets Optional offsets table.
 #' @param methods Candidate methods to try.
 #' @param base_method Method used as the delta reference. Defaults to the
 #'   `quality_method` attribute, otherwise the first resolvable method.
 #' @param conventions Versioned conventions (defaults to [hq_conventions]).
-#' @return A tibble with `method`, `net_hu_yr`, `net_dsay`, and deltas from base.
+#' @return A tibble with `method`, `net_hu_yr`, `net_dsay`, and deltas from base, plus a
+#'   `skipped` attribute naming the methods that could not be resolved.
 #' @export
 hq_sweep_quality_method <- function(reaches, offsets = NULL,
                                     methods = c("categorical", "fhap", "hsi",
@@ -115,10 +122,23 @@ hq_sweep_quality_method <- function(reaches, offsets = NULL,
       remote_sensing = "quality" %in% cols || all(c("tier", "habitat_type") %in% cols),
       FALSE)
   }
-  methods <- methods[vapply(methods, can_resolve, logical(1))]
+  resolvable <- vapply(methods, can_resolve, logical(1))
+  skipped <- methods[!resolvable]
+  methods <- methods[resolvable]
   if (!length(methods)) {
     stop("no supplied quality method can be resolved from the reaches columns",
          call. = FALSE)
+  }
+  # Never let an omission read as agreement: a two-row table showing zero spread
+  # means something very different if fhap and hsi were never scored at all.
+  if (length(skipped)) {
+    needs <- c(categorical = "tier + habitat_type", fhap = "fhap_rating + habitat_type",
+               hsi = "si_* columns", remote_sensing = "quality")
+    warning("quality-method sweep skipped ", paste(skipped, collapse = ", "),
+            " (missing input columns: ",
+            paste(sprintf("%s needs %s", skipped, needs[skipped]), collapse = "; "),
+            "). The reported spread covers only: ", paste(methods, collapse = ", "), ".",
+            call. = FALSE)
   }
   rows <- lapply(methods, function(method) {
     r <- hq_resolve_quality(reaches, method)
@@ -132,6 +152,7 @@ hq_sweep_quality_method <- function(reaches, offsets = NULL,
   base_ds <- out$net_dsay[out$method == base_method][1]
   out$delta_from_base <- out$net_hu_yr - base_hu
   out$delta_dsay_from_base <- out$net_dsay - base_ds
+  attr(out, "skipped") <- skipped
   out
 }
 

@@ -1,0 +1,205 @@
+---
+title: "Worked example: a synthetic project from GIS to workbook"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Worked example: a synthetic project from GIS to workbook}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+```
+
+This vignette runs one complete assessment — spatial inputs through to a verified,
+DFO-ready workbook — against the synthetic project shipped with the package. It is the
+runnable counterpart to `docs/user-guide.md`; the guide explains the reasoning, this
+shows the code executing.
+
+Every headline number is checked against the fixture's committed expectations as it is
+produced, so if the engine moves, this vignette **fails to build** rather than quietly
+publishing a stale figure.
+
+```{r setup}
+library(haddquantify)
+
+root <- system.file("extdata", "synthetic_project", package = "haddquantify")
+rd <- function(f) read.csv(file.path(root, f), na.strings = "")
+```
+
+`SYN-HADD-001` ("Blackwater Creek") is shaped like a real project but is entirely
+synthetic. It exercises every impact type the engine supports — permanent, design-life,
+sub-annual temporary, and recovering-with-residual — plus four offsets with delivery risk.
+
+```{r meta}
+knitr::kable(rd("project_meta.csv"))
+```
+
+## 1. From polygons to reaches
+
+The spatial layers are in BC Albers (EPSG:3005). A projected CRS is mandatory: areas must
+come out in metres.
+
+```{r gis}
+units_sf <- sf::st_as_sf(rd("habitat_units_wkt.csv"),    wkt = "wkt", crs = 3005)
+fp_sf    <- sf::st_as_sf(rd("impact_footprint_wkt.csv"), wkt = "wkt", crs = 3005)
+
+derived <- hq_reaches_from_sf(fp_sf, units_sf)
+knitr::kable(derived[, c("unit_id", "habitat_type", "tier", "area_m2",
+                         "severity", "impact_type", "quality")])
+```
+
+`hq_reaches_from_sf()` clips the habitat units to the footprint, attributes area per
+intersection, carries the unit attributes through, and resolves `quality` from
+`habitat_type` × `tier`. It rejects overlapping habitat units rather than double-counting
+the overlap, and repairs invalid geometry with a warning rather than silently.
+
+## 2. The calculator-ready tables
+
+The fixture also ships the loss and gain tables directly, which is the tabular path for
+projects without GIS. We use those from here on, and stamp the quality method of record —
+without that attribute the interval engine can silently produce a zero-width range.
+
+```{r inputs}
+reaches <- rd("impact_reaches.csv")
+offsets <- rd("offsets.csv")
+attr(reaches, "quality_method") <- "categorical"
+```
+
+## 3. Loss, gain, balance
+
+```{r engine}
+loss <- calc_hadd(reaches)
+gain <- calc_offset_lift(offsets)
+
+knitr::kable(loss[, c("reach_id", "impact_type", "service_yr", "hu_yr", "dsay")],
+             digits = 2)
+```
+
+`service_yr` is where the duration conventions land. `R01` is permanent, so it draws the
+full 100-year horizon (D4). `R03` is a quarter-year temporary impact, crediting 0.0625
+severity-years. `R05` and `R07` recover along a declining severity path and then hold a
+permanent residual to the horizon — impacts that are simultaneously temporary and
+in-perpetuity, and which cannot be expressed as a single (severity, duration) pair.
+
+```{r balance}
+balance <- net_balance(loss, gain)
+knitr::kable(balance, digits = 4)
+```
+
+```{r check-balance}
+expected <- rd("expected_balance.csv")
+stopifnot(
+  isTRUE(all.equal(balance$net,        expected$net,        tolerance = 1e-6)),
+  isTRUE(all.equal(balance$total_loss, expected$total_loss, tolerance = 1e-6)),
+  isTRUE(all.equal(balance$total_gain, expected$total_gain, tolerance = 1e-6))
+)
+```
+
+### Reading that table
+
+The two bases disagree, and that is the point of this example. On the **0 % headline**
+basis the project is in deficit by 18,395 HU·yr. On the **3 % discounted** basis it is
+nominally positive — by 7.2 DSAY out of 29,550, an offset ratio of 1.0002.
+
+The offsets carry maturation lags of 1–8 years against losses that begin immediately.
+Undiscounted, that timing is invisible; discounted, it is priced in. Here the discounting
+happens to lift the gain side just across the line.
+
+A margin of 0.02 % is not evidence of no-net-loss. The defensible reading is the deficit,
+reported with the discounted result and an explanation of why they differ — never the
+basis that happens to pass.
+
+## 4. Putting a number on the uncertainty
+
+```{r interval}
+iv <- hq_calc_interval(reaches, offsets)
+iv
+```
+
+```{r check-interval}
+expected_iv <- rd("expected_interval_balance.csv")
+stopifnot(
+  isTRUE(all.equal(iv$balance$net_low,  expected_iv$net_low,  tolerance = 1e-4)),
+  isTRUE(all.equal(iv$balance$net_base, expected_iv$net_base, tolerance = 1e-4)),
+  isTRUE(all.equal(iv$balance$net_high, expected_iv$net_high, tolerance = 1e-4))
+)
+```
+
+The envelope confirms it. `no_net_loss_robust` is `FALSE` on both bases: the 3 % net spans
+−12,870 to +14,563 DSAY across the documented coefficient ranges, so the nominal pass does
+not survive its own uncertainty.
+
+```{r flags}
+knitr::kable(iv$balance[, c("basis", "net_low", "net_base", "net_high",
+                            "no_net_loss_base", "no_net_loss_robust",
+                            "degenerate_uncertainty")], digits = 0)
+```
+
+Three flags, three different claims:
+
+- `no_net_loss_base` — holds at the point estimate.
+- `no_net_loss_robust` — holds across the whole documented range. **Only this one supports
+  calling a result robust.**
+- `degenerate_uncertainty` — the range collapsed to a point, meaning no uncertainty was
+  actually computed. `FALSE` here, which is what we want; `TRUE` would invalidate the
+  other two.
+
+This is a coefficient-uncertainty envelope, not a confidence interval — it carries no
+sampling distribution and no probability statement.
+
+## 5. The workbook
+
+```{r workbook}
+path <- tempfile(fileext = ".xlsx")
+hq_write_workbook(reaches, offsets, path = path, interval = TRUE,
+                  provenance = c(project_id = "SYN-HADD-001"))
+
+openxlsx::getSheetNames(path)
+```
+
+The `Meta` sheet is the version of record — the fields that make two assessments
+comparable, and the ones to check before quoting a figure from an old file.
+
+```{r meta-sheet}
+knitr::kable(openxlsx::read.xlsx(path, sheet = "Meta"))
+```
+
+## 6. Verification
+
+R is the authoritative calculator; the workbook is a verified view of its results, not a
+parallel calculator. Nothing should leave your desk before this passes.
+
+```{r verify}
+v <- hq_verify_workbook(path)
+c(ok = v$ok, max_diff = v$max_diff)
+```
+
+```{r check-verify}
+stopifnot(isTRUE(v$ok), v$max_diff < 1e-6)
+```
+
+`hq_verify_workbook()` re-reads the workbook's own inputs, re-runs the engine, and compares
+against the stored results sheet by sheet. A difference at 1e-11 is floating-point noise. An
+`ok` of `FALSE` means the file and the engine disagree — a result cell was edited, or the
+library moved underneath the file — and the fix is to regenerate, never to hand-patch.
+
+```{r checks}
+knitr::kable(data.frame(
+  check    = names(v$checks),
+  ok       = vapply(v$checks, function(x) x$ok, logical(1)),
+  max_diff = vapply(v$checks, function(x) x$max_diff, numeric(1))
+), row.names = FALSE)
+```
+
+The `meta` check is the one that catches version drift: it confirms the workbook's recorded
+horizon, rates, and library version still match the library you are running.
+
+## Where to go next
+
+| Document | Covers |
+|---|---|
+| `docs/user-guide.md` | The full operator workflow, column reference, and troubleshooting |
+| `docs/methods.md` | The standardization rationale — the artifact that travels to DFO |
+| `docs/sensitivity-report.md` | How far results move under coefficient uncertainty |
+| `docs/methods-edge-cases.md` | Worked boundary cases, including partial recovery |

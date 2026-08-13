@@ -42,7 +42,7 @@ hadd-quantify/
 ├── data-raw/          # Source spreadsheets and scripts that build /data
 ├── inst/extdata/      # Excel workbook template and example inputs
 ├── tests/testthat/    # Unit and synthetic-case tests
-├── vignettes/         # Worked examples (planned, M6)
+├── vignettes/         # Worked example — synthetic project, GIS to verified workbook
 ├── docs/              # Methods document, user guide, milestone schedule
 ├── man/               # Generated function docs
 ├── DESCRIPTION
@@ -53,7 +53,20 @@ hadd-quantify/
 
 ## Status
 
-**Phase: Implementation.** M1 (methods), M2 (coefficient library, locked v1.0), M3 (calculation engine), M4 (Excel workbook), and M5 (validation & sensitivity) are implemented with regression coverage; M6 (documentation & pilot) and M7 (release) remain pending. See `MILESTONES.md` for the schedule and `PLAN.md` for the full development plan.
+**Phase: Implementation.** M1 (methods), M2 (coefficient library, locked v1.0), M3 (calculation engine), M4 (Excel workbook), M5 (validation & sensitivity), and M6 (documentation & internal pilot) are complete with regression coverage; M7 (release) remains pending. See `MILESTONES.md` for the schedule, `PLAN.md` for the full development plan, and `docs/HADD_Build_Tracker.html` (backed by `docs/hadd-tracker-state.json`) for per-task status.
+
+## Documentation
+
+| Document | Covers |
+| --- | --- |
+| `docs/methods.md` | Methods Document v1.0 — the standardization rationale that travels with a DFO submission |
+| `docs/user-guide.md` | Operator workflow: inputs, quality method, workbook, verification, interpretation |
+| `vignettes/worked-example.Rmd` | The same workflow as runnable, oracle-checked code |
+| `docs/sensitivity-report.md` | M5 defensibility and sensitivity findings |
+| `docs/pilot-report.md` | Internal pilot run and lessons learned |
+| `docs/methods-edge-cases.md` | Worked boundary cases |
+
+The `.docx` deliverables are generated artifacts kept out of git; regenerate with `pandoc <file>.md -o <file>.docx --resource-path=docs`.
 
 ## Local verification
 
